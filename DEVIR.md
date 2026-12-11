@@ -14,6 +14,7 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 - Kullanıcı uyumadan önce istedi: X'teki "i made a website" akımı için en az 2 yeni site. Birincisi Think Alike: yabancıyla eşleş, 10 "bu mu şu mu" sorusu, gizli cevap, sonunda "8/10 aynı düşündük" kartı. Sohbet yok.
 - Durum: yerelde iki sekmeyle uçtan uca denendi, 15 test geçiyor. Yalnız yerel git (uzak depo yok), yayın yok. Ayrıntı ve yayın adımları o klasördeki `DEVIR.md`. Yayın, GitHub deposu ve alan adı kullanıcı onayı bekliyor.
 - Not: o klasör bu repoda değil; diğer hesap/bilgisayar ancak klasör bir uzak depoya push edilince görebilir.
+- İKİNCİ SİTE: Same Second, ayrı klasör `C:\GitHub\samesecond` (yalnız yerel git, uzak depo yok, yayın yok). Yabancıyla 5 tur: saat 1 sn sonra kararır, ikisi içinden sayıp aynı anda dokunmaya çalışır; sonunda "sync /100" kartı. Yerelde iki sekmeyle denendi, 17 test geçiyor. Ayrıntı ve yayın adımları o klasördeki `DEVIR.md`.
 
 ### BİTTİ (2026-12-11): sayaçlar canlıda açık
 - D1 sayaçları yayında: uzak göç `0002_events.sql` uygulandı, yayın sürümü `bb9e8c09`. Canlıya `?ref=test` ile girildi, `npm run stats -- --days 1` tabloda `test | 1 ziyaret` (TR) gösterdi. Link paylaşımının önündeki ön koşul kalktı. (Bu `test` satırı sayılarda kalır, analizde yok say.)
