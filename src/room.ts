@@ -1,6 +1,7 @@
 // Room Durable Object: one per debate (newUniqueId()).
 // Topic + roles, 5 s reveal, timed debate, voting. Timers use the alarm API.
 import { DurableObject } from 'cloudflare:workers';
+import { logEnd, logMessage, logResult, logStart } from './chatlog';
 import { H, num, secret, track, type Env } from './env';
 import { assignRoles, RateWindow, resolveVotes, toAbsVote, type AbsVote } from './matchmaker';
 import { filterMessage, LIMITS, sanitizeCountry, verifyRoomToken } from './moderation';
@@ -20,6 +21,8 @@ type RoomState = {
   players: [Player | null, Player | null];
   votes: [AbsVote, AbsVote];
   reported: [boolean, boolean];
+  /** The debate phase started and its row is in the chat log (see chatlog.ts). */
+  logged?: boolean;
 };
 
 type Attachment = { slot: Slot };
@@ -152,6 +155,15 @@ export class Room extends DurableObject<Env> {
       case 'reveal':
         st.phase = 'debate';
         st.phaseEndsAt = now + num(this.env.DEBATE_SECONDS, 120) * 1000;
+        st.logged = true;
+        logStart(this.env, this.ctx, {
+          id: this.ctx.id.toString(),
+          startedAt: now,
+          mode: st.mode,
+          topic: st.topic,
+          roles: st.roles,
+          countries: [st.players[0]?.country ?? 'XX', st.players[1]?.country ?? 'XX'],
+        });
         await this.save();
         await this.ctx.storage.setAlarm(st.phaseEndsAt);
         for (const s of [0, 1] as const) this.send(s, { t: 'start', endsAt: st.phaseEndsAt });
@@ -161,6 +173,7 @@ export class Room extends DurableObject<Env> {
         st.phaseEndsAt = now + VOTE_SECONDS * 1000;
         await this.save();
         await this.ctx.storage.setAlarm(st.phaseEndsAt);
+        if (st.logged) logEnd(this.env, this.ctx, { id: this.ctx.id.toString(), endedAt: now, reason: 'time' });
         for (const s of [0, 1] as const) {
           this.send(s, { t: 'end', reason: 'time', voteEndsAt: st.phaseEndsAt });
           const p = st.players[s];
@@ -179,6 +192,7 @@ export class Room extends DurableObject<Env> {
   private async sendResult(st: RoomState): Promise<void> {
     const outcomes = resolveVotes(st.votes[0], st.votes[1]);
     for (const s of [0, 1] as const) this.send(s, { t: 'result', outcome: outcomes[s], topic: st.topic, role: st.roles[s] });
+    if (st.logged) logResult(this.env, this.ctx, { id: this.ctx.id.toString(), outcomes, reported: st.reported });
     await this.finish();
   }
 
@@ -191,6 +205,13 @@ export class Room extends DurableObject<Env> {
       this.send(opp, { t: 'end', reason });
       // Walking out mid-debate forfeits: the one who stayed wins (and gets a share card).
       if (st.phase === 'debate') this.send(opp, { t: 'result', outcome: 'win', topic: st.topic, role: st.roles[opp], forfeit: true });
+      if (st.phase === 'debate' && st.logged) {
+        const id = this.ctx.id.toString();
+        logEnd(this.env, this.ctx, { id, endedAt: Date.now(), reason, by: slot });
+        const outcomes: ['win' | null, 'win' | null] = [null, null];
+        outcomes[opp] = 'win';
+        logResult(this.env, this.ctx, { id, outcomes, reported: st.reported });
+      }
     }
     await this.finish();
   }
@@ -240,6 +261,7 @@ export class Room extends DurableObject<Env> {
         if (!lim.sec.hit(now) || !lim.min.hit(now)) return this.send(slot, { t: 'err', code: 'rate' });
         this.send(slot, { t: 'msg', from: 'me', text: f.text, ts: now });
         this.send(other(slot), { t: 'msg', from: 'them', text: f.text, ts: now });
+        if (st.logged) logMessage(this.env, this.ctx, { id: this.ctx.id.toString(), ts: now, slot, text: f.text });
         return;
       }
       case 'typing':

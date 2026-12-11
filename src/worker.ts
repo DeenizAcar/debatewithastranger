@@ -1,4 +1,5 @@
 // Fetch router: /ws/lobby, /ws/room/:id, /api/*, /r/:id, static assets.
+import { purgeOld } from './chatlog';
 import { cleanRef, H, isDev, secret, track, type Env, type EventName } from './env';
 import { dayKey, hashIp, sanitizeCountry } from './moderation';
 
@@ -113,5 +114,10 @@ export default {
     }
 
     return env.ASSETS.fetch(req);
+  },
+
+  /** Daily cron (wrangler.jsonc triggers): delete chat logs older than CHATLOG_RETENTION_DAYS. */
+  async scheduled(_ev: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(purgeOld(env).catch((e) => console.error('chatlog purge failed', e)));
   },
 } satisfies ExportedHandler<Env>;
