@@ -4,11 +4,11 @@ Saatler Türkiye saati. Site 11 Aralık itibarıyla henüz yazılmadı; Gün 1, 
 
 ## Gün 0 (site hazırlanırken)
 
-- [ ] X profili: profil fotoğrafı, kapak, tek satır bio (ör. `made a site where strangers argue`). Boş profil tıklayanı kaçırır.
+- [ ] X profili: profil fotoğrafı, kapak, tek satır bio (ör. `i make strangers argue`), website alanına site linki, doğum tarihini gizle. Eski postları silme.
 - [ ] 2-3 arkadaşa lansman tweet'ini alıntılamalarını önceden sor (takipçi az olduğu için ilk itme bu).
 - [ ] Reddit: hesabın yaşı ve karması yeterli mi bak; normal yorumlarla karma topla.
 - [ ] Hacker News hesabı var mı bak.
-- [ ] TwoStranger hakkında alıntılanacak 1-2 viral tweet'i kaydet.
+- [ ] Alan adı alınacak mı, karar ver (`research.md`).
 - [ ] Cloudflare'e kart ekle (Workers Paid'e gece uğraşmadan geçebilmek için).
 - [ ] 30-50 kişilik çağrı listesini çıkar.
 
@@ -32,8 +32,9 @@ Saatler Türkiye saati. Site 11 Aralık itibarıyla henüz yazılmadı; Gün 1, 
 | 16:00 | Discord ve çevre çağrısı (`seed-message.md`) |
 | 16:50 | Siteye kendin gir, kuyrukta insan var mı bak |
 | 17:00 | X lansman tweet'i + ilk yanıt |
-| 17:10 | TwoStranger tweet'ine alıntı, arkadaşlar alıntılasın |
-| 17:20 | TwoStranger tweet'inin altına tek yanıt |
+| 17:10 | Arkadaşlar alıntılasın; lansman tweet'ini profile sabitle |
+| 17:20 | Taze TwoStranger tepki tweet'lerine 2-3 farklı yanıt |
+| 19:00 | Türkçe oyun tweet'i |
 | 17:30 | Discord paylaşımları |
 | 17:30-22:00 | Canlı izle: yanıtları cevapla, hata varsa geliştirme sohbetine ilet, komik kartları topla |
 | 20:00 | Cloudflare istek sayısına bak (günlük sınır 100.000; yaklaşıyorsa Paid plana geç) |
@@ -44,7 +45,7 @@ Günlük kota 00:00 UTC'de (03:00 TR) sıfırlanır.
 ## Gün 2
 
 - [ ] r/SideProject
-- [ ] "Day 2" tweet'i
+- [ ] "Day 2" tweet'i, bu kez link ilk yanıtta (`?ref=xr`)
 - [ ] `metrics.md`
 
 ## Gün 3
@@ -62,5 +63,5 @@ Günlük kota 00:00 UTC'de (03:00 TR) sıfırlanır.
 
 - [ ] Günde 1-2 kart tweet'i
 - [ ] İlgi tutarsa Product Hunt ve basın e-postası (`press-email.md`)
-- [ ] En son Türkçe tweet
+- [ ] İkinci Türkçe tweet (`posts.md` 5. bölüm)
 - [ ] Her gün `metrics.md`, rapor ve ban sayısı

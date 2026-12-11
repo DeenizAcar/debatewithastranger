@@ -12,25 +12,29 @@ Hepsi kendi hesaplarından, elle paylaşılır.
 
 ### Lansman tweet'i (ekine ekran kaydı)
 
-```
-made a site where you debate a random stranger.
+Köşeli parantezi ekran kaydında gerçekten çıkan konuyla doldur. "made a site where..." ile başlama; bu kalıp kopya ve bot tweet'leriyle doldu (bkz. `research.md`).
 
-you get a random topic and a random side. you don't get to pick.
+```
+i just spent 3 minutes defending [topic] against a total stranger.
+
+i didn't pick the side. no camera, no signup.
 
 SITE_URL/?ref=x
 ```
 
-### TwoStranger tweet'ine alıntı (sadece bir tane)
+### Türkçe oyun tweet'i (Gün 1, mevcut kitleye)
 
 ```
-if you liked talking to a stranger, try arguing with one.
+"hikaye oynanıştan önemlidir" konusunu hiç tanımadığın birine karşı savunman gerekse kazanır mısın? tarafını seçemiyorsun.
 
-random topic, random side, 3 minutes.
-
-SITE_URL/?ref=x
+bunun için bir site yaptım (konular İngilizce): SITE_URL/?ref=x
 ```
 
-### TwoStranger tweet'inin altına yanıt (sadece bir tane; tweet'e göre birini seç)
+Bu konu havuzda yoksa tweet'i havuzdaki bir oyun konusuyla yaz.
+
+### Taze TwoStranger tepki tweet'lerine yanıt (en fazla 2-3, her biri farklı metin)
+
+Orijinal tweet'in altı çok kalabalık; son birkaç saatte atılmış, az yanıtlı ve görüntülenmesi yükselen tweet'leri seç.
 
 ```
 took this idea and added the one thing the internet was missing: being forced to defend pineapple on pizza. SITE_URL/?ref=x
