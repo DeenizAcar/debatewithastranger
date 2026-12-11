@@ -16,6 +16,11 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 - Analytics Engine: 2026-12-11 yeniden denendi, panel düğmesi yine tıklanmıyor. Artık şart değil; bağlantı `wrangler.jsonc`'de yorumda. İleride açılırsa yorumu geri aç (`bash scripts/stats.sh --ae`).
 - Cloudflare Web Analytics: kurulmayacak (kullanıcı kararı); gizlilik sayfasındaki cümle çıkarıldı (`407939e`, yayında).
 
+### SÜRÜYOR: yapay zeka rakip (Workers AI)
+- Kullanıcı istedi (2026-12-11): sırada 20 sn kimse yoksa etiketli bir AI rakip. Gerçek insan her zaman önce, ekranda AI olduğu yazar, gizli bot yok.
+- Sağlayıcı: Cloudflare Workers AI (ücretsiz kota, anahtar yok). Grok/Cursor anahtarları bu iş için uygun değil (ayrı ücretli API / kullanım şartları).
+- Geliştirme sohbetinde yapılıyor, `main`. Yayın kullanıcı onayıyla.
+
 ### Diğer
 - Lansmandan önce kullanıcı telefonda dener: iki ayrı internetten tam tur, paylaşım kartında doğru adres, davet linki ve DM önizlemesi.
 - Lansman metinlerine canlı adres yazıldı (`marketing/posts.md`, basın e-postası, tohum mesajı).
