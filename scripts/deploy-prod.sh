@@ -18,6 +18,15 @@ fi
 who="$(wr whoami 2>&1)" || die "$who"
 if grep -qi "not authenticated" <<<"$who"; then die "giriş yapılmamış: npx wrangler login"; fi
 
+# vite.config.ts bu değişkenlere ortam değişkeni olarak varsayılan atadığı için .env dosyası
+# tek başına etkisiz kalıyor; derlemeden önce dışa aktar.
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1090
+  source <(grep -E '^VITE_[A-Z_]+=' .env | tr -d '\r' || true)
+  set +a
+fi
+
 npm run typecheck
 npm test
 npm run build
@@ -53,6 +62,7 @@ if [ -n "$live" ] && [ "$live" != "$built" ] && [[ "$built" == *.workers.dev ]];
   touch .env
   { grep -v '^VITE_SITE_URL=' .env || true; echo "VITE_SITE_URL=$live"; } >"$tmp/env"
   cp "$tmp/env" .env
+  export VITE_SITE_URL="$live"
   npm run build
   wr deploy
 fi
