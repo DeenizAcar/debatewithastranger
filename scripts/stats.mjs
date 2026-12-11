@@ -15,7 +15,7 @@ const DB = 'debate-chatlog';
 const DAY_MS = 86_400_000;
 const TR_OFFSET_MS = 3 * 3_600_000; // Turkey: UTC+3 all year, same as trDay() in src/env.ts
 
-export const FUNNEL = ['page_view', 'queue_join', 'match', 'debate_finish', 'card_share'];
+export const FUNNEL = ['page_view', 'queue_join', 'match', 'ai_match', 'debate_finish', 'card_share'];
 const OTHER = ['invite_create', 'invite_join', 'report', 'ban'];
 
 /** First day (YYYY-MM-DD, Turkey time) of a `days`-long window ending today. */
@@ -58,8 +58,8 @@ export function formatStats(rows) {
     if (r.event === 'page_view') add(countries, r.country, n);
   }
   const out = [];
-  out.push('| Tarih | Kanal | Ziyaret | Kuyruğa giren | Eşleşen kişi | Biten tartışma (kişi) | Kart paylaşımı |');
-  out.push('|---|---|---|---|---|---|---|');
+  out.push('| Tarih | Kanal | Ziyaret | Kuyruğa giren | Eşleşen kişi | Yapay zekayla eşleşen | Biten tartışma (kişi) | Kart paylaşımı |');
+  out.push('|---|---|---|---|---|---|---|---|');
   for (const [k, m] of funnel) {
     const [day, ref] = k.split('\t');
     out.push(`| ${day} | ${ref} | ${FUNNEL.map((e) => m.get(e) ?? 0).join(' | ')} |`);

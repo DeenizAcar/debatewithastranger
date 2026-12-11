@@ -1,5 +1,5 @@
 import { MAX_MSG_LEN, TYPING_INTERVAL_MS, type Role } from '../../../src/protocol';
-import { country, fmtTime, h, secondsLeft } from '../ui';
+import { fmtTime, h, opponent, secondsLeft } from '../ui';
 import { roleLine } from './reveal';
 
 type Opts = {
@@ -7,6 +7,8 @@ type Opts = {
   role: Role;
   endsAt: number;
   country: string;
+  /** The opponent is the AI: labeled in the header and the typing line; it can't be reported. */
+  ai: boolean;
   onSend: (text: string) => void;
   onTyping: () => void;
   onSkip: () => void;
@@ -20,7 +22,7 @@ const MAX_INPUT_PX = 168;
 export function renderDebate(o: Opts) {
   const timer = h('span', { class: 'timer' }, fmtTime(secondsLeft(o.endsAt)));
   const list = h('div', { class: 'msgs', role: 'log', 'aria-live': 'polite' });
-  const typing = h('div', { class: 'typing', hidden: true }, 'Opponent is typing…');
+  const typing = h('div', { class: 'typing', hidden: true }, o.ai ? 'The AI is typing…' : 'Opponent is typing…');
   const input = h('textarea', {
     class: 'input',
     rows: 1,
@@ -83,7 +85,7 @@ export function renderDebate(o: Opts) {
     h(
       'header',
       { class: 'bar' },
-      h('div', { class: 'bar-top' }, h('span', { class: 'opp' }, 'vs ', country(o.country)), timer),
+      h('div', { class: 'bar-top' }, h('span', { class: 'opp' }, 'vs ', opponent(o.country, o.ai)), timer),
       h('p', { class: 'topic' }, o.topic),
       roleLine(o.role),
     ),
@@ -98,7 +100,7 @@ export function renderDebate(o: Opts) {
         'div',
         { class: 'actions' },
         skipBtn,
-        h('button', { class: 'btn sm', onclick: o.onReport }, 'Report'),
+        o.ai ? null : h('button', { class: 'btn sm', onclick: o.onReport }, 'Report'),
         h('button', { class: 'btn sm', onclick: o.onLeave }, 'Leave'),
       ),
     ),

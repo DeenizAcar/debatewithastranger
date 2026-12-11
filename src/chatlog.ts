@@ -39,7 +39,7 @@ function run(env: Env, bg: Bg, what: string, stmts: (db: D1Database) => D1Prepar
 export function logStart(
   env: Env,
   bg: Bg,
-  d: { id: string; startedAt: number; mode: 'match' | 'invite'; topic: string; roles: [Role, Role]; countries: [string, string] },
+  d: { id: string; startedAt: number; mode: 'match' | 'invite' | 'ai'; topic: string; roles: [Role, Role]; countries: [string, string] },
 ): void {
   run(env, bg, 'start', (db) => [
     db

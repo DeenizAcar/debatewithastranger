@@ -1,6 +1,9 @@
 // Room Durable Object: one per debate (newUniqueId()).
 // Topic + roles, 5 s reveal, timed debate, voting. Timers use the alarm API.
+// mode 'ai': slot 0 is the person, slot 1 is the labeled AI opponent (bot.ts). It has no socket, can't be
+// reported and doesn't vote.
 import { DurableObject } from 'cloudflare:workers';
+import { AI_COUNTRY, AI_MAX_REPLIES, botReply, typingDelay, type Turn } from './bot';
 import { logEnd, logMessage, logResult, logStart } from './chatlog';
 import { H, num, secret, track, type Env } from './env';
 import { assignRoles, RateWindow, resolveVotes, toAbsVote, type AbsVote } from './matchmaker';
@@ -11,8 +14,10 @@ type Slot = 0 | 1;
 type Phase = 'waiting' | 'reveal' | 'debate' | 'vote' | 'done';
 type Player = { ipHash: string; country: string; ref: string };
 
+type Mode = 'match' | 'invite' | 'ai';
+
 type RoomState = {
-  mode: 'match' | 'invite';
+  mode: Mode;
   topic: string;
   roles: [Role, Role];
   phase: Phase;
@@ -23,15 +28,23 @@ type RoomState = {
   reported: [boolean, boolean];
   /** The debate phase started and its row is in the chat log (see chatlog.ts). */
   logged?: boolean;
+  /** AI debates only: the conversation so far, bot messages sent, and the opening made at init. */
+  ai?: { history: Turn[]; replies: number; opening: string };
 };
 
 type Attachment = { slot: Slot };
 
 const other = (s: Slot): Slot => (s === 0 ? 1 : 0);
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const NUDGE_MS = 30_000;
+const HISTORY_KEEP = 24;
 
 export class Room extends DurableObject<Env> {
   private state: RoomState | null | undefined; // undefined = not loaded yet
   private limits = new Map<Slot, { sec: RateWindow; min: RateWindow; lastTyping: number }>();
+  private botBusy = false;
+  private botAgain = false;
+  private nudge: ReturnType<typeof setTimeout> | undefined;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -67,8 +80,8 @@ export class Room extends DurableObject<Env> {
     const url = new URL(req.url);
 
     if (url.pathname === '/init' && req.method === 'POST') {
-      const body = (await req.json()) as { mode: 'match' | 'invite'; topic: string; waitUntil: number };
-      this.state = {
+      const body = (await req.json()) as { mode: Mode; topic: string; waitUntil: number };
+      const st: RoomState = {
         mode: body.mode,
         topic: body.topic,
         roles: assignRoles(),
@@ -79,6 +92,15 @@ export class Room extends DurableObject<Env> {
         votes: [null, null],
         reported: [false, false],
       };
+      if (st.mode === 'ai') {
+        // The bot's opening doubles as a check that the AI works: if it doesn't, the person stays in the queue.
+        const opening = await botReply(this.env, st.topic, st.roles[1], []);
+        if (!opening) return new Response('ai unavailable', { status: 503 });
+        st.players[1] = { ipHash: '', country: AI_COUNTRY, ref: '' };
+        st.used[1] = true;
+        st.ai = { history: [], replies: 0, opening };
+      }
+      this.state = st;
       await this.save();
       await this.ctx.storage.setAlarm(body.waitUntil);
       return new Response('ok');
@@ -136,6 +158,7 @@ export class Room extends DurableObject<Env> {
           endsAt: st.phaseEndsAt,
           opponentCountry: opp.country,
           opponentId: opp.ipHash,
+          ai: st.mode === 'ai',
           now: Date.now(),
         });
       }
@@ -167,6 +190,7 @@ export class Room extends DurableObject<Env> {
         await this.save();
         await this.ctx.storage.setAlarm(st.phaseEndsAt);
         for (const s of [0, 1] as const) this.send(s, { t: 'start', endsAt: st.phaseEndsAt });
+        if (st.ai) void this.botTurn(st.ai.opening);
         return;
       case 'debate':
         st.phase = 'vote';
@@ -177,7 +201,7 @@ export class Room extends DurableObject<Env> {
         for (const s of [0, 1] as const) {
           this.send(s, { t: 'end', reason: 'time', voteEndsAt: st.phaseEndsAt });
           const p = st.players[s];
-          if (p) track(this.env, this.ctx, 'debate_finish', p.ref, p.country);
+          if (p && !(st.ai && s === 1)) track(this.env, this.ctx, 'debate_finish', p.ref, p.country);
         }
         return;
       case 'vote':
@@ -217,6 +241,7 @@ export class Room extends DurableObject<Env> {
   }
 
   private async finish(): Promise<void> {
+    if (this.nudge !== undefined) clearTimeout(this.nudge);
     if (this.state) this.state.phase = 'done';
     for (const ws of this.ctx.getWebSockets()) {
       try {
@@ -228,6 +253,62 @@ export class Room extends DurableObject<Env> {
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
     this.state = null;
+  }
+
+  // ---------- AI opponent ----------
+
+  /**
+   * One bot message (the given text, or a fresh model reply), shown after a human-like typing delay. One at a time:
+   * messages that arrive meanwhile make it answer again once it's done. If the AI fails, it simply stays quiet.
+   */
+  private async botTurn(preset?: string): Promise<void> {
+    if (this.botBusy) {
+      this.botAgain = true;
+      return;
+    }
+    this.botBusy = true;
+    if (this.nudge !== undefined) clearTimeout(this.nudge);
+    try {
+      let text = preset ?? null;
+      for (;;) {
+        const st = this.state;
+        if (!st?.ai || st.phase !== 'debate' || st.ai.replies >= AI_MAX_REPLIES) return;
+        this.botAgain = false;
+        const started = Date.now();
+        this.send(0, { t: 'typing' });
+        const reply = text ?? (await botReply(this.env, st.topic, st.roles[1], st.ai.history));
+        text = null;
+        if (reply) {
+          let left = typingDelay(reply) - (Date.now() - started);
+          while (left > 0 && this.state === st && st.phase === 'debate') {
+            const step = Math.min(left, 2500);
+            await sleep(step);
+            left -= step;
+            if (left > 0) this.send(0, { t: 'typing' });
+          }
+          if (this.state !== st || st.phase !== 'debate') return;
+          const now = Date.now();
+          this.send(0, { t: 'msg', from: 'them', text: reply, ts: now });
+          st.ai.history = [...st.ai.history, { bot: true, text: reply }].slice(-HISTORY_KEEP);
+          st.ai.replies++;
+          await this.save();
+          if (st.logged) logMessage(this.env, this.ctx, { id: this.ctx.id.toString(), ts: now, slot: 1, text: reply });
+        }
+        if (!this.botAgain) break;
+      }
+      this.armNudge();
+    } finally {
+      this.botBusy = false;
+    }
+  }
+
+  /** If the person goes quiet, the bot adds one more point (never more than two in a row). */
+  private armNudge(): void {
+    if (this.nudge !== undefined) clearTimeout(this.nudge);
+    this.nudge = setTimeout(() => {
+      const h = this.state?.ai?.history ?? [];
+      if (this.state?.phase === 'debate' && !(h.length >= 2 && h[h.length - 1]!.bot && h[h.length - 2]!.bot)) void this.botTurn();
+    }, NUDGE_MS);
   }
 
   // ---------- WebSocket (hibernation API) ----------
@@ -262,6 +343,11 @@ export class Room extends DurableObject<Env> {
         this.send(slot, { t: 'msg', from: 'me', text: f.text, ts: now });
         this.send(other(slot), { t: 'msg', from: 'them', text: f.text, ts: now });
         if (st.logged) logMessage(this.env, this.ctx, { id: this.ctx.id.toString(), ts: now, slot, text: f.text });
+        if (st.ai) {
+          st.ai.history = [...st.ai.history, { bot: false, text: f.text }].slice(-HISTORY_KEEP);
+          await this.save();
+          void this.botTurn();
+        }
         return;
       }
       case 'typing':
@@ -274,6 +360,7 @@ export class Room extends DurableObject<Env> {
         if (st.phase === 'vote') return; // their vote simply stays empty
         return this.earlyEnd(st, slot, m.t === 'skip' ? 'skip' : 'left');
       case 'report': {
+        if (st.ai) return; // the AI can't be reported (or banned): ignored
         if (st.reported[slot]) return;
         st.reported[slot] = true;
         await this.save();
@@ -296,7 +383,8 @@ export class Room extends DurableObject<Env> {
         if (m.winner !== 'me' && m.winner !== 'them' && m.winner !== 'draw') return;
         st.votes[slot] = toAbsVote(slot, m.winner);
         await this.save();
-        if (st.votes[0] !== null && st.votes[1] !== null) await this.sendResult(st);
+        // The AI doesn't vote: the person's vote decides.
+        if ((st.votes[0] !== null && st.votes[1] !== null) || st.ai) await this.sendResult(st);
         return;
       }
     }

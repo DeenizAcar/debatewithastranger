@@ -1,7 +1,8 @@
 // Lobby Durable Object (single instance, idFromName("lobby")):
-// queue, matchmaking, online count, reports and bans.
+// queue, matchmaking, online count, reports and bans, and the labeled AI opponent for quiet hours (bot.ts).
 import { DurableObject } from 'cloudflare:workers';
-import { H, num, secret, track, type Env } from './env';
+import { AI_DAILY_CAP, AI_RETRY_AFTER_MS, aiAllowed, dueForAi, nextAiCheck } from './bot';
+import { H, num, secret, track, trDay, type Env } from './env';
 import { estimateOnline, findMatch, normalizePref, pickTopic, pushRecent, RateWindow, type SeekerInfo } from './matchmaker';
 import { LIMITS, sanitizeCountry, signRoomToken } from './moderation';
 import type { ClientLobbyMsg, Gender, Pref, ServerMsg } from './protocol';
@@ -38,6 +39,12 @@ export class Lobby extends DurableObject<Env> {
   private matchTimes: number[] = [];
   private recent: number[] | null = null;
   private joinLimits = new Map<string, RateWindow>();
+  /** AI debates today: { day (Turkey time), n }. undefined = not loaded from storage yet. */
+  private aiCount: { day: string; n: number } | null | undefined;
+  /** A failed AI call pauses AI matches until then. */
+  private aiDownUntil = 0;
+  /** Sockets whose AI room is being set up; a 'leave' meanwhile removes them. */
+  private aiPending = new Set<WebSocket>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -108,10 +115,11 @@ export class Lobby extends DurableObject<Env> {
     const att = ws.deserializeAttachment() as Attachment;
 
     if (m.t === 'leave') {
+      this.aiPending.delete(ws);
       ws.serializeAttachment({ ...att, joined: false });
       return;
     }
-    if (m.t !== 'join') return;
+    if (m.t !== 'join' || this.aiPending.has(ws)) return;
 
     if (!this.allowJoin(att.ipHash)) {
       send(ws, { t: 'err', code: 'rate' });
@@ -133,11 +141,13 @@ export class Lobby extends DurableObject<Env> {
     const next: Attachment = { ...att, joined: true, gender, pref, blocked, joinedAt };
     ws.serializeAttachment(next);
     if (!att.joined) track(this.env, this.ctx, 'queue_join', att.ref, att.country);
-    send(ws, { t: 'queue', online: this.online() });
+    send(ws, { t: 'queue', online: this.online(), ai: await this.aiAvailable() });
     await this.tryMatch(ws, next);
+    await this.scheduleAi();
   }
 
   async webSocketClose(ws: WebSocket, code: number): Promise<void> {
+    this.aiPending.delete(ws);
     try {
       ws.close(code === 1005 ? 1000 : code, 'bye');
     } catch {
@@ -190,7 +200,68 @@ export class Lobby extends DurableObject<Env> {
     }
   }
 
-  private async initRoom(roomId: string, mode: 'match' | 'invite', waitUntil: number): Promise<void> {
+  // ---------- AI opponent (quiet hours) ----------
+
+  /** The alarm fires when someone in the queue has waited AI_WAIT_MS: give them the AI unless a human is around. */
+  async alarm(): Promise<void> {
+    for (const s of dueForAi(this.queue(), Date.now())) {
+      const now = s.ws.deserializeAttachment() as Attachment | null;
+      if (!now?.joined || s.ws.readyState !== WebSocket.OPEN) continue;
+      if (!(await this.aiAvailable())) break;
+      await this.aiMatch({ ...s, att: now });
+    }
+    await this.scheduleAi();
+  }
+
+  private async loadAiCount(): Promise<{ day: string; n: number } | null> {
+    if (this.aiCount === undefined) this.aiCount = (await this.ctx.storage.get<{ day: string; n: number }>('aiCount')) ?? null;
+    return this.aiCount;
+  }
+
+  private async aiAvailable(): Promise<boolean> {
+    if (!this.env.AI || Date.now() < this.aiDownUntil) return false;
+    return aiAllowed(await this.loadAiCount(), trDay(Date.now()), AI_DAILY_CAP);
+  }
+
+  private async scheduleAi(): Promise<void> {
+    if (!(await this.aiAvailable())) return;
+    const at = nextAiCheck(this.queue(), Date.now());
+    if (at === null) return;
+    const cur = await this.ctx.storage.getAlarm();
+    if (cur === null || cur > at) await this.ctx.storage.setAlarm(at);
+  }
+
+  private async aiMatch(s: Seeker): Promise<void> {
+    const { ws, att } = s;
+    // Out of the queue before any await, like a human match.
+    ws.serializeAttachment({ ...att, joined: false });
+    this.aiPending.add(ws);
+    try {
+      const roomId = this.env.ROOM.newUniqueId().toString();
+      await this.initRoom(roomId, 'ai', Date.now() + 10_000); // the room fails (503) if the AI does not answer
+      if (!this.aiPending.has(ws) || ws.readyState !== WebSocket.OPEN) return; // they left meanwhile; the room expires
+      const token = await signRoomToken(secret(this.env), roomId, 0, Date.now() + MATCH_TOKEN_TTL_MS);
+      send(ws, { t: 'matched', roomId, token, ai: true });
+      const day = trDay(Date.now());
+      const c = await this.loadAiCount();
+      this.aiCount = { day, n: c && c.day === day ? c.n + 1 : 1 };
+      await this.ctx.storage.put('aiCount', this.aiCount);
+      track(this.env, this.ctx, 'ai_match', att.ref, att.country);
+    } catch (e) {
+      console.error('AI match failed', e);
+      this.aiDownUntil = Date.now() + AI_RETRY_AFTER_MS;
+      if (this.aiPending.has(ws) && ws.readyState === WebSocket.OPEN) {
+        // Back in the queue at the same place: they keep waiting for a human.
+        ws.serializeAttachment({ ...att, joined: true });
+        this.aiPending.delete(ws);
+        await this.tryMatch(ws, { ...att, joined: true });
+      }
+    } finally {
+      this.aiPending.delete(ws);
+    }
+  }
+
+  private async initRoom(roomId: string, mode: 'match' | 'invite' | 'ai', waitUntil: number): Promise<void> {
     this.recent ??= ((await this.ctx.storage.get<number[]>('recentTopics')) ?? []).filter((i) => i < TOPICS.length);
     const idx = pickTopic(TOPICS.length, this.recent);
     this.recent = pushRecent(this.recent, idx, 50);

@@ -57,17 +57,17 @@ printf '%s\n' "$rows" | tr -d '\r' | awk -F '\t' '
     total[day, ev] += n
     if (!(day in seenDay)) { seenDay[day] = 1; days[++nd] = day }
     # Ban olayının kanalı yok; kanal tablosuna sadece kullanıcı akışı girer.
-    if (ev == "page_view" || ev == "queue_join" || ev == "match" || ev == "debate_finish" || ev == "card_share") {
+    if (ev == "page_view" || ev == "queue_join" || ev == "match" || ev == "ai_match" || ev == "debate_finish" || ev == "card_share") {
       v[day, ch, ev] += n
       if (!((day, ch) in seen)) { seen[day, ch] = 1; keys[++nk] = day SUBSEP ch }
     }
   }
   END {
-    print "| Tarih | Kanal | Ziyaret | Kuyruğa giren | Eşleşen kişi | Biten tartışma (kişi) | Kart paylaşımı |"
-    print "|---|---|---|---|---|---|---|"
+    print "| Tarih | Kanal | Ziyaret | Kuyruğa giren | Eşleşen kişi | Yapay zekayla eşleşen | Biten tartışma (kişi) | Kart paylaşımı |"
+    print "|---|---|---|---|---|---|---|---|"
     for (i = 1; i <= nk; i++) {
       split(keys[i], k, SUBSEP); d = k[1]; c = k[2]
-      printf "| %s | %s | %d | %d | %d | %d | %d |\n", d, c, v[d,c,"page_view"], v[d,c,"queue_join"], v[d,c,"match"], v[d,c,"debate_finish"], v[d,c,"card_share"]
+      printf "| %s | %s | %d | %d | %d | %d | %d | %d |\n", d, c, v[d,c,"page_view"], v[d,c,"queue_join"], v[d,c,"match"], v[d,c,"ai_match"], v[d,c,"debate_finish"], v[d,c,"card_share"]
     }
     print ""
     print "| Tarih | Davet oluşturma | Davetten katılan | Rapor | Ban |"

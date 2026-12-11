@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import { AI_DAILY_CAP, AI_MODEL, AI_WAIT_MS, aiAllowed, botPrompt, botReply, cleanReply, dueForAi, nextAiCheck, typingDelay } from '../src/bot';
+import type { Env } from '../src/env';
+import type { SeekerInfo } from '../src/matchmaker';
+
+const seeker = (ipHash: string, joinedAt: number, extra: Partial<SeekerInfo> = {}): SeekerInfo => ({
+  gender: 'x',
+  pref: 'any',
+  ipHash,
+  blocked: [],
+  joinedAt,
+  ...extra,
+});
+
+describe('AI opponent: who gets it', () => {
+  const now = 100_000;
+
+  it('only after waiting 20 seconds', () => {
+    expect(AI_WAIT_MS).toBe(20_000);
+    const q = [seeker('a', now - 19_999), seeker('b', now - 20_000, { blocked: ['a'] })];
+    expect(dueForAi(q, now).map((s) => s.ipHash)).toEqual(['b']);
+    expect(dueForAi([seeker('a', now - 19_999)], now)).toEqual([]);
+  });
+
+  it('a real person always comes first: two compatible people waiting never go to the AI', () => {
+    const q = [seeker('a', now - 60_000), seeker('b', now - 45_000)];
+    expect(dueForAi(q, now)).toEqual([]);
+  });
+
+  it('people who cannot be paired with anyone waiting get the AI, oldest first', () => {
+    const q = [
+      seeker('m', now - 30_000, { gender: 'm', pref: 'same' }),
+      seeker('f', now - 50_000, { gender: 'f', pref: 'same' }),
+    ];
+    expect(dueForAi(q, now).map((s) => s.ipHash)).toEqual(['f', 'm']);
+    // same person in two tabs is not a match either
+    expect(dueForAi([seeker('a', now - 25_000), seeker('a', now - 21_000)], now)).toHaveLength(2);
+  });
+
+  it('next check is when the earliest person reaches 20 s, never in the past', () => {
+    expect(nextAiCheck([], now)).toBeNull();
+    expect(nextAiCheck([seeker('a', now - 5_000), seeker('b', now - 2_000)], now)).toBe(now + 15_000);
+    expect(nextAiCheck([seeker('a', now - 90_000)], now)).toBe(now + 1000);
+  });
+
+  it('daily cap: 300 a day (Turkey time), new day starts over', () => {
+    expect(AI_DAILY_CAP).toBe(300);
+    expect(aiAllowed(null, '2026-12-11')).toBe(true);
+    expect(aiAllowed({ day: '2026-12-11', n: 299 }, '2026-12-11')).toBe(true);
+    expect(aiAllowed({ day: '2026-12-11', n: 300 }, '2026-12-11')).toBe(false);
+    expect(aiAllowed({ day: '2026-12-10', n: 300 }, '2026-12-11')).toBe(true);
+  });
+});
+
+describe('AI opponent: what it says', () => {
+  it('prompt: the bot argues its side of the topic, opening or answering the latest point', () => {
+    const open = botPrompt('Cereal is a soup.', 'con', []);
+    expect(open[0]!.role).toBe('system');
+    expect(open[0]!.content).toContain('"Cereal is a soup."');
+    expect(open[0]!.content).toContain('You DISAGREE');
+    expect(open[0]!.content).toMatch(/never insult/);
+    expect(open.at(-1)!.content).toMatch(/opening argument/);
+    const reply = botPrompt('X', 'pro', [{ bot: true, text: 'a' }, { bot: false, text: 'b' }]);
+    expect(reply.slice(1)).toEqual([{ role: 'assistant', content: 'a' }, { role: 'user', content: 'b' }]);
+    const nudge = botPrompt('X', 'pro', [{ bot: false, text: 'b' }, { bot: true, text: 'a' }]);
+    expect(nudge.at(-1)!.content).toMatch(/not answered/);
+    // long debates: only the latest turns go to the model
+    const long = botPrompt('X', 'pro', Array.from({ length: 30 }, (_, i) => ({ bot: i % 2 === 1, text: String(i) })));
+    expect(long.length).toBeLessThanOrEqual(12);
+  });
+
+  it('replies go through the same moderation as people: no links or handles, swearing masked', () => {
+    expect(cleanReply('  AI: "Soup needs heat, pal."  ')).toBe('Soup needs heat, pal.');
+    expect(cleanReply('check example.com for proof')).toBeNull();
+    expect(cleanReply('ask @someone')).toBeNull();
+    expect(cleanReply('that is shit logic')).toBe('that is *** logic');
+    expect(cleanReply('')).toBeNull();
+    expect(cleanReply(undefined)).toBeNull();
+    const long = cleanReply('Soup is hot. '.repeat(40))!;
+    expect(long.length).toBeLessThanOrEqual(281);
+  });
+
+  it('types at a human pace: 2.5 to 9 seconds', () => {
+    expect(typingDelay('ok', () => 0.5)).toBe(2500);
+    expect(typingDelay('x'.repeat(40), () => 0.5)).toBe(7200);
+    expect(typingDelay('x'.repeat(300), () => 0.5)).toBe(9000);
+  });
+
+  it('calls Workers AI with the model constant', async () => {
+    const calls: unknown[] = [];
+    const env = { AI: { run: async (model: string, input: unknown) => (calls.push([model, input]), { response: 'Milk is not broth.' }) } } as unknown as Env;
+    expect(await botReply(env, 'Cereal is a soup.', 'con', [])).toBe('Milk is not broth.');
+    expect((calls[0] as [string])[0]).toBe(AI_MODEL);
+  });
+
+  it('AI missing, failing or returning junk: null, never throws', async () => {
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+      expect(await botReply({} as Env, 'X', 'pro', [])).toBeNull();
+      const broken = { AI: { run: async () => { throw new Error('3040: capacity'); } } } as unknown as Env;
+      expect(await botReply(broken, 'X', 'pro', [])).toBeNull();
+      const junk = { AI: { run: async () => ({ nope: 1 }) } } as unknown as Env;
+      expect(await botReply(junk, 'X', 'pro', [])).toBeNull();
+      const spam = { AI: { run: async () => ({ response: 'visit https://spam.example' }) } } as unknown as Env;
+      expect(await botReply(spam, 'X', 'pro', [])).toBeNull();
+    } finally {
+      console.error = quiet;
+    }
+  });
+});
+
+describe('AI opponent in reports', () => {
+  it('npm run stats shows ai_match; the chat export marks AI debates', async () => {
+    // @ts-expect-error plain JS script without types
+    const { formatStats } = await import('../scripts/stats.mjs');
+    // @ts-expect-error plain JS script without types
+    const { formatTranscript } = await import('../scripts/export-chats.mjs');
+    const text = formatStats([{ day: '2026-12-11', ref: 'xbio', event: 'ai_match', country: 'TR', n: 4 }]);
+    expect(text).toContain('Yapay zekayla eşleşen');
+    expect(text).toContain('| 2026-12-11 | xbio | 0 | 0 | 0 | 4 | 0 | 0 |');
+    const t0 = Date.UTC(2026, 11, 11, 9, 0, 0);
+    const log = formatTranscript([
+      { id: 'a', mode: 'ai', topic: 'T', side0: 'agree', side1: 'disagree', country0: 'TR', country1: 'AI', started_at: t0, ended_at: t0 + 120_000, end_reason: 'time', ended_by: null, outcome0: 'win', outcome1: null, reported0: 0, reported1: 0, ts: t0 + 1000, slot: 1, text: 'hi' },
+    ]);
+    expect(log).toContain('AI opponent (B is the AI)');
+  });
+});

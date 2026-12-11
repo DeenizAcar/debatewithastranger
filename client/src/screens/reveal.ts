@@ -1,5 +1,5 @@
 import type { Role } from '../../../src/protocol';
-import { badge, country, h, masthead, secondsLeft } from '../ui';
+import { badge, h, masthead, opponent, secondsLeft } from '../ui';
 
 export const ROLE_LABEL: Record<Role, string> = { pro: 'AGREE', con: 'DISAGREE' };
 
@@ -8,13 +8,16 @@ export function roleLine(role: Role): HTMLElement {
   return h('div', { class: 'you' }, 'Your side: ', h('span', { class: 'mark' }, ROLE_LABEL[role]));
 }
 
-export function renderReveal(o: { topic: string; role: Role; endsAt: number; country: string }) {
+export const AI_NOTE = 'No one is online right now — debate an AI while you wait.';
+
+export function renderReveal(o: { topic: string; role: Role; endsAt: number; country: string; ai: boolean }) {
   const count = badge(String(secondsLeft(o.endsAt)), `lg ${o.role}`);
   const el = h(
     'main',
     { class: `screen reveal role-${o.role}` },
     masthead('The topic'),
-    h('p', { class: 'sub' }, 'vs ', country(o.country)),
+    h('p', { class: 'sub' }, 'vs ', opponent(o.country, o.ai)),
+    o.ai ? h('p', { class: 'sub ai-note' }, AI_NOTE) : null,
     h('span', { class: 'kicker' }, 'The topic is'),
     h('h1', { class: 'topic' }, o.topic),
     roleLine(o.role),

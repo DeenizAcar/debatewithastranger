@@ -31,8 +31,9 @@ export type ClientRoomMsg =
 export type ErrCode = 'rate' | 'filtered' | 'invalid' | 'full' | 'expired';
 
 export type ServerMsg =
-  | { t: 'queue'; online: number }
-  | { t: 'matched'; roomId: string; token: string }
+  /** ai: if nobody turns up within AI_WAIT_MS, this person will debate the (labeled) AI. */
+  | { t: 'queue'; online: number; ai?: boolean }
+  | { t: 'matched'; roomId: string; token: string; ai?: boolean }
   | { t: 'waiting_friend'; expiresAt: number }
   | {
       t: 'reveal';
@@ -41,6 +42,8 @@ export type ServerMsg =
       endsAt: number;
       opponentCountry: string;
       opponentId: string;
+      /** The opponent is the AI (shown as such on every screen). */
+      ai?: boolean;
       /** Server clock, so the client can correct for clock skew. */
       now: number;
     }

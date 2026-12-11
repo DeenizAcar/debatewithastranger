@@ -42,6 +42,11 @@ export function country(cc: string): HTMLElement {
   return h('span', { class: 'country' }, img, knownCountry(cc) ? countryName(cc) : 'Somewhere');
 }
 
+/** The opponent: their country, or a clear "AI" tag when it's the AI opponent. */
+export function opponent(cc: string, ai = false): HTMLElement {
+  return ai ? h('span', { class: 'country ai' }, h('span', { class: 'ai-tag' }, 'AI'), 'AI opponent') : country(cc);
+}
+
 /** Running header like a document page: brand on the left, context on the right. */
 export function masthead(right: string): HTMLElement {
   return h('header', { class: 'masthead' }, h('span', {}, 'Debate a Stranger'), h('span', {}, right));

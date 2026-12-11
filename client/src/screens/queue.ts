@@ -12,6 +12,7 @@ export function renderQueue(o: Opts) {
     h('button', { class: 'btn primary', onclick: () => ((relax.hidden = true), o.onRelax()) }, 'Yes, match with everyone'),
   );
   const status = h('p', { class: 'sub' }, 'Topics and sides are random. Be ready for anything.');
+  const aiNote = h('p', { class: 'sub', hidden: true }, 'No one around after 20 seconds? You’ll debate an AI while you wait, clearly labeled. A real person always comes first.');
   const el = h(
     'main',
     { class: 'screen queue' },
@@ -19,6 +20,7 @@ export function renderQueue(o: Opts) {
     titleRow('?', 'Finding an opponent', 'Searching'),
     loader(),
     status,
+    aiNote,
     online,
     relax,
     h('div', { class: 'card' }, sec('Nobody around?'), h('p', {}, 'Debate a friend instead.'), h('button', { class: 'btn', onclick: o.onChallenge }, 'Challenge a friend')),
@@ -32,6 +34,9 @@ export function renderQueue(o: Opts) {
     },
     setStatus(text: string) {
       status.textContent = text;
+    },
+    setAi(on: boolean) {
+      aiNote.hidden = !on;
     },
     showRelax() {
       relax.hidden = false;

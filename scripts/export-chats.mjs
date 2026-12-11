@@ -49,7 +49,7 @@ export function formatTranscript(rows) {
       cur = r.id;
       if (out.length) out.push('');
       out.push('='.repeat(72));
-      out.push(`${localTime(r.started_at)} (${TZ})   ${r.mode === 'invite' ? 'friend challenge' : 'random match'}`);
+      out.push(`${localTime(r.started_at)} (${TZ})   ${r.mode === 'invite' ? 'friend challenge' : r.mode === 'ai' ? 'AI opponent (B is the AI)' : 'random match'}`);
       out.push(`Topic: ${r.topic}`);
       out.push(`A: ${SIDE[r.side0] ?? r.side0}, ${r.country0}    B: ${SIDE[r.side1] ?? r.side1}, ${r.country1}`);
       const how = r.end_reason

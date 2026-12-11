@@ -35,7 +35,7 @@ let lobbyRetries = 0;
 let stopScreen: (() => void) | null = null;
 let skew = 0; // serverClock - localClock
 let opponentId = '';
-let current: { topic: string; role: Role; country: string } | null = null;
+let current: { topic: string; role: Role; country: string; ai: boolean } | null = null;
 let debateView: ReturnType<typeof renderDebate> | null = null;
 let queueView: ReturnType<typeof renderQueue> | null = null;
 
@@ -246,6 +246,7 @@ function handleLobby(m: ServerMsg): void {
   switch (m.t) {
     case 'queue':
       queueView?.setOnline(m.online);
+      queueView?.setAi(!!m.ai);
       return;
     case 'matched':
       closeLobby();
@@ -336,8 +337,8 @@ function handleRoom(m: ServerMsg): void {
       history.replaceState(null, '', '/');
       skew = m.now - Date.now();
       opponentId = m.opponentId;
-      current = { topic: m.topic, role: m.role, country: m.opponentCountry };
-      const v = renderReveal({ topic: m.topic, role: m.role, endsAt: m.endsAt - skew, country: m.opponentCountry });
+      current = { topic: m.topic, role: m.role, country: m.opponentCountry, ai: !!m.ai };
+      const v = renderReveal({ ...current, endsAt: m.endsAt - skew });
       show(v.el, 'reveal', v.stop);
       return;
     }
@@ -368,7 +369,7 @@ function handleRoom(m: ServerMsg): void {
           startQueue();
         },
         onLeave: async () => {
-          const ok = await confirmDialog({ title: 'Leave this debate?', body: 'Your opponent wins by forfeit.', ok: 'Leave', cancel: 'Stay', danger: true });
+          const ok = await confirmDialog({ title: 'Leave this debate?', body: current?.ai ? 'The AI wins by forfeit.' : 'Your opponent wins by forfeit.', ok: 'Leave', cancel: 'Stay', danger: true });
           if (!ok || phase !== 'debate') return;
           sendRoom({ t: 'leave' });
           block(opponentId, LAST_OPPONENT_BLOCK_MS);
@@ -380,6 +381,7 @@ function handleRoom(m: ServerMsg): void {
         v.stop();
         debateView = null;
       });
+      if (current.ai) v.notice('You’re debating an AI because no one else is online. It argues the other side.');
       v.notice(current.role === 'pro' ? 'Go! You agree with the statement. Opening argument?' : 'Go! You disagree with the statement. Hit them with your best shot.');
       v.focus();
       return;
@@ -393,7 +395,7 @@ function handleRoom(m: ServerMsg): void {
     case 'end': {
       block(opponentId, LAST_OPPONENT_BLOCK_MS);
       if (m.reason === 'time' && current) {
-        const v = renderVote({ topic: current.topic, voteEndsAt: (m.voteEndsAt ?? Date.now() + 15_000) - skew, onVote: (winner) => sendRoom({ t: 'vote', winner }) });
+        const v = renderVote({ topic: current.topic, ai: current.ai, voteEndsAt: (m.voteEndsAt ?? Date.now() + 15_000) - skew, onVote: (winner) => sendRoom({ t: 'vote', winner }) });
         show(v.el, 'vote', v.stop);
         return;
       }
@@ -408,7 +410,7 @@ function handleRoom(m: ServerMsg): void {
     }
     case 'result': {
       block(opponentId, LAST_OPPONENT_BLOCK_MS);
-      const r = { outcome: m.outcome, topic: m.topic, role: m.role, forfeit: !!m.forfeit, country: current?.country ?? 'XX' };
+      const r = { outcome: m.outcome, topic: m.topic, role: m.role, forfeit: !!m.forfeit, country: current?.country ?? 'XX', ai: !!current?.ai };
       roomWs = null; // the room closes now; that's expected
       show(
         renderResult({

@@ -1,8 +1,8 @@
 import type { Outcome, Role, VoteChoice } from '../../../src/protocol';
-import { country, h, masthead, sec, secondsLeft, titleRow } from '../ui';
+import { h, masthead, opponent, sec, secondsLeft, titleRow } from '../ui';
 import { roleLine } from './reveal';
 
-export function renderVote(o: { topic: string; voteEndsAt: number; onVote: (v: VoteChoice) => void }) {
+export function renderVote(o: { topic: string; voteEndsAt: number; ai: boolean; onVote: (v: VoteChoice) => void }) {
   const count = h('span', {}, String(secondsLeft(o.voteEndsAt)));
   const buttons = h(
     'div',
@@ -21,7 +21,7 @@ export function renderVote(o: { topic: string; voteEndsAt: number; onVote: (v: V
     'main',
     { class: 'screen vote' },
     masthead('Time is up'),
-    titleRow('?', 'Who won?', 'Be honest. Your opponent votes too.'),
+    titleRow('?', 'Who won?', o.ai ? 'Be honest. The AI doesn’t vote, so your vote decides.' : 'Be honest. Your opponent votes too.'),
     h('div', { class: 'card' }, h('span', { class: 'kicker' }, 'The topic was'), h('p', { class: 'topic' }, o.topic)),
     buttons,
     waiting,
@@ -44,6 +44,7 @@ export function renderResult(o: {
   role: Role;
   forfeit: boolean;
   country: string;
+  ai: boolean;
   onShare: () => void;
   onNew: () => void;
   onHome: () => void;
@@ -54,7 +55,7 @@ export function renderResult(o: {
     { class: `screen result out-${o.outcome}` },
     masthead('Result'),
     titleRow(info.badge, o.forfeit ? 'You won by forfeit' : info.title, o.forfeit ? 'Your opponent walked out' : info.line, o.role),
-    h('div', { class: 'card' }, sec('Your debate'), h('p', { class: 'topic' }, o.topic), roleLine(o.role), h('p', { class: 'sub' }, 'vs ', country(o.country))),
+    h('div', { class: 'card' }, sec('Your debate'), h('p', { class: 'topic' }, o.topic), roleLine(o.role), h('p', { class: 'sub' }, 'vs ', opponent(o.country, o.ai))),
     h('button', { class: 'btn primary big', onclick: o.onShare }, 'Share your card'),
     h('button', { class: 'btn', onclick: o.onNew }, 'New debate'),
     h('button', { class: 'btn', onclick: o.onHome }, 'Home'),

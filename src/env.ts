@@ -3,6 +3,8 @@ export interface Env {
   LOBBY: DurableObjectNamespace;
   ROOM: DurableObjectNamespace;
   EVENTS?: AnalyticsEngineDataset;
+  /** Workers AI: the labeled AI opponent for quiet hours (see bot.ts). Optional: without it nobody gets the AI. */
+  AI?: Ai;
   /** D1 chat log (see chatlog.ts). Optional: without it nothing is logged. */
   CHATLOG?: D1Database;
   CHATLOG_RETENTION_DAYS?: string;
@@ -46,7 +48,7 @@ export function num(v: string | undefined, d: number): number {
   return Number.isFinite(n) && n > 0 ? n : d;
 }
 
-export type EventName = 'page_view' | 'queue_join' | 'match' | 'debate_finish' | 'card_share' | 'invite_create' | 'invite_join' | 'report' | 'ban';
+export type EventName = 'page_view' | 'queue_join' | 'match' | 'debate_finish' | 'card_share' | 'invite_create' | 'invite_join' | 'report' | 'ban' | 'ai_match';
 
 /** Anything that can keep a background promise alive: a DO's ctx or a Worker's ExecutionContext. */
 export type Bg = { waitUntil(p: Promise<unknown>): void };

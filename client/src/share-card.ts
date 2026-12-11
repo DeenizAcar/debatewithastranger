@@ -97,7 +97,7 @@ function badge(ctx: CanvasRenderingContext2D, x: number, y: number, size: number
   ctx.restore();
 }
 
-export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; site: string; country?: string; flag?: CanvasImageSource | null }): HTMLCanvasElement {
+export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; site: string; country?: string; ai?: boolean; flag?: CanvasImageSource | null }): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -115,12 +115,13 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
   caps(ctx, 'Debate a Stranger', PAD, PAD, 26, C.muted);
   // right side of the header: "vs <flag> <country>"
   const cc = o.country ?? 'XX';
-  const oppName = knownCountry(cc) ? countryName(cc) : 'a stranger';
+  const known = !o.ai && knownCountry(cc);
+  const oppName = o.ai ? 'an AI' : known ? countryName(cc) : 'a stranger';
   caps(ctx, oppName, W - PAD, PAD, 26, C.muted, 'right');
   ctx.font = `600 26px ${SANS}`;
   const nameW = [...oppName.toUpperCase()].reduce((w, ch) => w + ctx.measureText(ch).width + 26 * 0.2, -26 * 0.2);
   let hx = W - PAD - nameW - 12;
-  if (o.flag && knownCountry(cc)) {
+  if (o.flag && known) {
     ctx.drawImage(o.flag, hx - 36, PAD - 6, 36, 36);
     hx -= 36 + 12;
   }
@@ -195,14 +196,14 @@ async function loadFlag(cc: string): Promise<HTMLImageElement | null> {
   }
 }
 
-export async function shareCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; country: string }): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  const canvas = drawCard({ ...o, site: location.host, flag: await loadFlag(o.country) });
+export async function shareCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; country: string; ai?: boolean }): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const canvas = drawCard({ ...o, site: location.host, flag: o.ai ? null : await loadFlag(o.country) });
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
   if (!blob) throw new Error('canvas export failed');
   const file = new File([blob], 'debate-a-stranger.png', { type: 'image/png' });
   const url = `${location.origin}/?ref=card`;
   const verb = o.role === 'pro' ? 'defend' : 'argue against';
-  const text = `I had to ${verb} “${o.topic}” against a random stranger. Your turn:`;
+  const text = `I had to ${verb} “${o.topic}” against ${o.ai ? 'an AI' : 'a random stranger'}. Your turn:`;
 
   if (navigator.canShare?.({ files: [file] })) {
     try {
