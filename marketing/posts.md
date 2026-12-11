@@ -2,7 +2,7 @@
 
 Hepsi kendi hesaplarından, elle paylaşılır.
 
-**Paylaşmadan önce:** `https://debate.debateastranger.workers.dev` yazan her yeri gerçek adresle değiştir (Ctrl+H). Sonundaki `?ref=` kalsın.
+**Paylaşmadan önce:** metinlerdeki adres canlı sitenin adresi. Sonundaki `?ref=` kalsın.
 
 **Özellik kontrolü:** Metinler PLAN.md Faz 1'e göre yazıldı. Oylama kesildiyse "win / vote" geçen cümleleri, "Challenge a friend" yetişmediyse o cümleleri sil.
 
