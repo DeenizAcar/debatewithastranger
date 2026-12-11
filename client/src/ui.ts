@@ -23,10 +23,23 @@ export function mount(el: HTMLElement): void {
   window.scrollTo(0, 0);
 }
 
-/** Opponent's country as a text code badge plus name (no flag emoji). */
+export function knownCountry(cc: string): boolean {
+  return /^[A-Z]{2}$/.test(cc) && cc !== 'XX';
+}
+
+/** Flag image served from our own site (Twemoji SVGs in /flags, CC-BY 4.0); white flag when unknown. */
+export function flagUrl(cc: string): string {
+  return `/flags/${knownCountry(cc) ? cc.toLowerCase() : 'xx'}.svg`;
+}
+
+/**
+ * Opponent's country: flag + name. The only emoji-style graphic on the site (users asked for it).
+ * Windows can't draw flag emoji, so these are Twemoji SVG images, not text.
+ */
 export function country(cc: string): HTMLElement {
-  const known = /^[A-Z]{2}$/.test(cc) && cc !== 'XX';
-  return h('span', { class: 'country' }, h('span', { class: 'cc' }, known ? cc : '--'), known ? countryName(cc) : 'Somewhere');
+  const img = h('img', { class: 'flag', src: flagUrl(cc), alt: '', width: 20, height: 20, decoding: 'async' });
+  img.addEventListener('error', () => img.src !== location.origin + '/flags/xx.svg' && (img.src = '/flags/xx.svg'), { once: true });
+  return h('span', { class: 'country' }, img, knownCountry(cc) ? countryName(cc) : 'Somewhere');
 }
 
 /** Running header like a document page: brand on the left, context on the right. */

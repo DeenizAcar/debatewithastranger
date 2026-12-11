@@ -1,5 +1,5 @@
 import type { Outcome, Role, VoteChoice } from '../../../src/protocol';
-import { h, masthead, sec, secondsLeft, titleRow } from '../ui';
+import { country, h, masthead, sec, secondsLeft, titleRow } from '../ui';
 import { roleLine } from './reveal';
 
 export function renderVote(o: { topic: string; voteEndsAt: number; onVote: (v: VoteChoice) => void }) {
@@ -43,6 +43,7 @@ export function renderResult(o: {
   topic: string;
   role: Role;
   forfeit: boolean;
+  country: string;
   onShare: () => void;
   onNew: () => void;
   onHome: () => void;
@@ -53,7 +54,7 @@ export function renderResult(o: {
     { class: `screen result out-${o.outcome}` },
     masthead('Result'),
     titleRow(info.badge, o.forfeit ? 'You won by forfeit' : info.title, o.forfeit ? 'Your opponent walked out' : info.line, o.role),
-    h('div', { class: 'card' }, sec('Your debate'), h('p', { class: 'topic' }, o.topic), roleLine(o.role)),
+    h('div', { class: 'card' }, sec('Your debate'), h('p', { class: 'topic' }, o.topic), roleLine(o.role), h('p', { class: 'sub' }, 'vs ', country(o.country))),
     h('button', { class: 'btn primary big', onclick: o.onShare }, 'Share your card'),
     h('button', { class: 'btn', onclick: o.onNew }, 'New debate'),
     h('button', { class: 'btn', onclick: o.onHome }, 'Home'),

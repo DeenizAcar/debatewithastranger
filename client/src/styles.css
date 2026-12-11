@@ -21,6 +21,16 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+
+/* Scrollbars: no default (arrow-button) bars anywhere. Scrolling still works with wheel, touch and keys.
+   Long areas get a thin themed bar; the message box hides its bar entirely (it grows with the text). */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-button { display: none; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--line); }
+.input { scrollbar-width: none; }
+.input::-webkit-scrollbar { display: none; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: var(--crimson); }
@@ -113,8 +123,9 @@ p { margin: 0; }
 .link { width: 100%; font: 0.9rem var(--sans); padding: 12px; border: 1px solid var(--ink); border-radius: 0; background: var(--ivory); color: var(--ink); }
 .relax { border-color: var(--crimson); }
 
-/* opponent country (text badge, no flag emoji) */
-.cc { display: inline-block; font: 700 0.72rem/1 var(--sans); letter-spacing: 0.08em; border: 1px solid var(--ink); padding: 3px 5px; margin-right: 6px; vertical-align: 1px; }
+/* opponent country: Twemoji flag image + name */
+.country { display: inline-flex; align-items: center; gap: 6px; }
+.flag { width: 1.3em; height: 1.3em; flex: none; }
 
 /* reveal */
 .reveal { gap: 18px; }
@@ -142,7 +153,7 @@ p { margin: 0; }
 .typing { padding: 0 16px 6px; color: var(--muted); font-size: 0.85rem; font-style: italic; }
 .composer { border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--paper); display: flex; flex-direction: column; gap: 8px; }
 .compose-row { display: flex; gap: 8px; align-items: flex-end; }
-.input { flex: 1; resize: none; font: 1rem/1.4 var(--sans); color: var(--ink); background: var(--ivory); border: 1px solid var(--ink); border-radius: 0; padding: 11px 12px; max-height: 140px; }
+.input { flex: 1; resize: none; font: 1rem/1.4 var(--sans); color: var(--ink); background: var(--ivory); border: 1px solid var(--ink); border-radius: 0; padding: 11px 12px; max-height: 168px; overflow-y: hidden; }
 .input::placeholder { color: var(--muted); }
 .send { min-width: 56px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .send svg { width: 20px; height: 20px; fill: currentColor; }

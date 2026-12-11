@@ -408,7 +408,7 @@ function handleRoom(m: ServerMsg): void {
     }
     case 'result': {
       block(opponentId, LAST_OPPONENT_BLOCK_MS);
-      const r = { outcome: m.outcome, topic: m.topic, role: m.role, forfeit: !!m.forfeit };
+      const r = { outcome: m.outcome, topic: m.topic, role: m.role, forfeit: !!m.forfeit, country: current?.country ?? 'XX' };
       roomWs = null; // the room closes now; that's expected
       show(
         renderResult({

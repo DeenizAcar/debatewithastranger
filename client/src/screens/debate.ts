@@ -14,6 +14,9 @@ type Opts = {
   onLeave: () => void;
 };
 
+/** Tallest the message box grows (about 6 lines) before it scrolls. */
+const MAX_INPUT_PX = 168;
+
 export function renderDebate(o: Opts) {
   const timer = h('span', { class: 'timer' }, fmtTime(secondsLeft(o.endsAt)));
   const list = h('div', { class: 'msgs', role: 'log', 'aria-live': 'polite' });
@@ -40,7 +43,12 @@ export function renderDebate(o: Opts) {
   };
   const autosize = () => {
     input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+    // Grow with the text up to MAX_INPUT_PX. border-box height must include the borders, otherwise the
+    // box is 2px short and the browser shows a scrollbar for a single line.
+    const borders = input.offsetHeight - input.clientHeight;
+    const wanted = input.scrollHeight + borders;
+    input.style.height = `${Math.min(wanted, MAX_INPUT_PX)}px`;
+    input.style.overflowY = wanted > MAX_INPUT_PX ? 'auto' : 'hidden';
     const left = MAX_MSG_LEN - input.value.length;
     counter.hidden = left > 100;
     counter.textContent = String(left);

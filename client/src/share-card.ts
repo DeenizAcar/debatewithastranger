@@ -1,6 +1,7 @@
 // Result share card: 1080x1350 PNG drawn on a canvas. Shared via navigator.share when possible, otherwise downloaded.
 // Paper theme: cream page, ink text, crimson diamonds; FOR is crimson, AGAINST navy; gold only for your side.
 import type { Outcome, Role } from '../../src/protocol';
+import { countryName, flagUrl, knownCountry } from './ui';
 
 const W = 1080;
 const H = 1350;
@@ -96,7 +97,7 @@ function badge(ctx: CanvasRenderingContext2D, x: number, y: number, size: number
   ctx.restore();
 }
 
-export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; site: string }): HTMLCanvasElement {
+export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; site: string; country?: string; flag?: CanvasImageSource | null }): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -112,7 +113,18 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
 
   // running header + rule
   caps(ctx, 'Debate a Stranger', PAD, PAD, 26, C.muted);
-  caps(ctx, 'Result card', W - PAD, PAD, 26, C.muted, 'right');
+  // right side of the header: "vs <flag> <country>"
+  const cc = o.country ?? 'XX';
+  const oppName = knownCountry(cc) ? countryName(cc) : 'a stranger';
+  caps(ctx, oppName, W - PAD, PAD, 26, C.muted, 'right');
+  ctx.font = `600 26px ${SANS}`;
+  const nameW = [...oppName.toUpperCase()].reduce((w, ch) => w + ctx.measureText(ch).width + 26 * 0.2, -26 * 0.2);
+  let hx = W - PAD - nameW - 12;
+  if (o.flag && knownCountry(cc)) {
+    ctx.drawImage(o.flag, hx - 36, PAD - 6, 36, 36);
+    hx -= 36 + 12;
+  }
+  caps(ctx, 'vs', hx, PAD, 26, C.muted, 'right');
   ctx.fillStyle = C.line;
   ctx.fillRect(PAD, PAD + 50, maxW, 3);
 
@@ -171,8 +183,20 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
   return c;
 }
 
-export async function shareCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean }): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  const canvas = drawCard({ ...o, site: location.host });
+/** Loads the opponent's flag SVG (same origin, so the canvas stays exportable). Null if it fails. */
+async function loadFlag(cc: string): Promise<HTMLImageElement | null> {
+  const img = new Image(72, 72);
+  img.src = flagUrl(cc);
+  try {
+    await img.decode();
+    return img;
+  } catch {
+    return null;
+  }
+}
+
+export async function shareCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; country: string }): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const canvas = drawCard({ ...o, site: location.host, flag: await loadFlag(o.country) });
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
   if (!blob) throw new Error('canvas export failed');
   const file = new File([blob], 'debate-a-stranger.png', { type: 'image/png' });

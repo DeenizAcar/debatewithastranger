@@ -27,6 +27,7 @@ Shorter debates for testing: `npx wrangler dev --var DEBATE_SECONDS:20`.
 | `npm run typecheck` | strict TypeScript for worker and client |
 | `npm run bots -- --n 200 --url http://localhost:8787` | load test with fake clients (refuses non-local hosts; needs `DEV_MODE=1`) |
 | `npm run topics` | `scripts/topics-src.txt` → `data/topics.json` |
+| `node scripts/build-flags.mjs <twemoji checkout>` | copies Twemoji flag SVGs into `client/public/flags/` |
 
 ## Layout
 
@@ -39,6 +40,10 @@ src/moderation.ts  IP hashing, room tokens, link/contact filter, EN+TR swear mas
 src/protocol.ts    message types shared with the client
 client/            Vite app: screens, share card (canvas 1080x1350), rules & privacy pages
 ```
+
+## Credits
+
+Flag graphics are from [Twemoji](https://github.com/jdecked/twemoji) (© Twitter, Inc. and other contributors), licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). They live in `client/public/flags/` (see `LICENSE.txt` there) and are served from our own site.
 
 ## Config
 
