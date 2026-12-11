@@ -15,11 +15,11 @@ const seeker = (ipHash: string, joinedAt: number, extra: Partial<SeekerInfo> = {
 describe('AI opponent: who gets it', () => {
   const now = 100_000;
 
-  it('only after waiting 20 seconds', () => {
-    expect(AI_WAIT_MS).toBe(20_000);
-    const q = [seeker('a', now - 19_999), seeker('b', now - 20_000, { blocked: ['a'] })];
+  it('only after waiting 10 seconds', () => {
+    expect(AI_WAIT_MS).toBe(10_000);
+    const q = [seeker('a', now - 9_999), seeker('b', now - 10_000, { blocked: ['a'] })];
     expect(dueForAi(q, now).map((s) => s.ipHash)).toEqual(['b']);
-    expect(dueForAi([seeker('a', now - 19_999)], now)).toEqual([]);
+    expect(dueForAi([seeker('a', now - 9_999)], now)).toEqual([]);
   });
 
   it('a real person always comes first: two compatible people waiting never go to the AI', () => {
@@ -37,9 +37,9 @@ describe('AI opponent: who gets it', () => {
     expect(dueForAi([seeker('a', now - 25_000), seeker('a', now - 21_000)], now)).toHaveLength(2);
   });
 
-  it('next check is when the earliest person reaches 20 s, never in the past', () => {
+  it('next check is when the earliest person reaches 10 s, never in the past', () => {
     expect(nextAiCheck([], now)).toBeNull();
-    expect(nextAiCheck([seeker('a', now - 5_000), seeker('b', now - 2_000)], now)).toBe(now + 15_000);
+    expect(nextAiCheck([seeker('a', now - 5_000), seeker('b', now - 2_000)], now)).toBe(now + 5_000);
     expect(nextAiCheck([seeker('a', now - 90_000)], now)).toBe(now + 1000);
   });
 

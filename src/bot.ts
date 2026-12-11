@@ -12,7 +12,7 @@ import { compatible, type SeekerInfo } from './matchmaker';
 /** Workers AI chat model. Small and fast so a day of AI debates stays inside the free neuron quota. */
 export const AI_MODEL = '@cf/meta/llama-3.2-3b-instruct';
 /** Waiting this long with no human match → debate the AI. */
-export const AI_WAIT_MS = 20_000;
+export const AI_WAIT_MS = 10_000;
 /** At most this many AI debates a day (Turkey time); then everyone just waits for humans. */
 export const AI_DAILY_CAP = 300;
 /** Bot messages per debate, opening included. Keeps a debate's AI cost bounded. */

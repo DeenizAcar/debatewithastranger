@@ -17,13 +17,13 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 - Cloudflare Web Analytics: kurulmayacak (kullanıcı kararı); gizlilik sayfasındaki cümle çıkarıldı (`407939e`, yayında).
 
 ### HAZIR, YAYIN BEKLİYOR: yapay zeka rakip (Workers AI)
-- Kullanıcı istedi (2026-12-11): sırada 20 sn kimse yoksa etiketli bir AI rakip. Kod `main`'de, testler ve derleme geçiyor, yerelde tek sekmeden uçtan uca denendi (eşleşme, açılış, cevaplar, oy, sonuç, kayıt, sayaç). **Henüz yayında değil.**
-- Kurallar: gerçek insan her zaman önce (uyumlu iki kişi bekliyorsa bota gidilmez); kuyrukta "20 sn sonra AI" notu, eşleşmede "No one is online right now — debate an AI while you wait.", tartışma, oy ve sonuç ekranında "vs AI opponent"; bot raporlanamaz (Report düğmesi yok, sunucu yok sayar), oy vermez (kişinin oyu sonucu belirler). Bot mesajları insanlarla aynı filtreden geçer.
-- Ayarlar tek yerde, `src/bot.ts`: model `AI_MODEL` (`@cf/meta/llama-3.2-3b-instruct`), `AI_WAIT_MS` 20 sn, `AI_DAILY_CAP` 300/gün, `AI_MAX_REPLIES` 8 mesaj/tartışma. Tahmin: tartışma başına ~25-35 nöron, 300 tartışma ≈ ücretsiz 10.000 nöron/gün sınırının altında (kesin değil, panelden izle).
+- Kullanıcı istedi (2026-12-11): sırada 10 sn kimse yoksa etiketli bir AI rakip. Kod `main`'de, testler ve derleme geçiyor, yerelde tek sekmeden uçtan uca denendi (eşleşme, açılış, cevaplar, oy, sonuç, kayıt, sayaç). **Henüz yayında değil.**
+- Kurallar: gerçek insan her zaman önce (uyumlu iki kişi bekliyorsa bota gidilmez); kuyrukta "10 sn sonra AI" notu, eşleşmede "No one is online right now — debate an AI while you wait.", tartışma, oy ve sonuç ekranında "vs AI opponent"; bot raporlanamaz (Report düğmesi yok, sunucu yok sayar), oy vermez (kişinin oyu sonucu belirler). Bot mesajları insanlarla aynı filtreden geçer.
+- Ayarlar tek yerde, `src/bot.ts`: model `AI_MODEL` (`@cf/meta/llama-3.2-3b-instruct`), `AI_WAIT_MS` 10 sn (kullanıcı 20'yi çok buldu), `AI_DAILY_CAP` 300/gün, `AI_MAX_REPLIES` 8 mesaj/tartışma. Tahmin: tartışma başına ~25-35 nöron, 300 tartışma ≈ ücretsiz 10.000 nöron/gün sınırının altında (kesin değil, panelden izle).
 - AI yoksa ya da hata verirse kişi kuyrukta beklemeye devam eder ve AI eşleşmesi 5 dk durur; site bozulmaz.
 - Kayıt: `debates.mode = 'ai'`, `country1 = 'AI'` (B taraf bot); `npm run chats` "AI opponent (B is the AI)" yazar. Sayaç: `ai_match` olayı, `npm run stats` "Yapay zekayla eşleşen" sütunu. Çevrimiçi sayısı botu saymaz. Gizlilik sayfasına tek cümle eklendi.
 - `wrangler.jsonc`'ye `"ai": { "binding": "AI" }` eklendi. Yeni D1 migration **yok** (tablo değişmedi).
-- Yayın (Cloudflare sohbeti, kullanıcı onayıyla): `bash scripts/deploy-prod.sh`. Sonra kontrol: tek cihazdan gir, 20 sn bekle, "AI opponent" ile tartış; `npm run stats -- --days 1` içinde `ai_match` görünmeli. Workers AI ilk kullanımda panelde açılması gerekirse yayın hata vermez, kişi sadece insan bekler.
+- Yayın (Cloudflare sohbeti, kullanıcı onayıyla): `bash scripts/deploy-prod.sh`. Sonra kontrol: tek cihazdan gir, 10 sn bekle, "AI opponent" ile tartış; `npm run stats -- --days 1` içinde `ai_match` görünmeli. Workers AI ilk kullanımda panelde açılması gerekirse yayın hata vermez, kişi sadece insan bekler.
 
 ### Diğer
 - Lansmandan önce kullanıcı telefonda dener: iki ayrı internetten tam tur, paylaşım kartında doğru adres, davet linki ve DM önizlemesi.
