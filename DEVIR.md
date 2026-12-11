@@ -37,7 +37,9 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
   2. Yayın: `bash scripts/deploy-prod.sh` (göç çalıştırmaz, 1. adım şart; göç olmadan yayınlanırsa geri bildirim kaydedilmez ama site ve sohbet silme bozulmaz)
   3. Kontrol: siteye `?ref=test` ile gir, alt menüden "Feedback" ile kısa bir not gönder, sonra `npm run feedback -- --days 1` notu, `npm run stats -- --days 1` "Geri bildirim" 1 göstermeli.
 
-### HAZIR, YAYIN BEKLİYOR: kazanma serisi + AI bekleme 20 sn + kısa AI mesajları
+### YAYINDA (2026-12-11): kazanma serisi + AI bekleme 20 sn + kısa AI mesajları
+- Yayın sürümü `b0c94625`; canlı pakette "after 20 seconds" ve "in a row", gizlilik sayfasında seri cümlesi var. Canlıda seri ve bot tartışması uçtan uca denenmedi (kullanıcı telefonda deneyecek). Bot zayıf kalırsa öneri: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (günlük sınırı ~80'e düşür).
+- Kullanıcı 19:00 için X zamanlayıcısıyla düz bir tweet kuruyor; linklerde `?ref` istemiyor (uzun görünüyor). Önerildi, karar bekliyor: kısa kanal adresleri (`/x` gibi).
 - Kullanıcı istedi (2026-12-11). Kod `main`'de, testler/derleme geçiyor, yerelde iki sekmeyle (iki ayrı tarayıcı deposu) denendi: berabere seriyi değiştirmedi, kazanan 1→2 ("2 wins in a row best: 3"), kaybeden "Streak ended at 2". Paylaşım kartı ekranda açılıp görülmedi (indirme gerektiriyor); lansmandan önce telefonda bir kart paylaşıp bakılmalı.
 - Seri ("N wins in a row") yalnız tarayıcıda (localStorage `das.streak`), sunucuya hiçbir şey gitmez; depolama kapalıysa sessizce sayılmaz. Günlük seri yok. Kurallar `client/src/streak.ts` başında: insana karşı kazanma +1, kaybetme 0, berabere / anlaşamama değişmez, rakip kaçtı (forfeit) değişmez, kişi kendisi çıkarsa (Leave ya da Next) 0, AI tartışmaları hiç etkilemez, rapor/iptal/bağlantı kopması değişmez.
 - Görünüm: sonuç ekranında 2+ ise "3 wins in a row" (altın vurgu) ve küçük "best: 5"; seri bozulunca "Streak ended at N". Paylaşım kartında yalnız kazanılan sonuçta ve 2+ ise "N WINS IN A ROW". Ana sayfada 2+ ise küçük satır. Sıfırlama düğmesi yok. Gizlilik sayfasına "Win streak" satırı eklendi.
