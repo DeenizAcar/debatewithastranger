@@ -1,6 +1,6 @@
 # Kuyruk doldurma çağrısı
 
-Amaç: lansman anında 30-50 kişinin aynı anda sitede olması. Paylaşımlardan 1 saat önce (Gün 1, 16:00 TR) gönder. `SITE_URL`'i değiştir.
+Amaç: lansman anında 30-50 kişinin aynı anda sitede olması. Paylaşımlardan 1 saat önce (Gün 1, 16:00 TR) gönder. `https://debate.debateastranger.workers.dev`'i değiştir.
 
 17:00 TR = 14:00 UTC = 09:00 ABD doğu = 15:00 Orta Avrupa.
 
@@ -11,7 +11,7 @@ Small favor: I'm launching a thing today. You get matched with a stranger and ha
 
 It only works if people are online at the same time, so could you jump in at 14:00 UTC (9am ET / 3pm CET) and play a round or two? Takes 5 minutes, no signup.
 
-SITE_URL/?ref=discord
+https://debate.debateastranger.workers.dev/?ref=discord
 
 If it breaks, tell me. That's useful too.
 ```
@@ -23,7 +23,7 @@ Bugün bir şey yayınlıyorum: yabancıyla eşleşip rastgele bir konuda, rastg
 
 Sadece aynı anda insan olursa çalışıyor. Saat 17:00'de girip 1-2 tur oynar mısın? 5 dakika, kayıt yok.
 
-SITE_URL/?ref=discord
+https://debate.debateastranger.workers.dev/?ref=discord
 
 Bir şey bozulursa bana yaz.
 ```

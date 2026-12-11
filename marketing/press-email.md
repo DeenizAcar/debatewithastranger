@@ -17,7 +17,7 @@ I saw your piece on TwoStranger ([link]). I made something in the same spirit wi
 
 It's free, needs no signup and works on a phone. Topics avoid politics and religion on purpose.
 
-Try it: SITE_URL
+Try it: https://debate.debateastranger.workers.dev
 [In its first N days it had X debates.]
 
 Happy to answer questions or send screenshots.

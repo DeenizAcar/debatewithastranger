@@ -2,7 +2,7 @@
 
 Hepsi kendi hesaplarından, elle paylaşılır.
 
-**Paylaşmadan önce:** `SITE_URL` yazan her yeri gerçek adresle değiştir (Ctrl+H). Sonundaki `?ref=` kalsın.
+**Paylaşmadan önce:** `https://debate.debateastranger.workers.dev` yazan her yeri gerçek adresle değiştir (Ctrl+H). Sonundaki `?ref=` kalsın.
 
 **Özellik kontrolü:** Metinler PLAN.md Faz 1'e göre yazıldı. Oylama kesildiyse "win / vote" geçen cümleleri, "Challenge a friend" yetişmediyse o cümleleri sil.
 
@@ -19,7 +19,7 @@ i just spent 2 minutes defending [topic] against a total stranger.
 
 i didn't pick the side. no camera, no signup.
 
-SITE_URL/?ref=x
+https://debate.debateastranger.workers.dev/?ref=x
 ```
 
 ### Türkçe oyun tweet'i (Gün 1, mevcut kitleye)
@@ -27,7 +27,7 @@ SITE_URL/?ref=x
 ```
 "hikaye oynanıştan önemlidir" konusunu hiç tanımadığın birine karşı savunman gerekse kazanır mısın? tarafını seçemiyorsun.
 
-bunun için bir site yaptım (konular İngilizce): SITE_URL/?ref=x
+bunun için bir site yaptım (konular İngilizce): https://debate.debateastranger.workers.dev/?ref=x
 ```
 
 Bu konu havuzda yoksa tweet'i havuzdaki bir oyun konusuyla yaz.
@@ -37,11 +37,11 @@ Bu konu havuzda yoksa tweet'i havuzdaki bir oyun konusuyla yaz.
 Orijinal tweet'in altı çok kalabalık; son birkaç saatte atılmış, az yanıtlı ve görüntülenmesi yükselen tweet'leri seç.
 
 ```
-took this idea and added the one thing the internet was missing: being forced to defend pineapple on pizza. SITE_URL/?ref=x
+took this idea and added the one thing the internet was missing: being forced to defend pineapple on pizza. https://debate.debateastranger.workers.dev/?ref=x
 ```
 
 ```
-hours of chatting is impressive. now try 2 minutes of defending that cats are better than dogs when you're a dog person. SITE_URL/?ref=x
+hours of chatting is impressive. now try 2 minutes of defending that cats are better than dogs when you're a dog person. https://debate.debateastranger.workers.dev/?ref=x
 ```
 
 ### Kendi tweet'inin altına ilk yanıt
@@ -57,7 +57,7 @@ Görsel: kendi testlerinden ya da kullanıcıların paylaştığı kartlar. Kart
 ```
 day 2 of strangers being assigned opinions they didn't ask for
 
-SITE_URL/?ref=x
+https://debate.debateastranger.workers.dev/?ref=x
 ```
 
 ### 4-7. gün (günde 1-2)
@@ -65,19 +65,19 @@ SITE_URL/?ref=x
 ```
 someone out there is passionately defending that Gollum would make a good roommate. it could be you.
 
-SITE_URL/?ref=x
+https://debate.debateastranger.workers.dev/?ref=x
 ```
 
 ```
 you can be completely right and still lose. ask me how i know.
 
-SITE_URL/?ref=x
+https://debate.debateastranger.workers.dev/?ref=x
 ```
 
 ```
 nobody is prepared to argue against sleep.
 
-SITE_URL/?ref=x
+https://debate.debateastranger.workers.dev/?ref=x
 ```
 
 ---
@@ -103,7 +103,7 @@ No signup, no profiles. No politics or religion in the topic list.
 
 It runs on Cloudflare's free tier (Workers + Durable Objects, plain WebSockets).
 
-SITE_URL/?ref=reddit
+https://debate.debateastranger.workers.dev/?ref=reddit
 
 I'd love topic suggestions. The weirder the better.
 ```
@@ -118,7 +118,7 @@ Başlık:
 A site that matches you with a stranger, hands you a random topic and a random side, and makes you debate
 ```
 
-Link gönderisi: `SITE_URL/?ref=reddit`
+Link gönderisi: `https://debate.debateastranger.workers.dev/?ref=reddit`
 
 ### r/webdev (sadece Cumartesi, "Showoff Saturday")
 
@@ -141,7 +141,7 @@ Stack:
 - Durable Object alarms for the round timers
 - Chats are stored for 30 days; no accounts or profiles
 
-SITE_URL/?ref=reddit
+https://debate.debateastranger.workers.dev/?ref=reddit
 
 Happy to answer questions about the matching or the free-tier limits.
 ```
@@ -158,7 +158,7 @@ Başlık:
 Show HN: Debate a Stranger – random topic, random side, anonymous 1:1 debate
 ```
 
-Adres: `SITE_URL/?ref=hn`
+Adres: `https://debate.debateastranger.workers.dev/?ref=hn`
 
 İlk yorumda değinilecekler (her birinin kodda gerçekten böyle olduğunu kontrol et):
 
@@ -178,7 +178,7 @@ Adres: `SITE_URL/?ref=hn`
 ```
 Made a small game-ish site: you get matched with a stranger, get a random topic and a random side, and have 2 minutes to defend it. No signup.
 
-SITE_URL/?ref=discord
+https://debate.debateastranger.workers.dev/?ref=discord
 
 If nobody's in the queue, hit "Challenge a friend" and drag someone in here into it.
 ```
@@ -188,7 +188,7 @@ Dil pratiği sunucuları için:
 ```
 If you want English practice that isn't "where are you from": this matches you with a stranger and gives you a topic and a side to argue for 2 minutes. Text only, no signup.
 
-SITE_URL/?ref=discord
+https://debate.debateastranger.workers.dev/?ref=discord
 ```
 
 ---
@@ -198,5 +198,5 @@ SITE_URL/?ref=discord
 ```
 twostrangers'ı sevenler için tartışmalı versiyonunu yaptım: yabancıyla eşleşiyorsun, konu da tarafın da rastgele. seçme hakkın yok. (konular İngilizce)
 
-SITE_URL/?ref=x
+https://debate.debateastranger.workers.dev/?ref=x
 ```
