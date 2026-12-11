@@ -216,6 +216,11 @@ Her mesaj `{ t: string, ...veri }` biçimindedir.
 - [x] OG görseli hazır: `marketing/og-image.png` (1200x630), statik dosyalara kopyalanıp meta etiketlerinde kullanılsın.
 - [x] Paylaşım kartı tasarım referansı: `marketing/share-card-examples/` (renkler ve yerleşim `marketing/tools/render.mjs` içinde).
 
+**Cloudflare sohbetinden istekler (11 Aralık 2026):**
+- [ ] `src/env.ts` içindeki `secret()`, `HASH_SECRET` yoksa herkese açık `dev-only-value` değerine düşüyor; secret'sız bir canlı yayında oda token'ları sahte üretilebilir. Varsayılan yalnız `DEV_MODE === '1'` iken kullanılsın, aksi halde hata verilsin. (`scripts/deploy-prod.sh` secret'ı ilk yayınla yüklüyor; bu ikinci güvence.)
+- [ ] İlk deploy'dan sonra gerçek adres `astranger` tahmininden farklıysa `vite.config.ts` ve `.env.example` içindeki varsayılan `VITE_SITE_URL` güncellensin.
+- Web Analytics için kod değişikliği gerekmiyor: token `.env` → `VITE_CF_BEACON_TOKEN` yeterli.
+
 #### Faz 1 notları (site sohbeti)
 - OG etiketleri `.env` içindeki `VITE_SITE_URL`'den üretilir (şu an `https://debate.astranger.workers.dev` tahmini). İlk deploy'dan sonra gerçek adresle güncelleyip `npm run build` yapılmalı.
 - Çevrimiçi sayısı tahmindir: kuyruktakiler + son ~3,5 dakikadaki eşleşme × 2. Erken biten odalar da sayılır; 10'un altında hiç gösterilmez.
