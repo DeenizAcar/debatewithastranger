@@ -2,25 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f1e7d3">
 <title>Privacy · Debate a Stranger</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_page.css">
 </head>
 <body><main>
-<a class="back" href="/">← Back to debating</a>
-<h1>Privacy notice</h1>
-<p>Short version: no accounts, no profiles, no stored messages, no cookies.</p>
+<header class="masthead"><a href="/">Back to debating</a><span>Debate a Stranger</span></header>
+<div class="title-row"><div class="badge" aria-hidden="true">P</div><div><h1>Privacy notice</h1><span class="kicker">No accounts, no stored messages, no cookies</span></div></div>
+
 <h2>What we don't keep</h2>
 <ul>
   <li><strong>Messages</strong> pass through our server's memory to reach your opponent and are never written to disk or logged.</li>
   <li><strong>Your IP address</strong> is never stored. We keep a one-way, salted hash of it that changes every day. It is used only to stop you from being matched with yourself, to honour blocks and reports, and to enforce bans.</li>
   <li><strong>No cookies, no accounts, no tracking pixels.</strong></li>
 </ul>
+
 <h2>What we use</h2>
-<ul>
-  <li><strong>Country:</strong> your opponent sees your country flag, taken from your connection (a VPN changes it). Nothing more precise is used.</li>
-  <li><strong>Gender and match preference:</strong> used only for matchmaking and stored in your own browser (localStorage) so you don't have to pick them again.</li>
-  <li><strong>Reports and bans:</strong> stored against the hashed identifier above and deleted automatically when they expire (reports after 1 hour, bans after 24 hours).</li>
-  <li><strong>Anonymous counts:</strong> we count events such as page views, matches, finished debates and shared cards, together with the campaign link you came from (<code>?ref=</code>) and your country. These counts contain no identifiers. We also use Cloudflare Web Analytics, which is cookie-free.</li>
-</ul>
+<table>
+  <thead><tr><th>Data</th><th>Why and for how long</th></tr></thead>
+  <tbody>
+    <tr><td>Country</td><td>Your opponent sees your country, taken from your connection (a VPN changes it). Nothing more precise is used.</td></tr>
+    <tr><td>Gender and match preference</td><td>Used only for matchmaking and stored in your own browser (localStorage) so you don't have to pick them again.</td></tr>
+    <tr><td>Reports and bans</td><td>Stored against the hashed identifier above and deleted automatically: reports after 1 hour, bans after 24 hours.</td></tr>
+    <tr><td>Anonymous counts</td><td>Page views, matches, finished debates, shared cards, reports and bans, with the campaign link you came from (<code>?ref=</code>) and your country. No identifiers. We also use Cloudflare Web Analytics, which is cookie-free.</td></tr>
+  </tbody>
+</table>
+
 <h2>Hosting</h2>
 <p>The site runs on Cloudflare Workers. Cloudflare processes connection data to deliver the service, as described in its own privacy policy.</p>
 <h2>Share cards</h2>

@@ -23,9 +23,34 @@ export function mount(el: HTMLElement): void {
   window.scrollTo(0, 0);
 }
 
-export function flag(country: string): string {
-  if (!/^[A-Z]{2}$/.test(country) || country === 'XX') return '🌐';
-  return String.fromCodePoint(...[...country].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+/** Opponent's country as a text code badge plus name (no flag emoji). */
+export function country(cc: string): HTMLElement {
+  const known = /^[A-Z]{2}$/.test(cc) && cc !== 'XX';
+  return h('span', { class: 'country' }, h('span', { class: 'cc' }, known ? cc : '--'), known ? countryName(cc) : 'Somewhere');
+}
+
+/** Running header like a document page: brand on the left, context on the right. */
+export function masthead(right: string): HTMLElement {
+  return h('header', { class: 'masthead' }, h('span', {}, 'Debate a Stranger'), h('span', {}, right));
+}
+
+/** Tilted crimson square badge with a black offset shadow. */
+export function badge(text: string, cls = ''): HTMLElement {
+  return h('div', { class: `badge ${cls}`.trim(), 'aria-hidden': 'true' }, text);
+}
+
+/** Section heading with a small crimson diamond. */
+export function sec(text: string): HTMLElement {
+  return h('h2', { class: 'sec' }, text);
+}
+
+/** Big title with a badge on its left and a tracked-caps subtitle below. */
+export function titleRow(badgeText: string, title: string | Node, subtitle?: string, badgeCls = ''): HTMLElement {
+  return h('div', { class: 'title-row' }, badge(badgeText, badgeCls), h('div', {}, h('h1', {}, title), subtitle ? h('span', { class: 'kicker' }, subtitle) : null));
+}
+
+export function loader(): HTMLElement {
+  return h('div', { class: 'loader', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
 }
 
 export function countryName(country: string): string {
@@ -67,7 +92,7 @@ export function confirmDialog(opts: { title: string; body?: string; ok: string; 
       h(
         'div',
         { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
-        h('h2', {}, opts.title),
+        h('h2', { class: 'sec' }, opts.title),
         opts.body ? h('p', {}, opts.body) : null,
         h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => close(false) }, opts.cancel ?? 'Cancel'), okBtn),
       ),

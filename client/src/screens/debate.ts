@@ -1,6 +1,6 @@
 import { MAX_MSG_LEN, TYPING_INTERVAL_MS, type Role } from '../../../src/protocol';
-import { countryName, flag, fmtTime, h, secondsLeft } from '../ui';
-import { ROLE_LABEL } from './reveal';
+import { country, fmtTime, h, secondsLeft } from '../ui';
+import { roleLine } from './reveal';
 
 type Opts = {
   topic: string;
@@ -60,13 +60,13 @@ export function renderDebate(o: Opts) {
     }
   });
 
-  const skipBtn = h('button', { class: 'btn ghost sm' }, 'Next ⏭');
+  const skipBtn = h('button', { class: 'btn sm' }, 'Next');
   skipBtn.addEventListener('click', () => {
     // Two-tap confirm: skipping ends the debate for both of you.
     if (Date.now() - skipArmed < 2500) return o.onSkip();
     skipArmed = Date.now();
     skipBtn.textContent = 'Tap again to skip';
-    setTimeout(() => (skipBtn.textContent = 'Next ⏭'), 2500);
+    setTimeout(() => (skipBtn.textContent = 'Next'), 2500);
   });
 
   const el = h(
@@ -75,23 +75,23 @@ export function renderDebate(o: Opts) {
     h(
       'header',
       { class: 'bar' },
-      h('div', { class: 'bar-top' }, h('span', { class: 'opp' }, `${flag(o.country)} ${countryName(o.country)}`), timer),
+      h('div', { class: 'bar-top' }, h('span', { class: 'opp' }, 'vs ', country(o.country)), timer),
       h('p', { class: 'topic' }, o.topic),
-      h('div', { class: 'you' }, 'YOU: ', h('strong', {}, ROLE_LABEL[o.role])),
+      roleLine(o.role),
     ),
     list,
     typing,
     h(
       'footer',
       { class: 'composer' },
-      h('div', { class: 'compose-row' }, input, h('button', { class: 'btn primary send', 'aria-label': 'Send', onclick: send }, '➤')),
+      h('div', { class: 'compose-row' }, input, h('button', { class: 'btn primary send', 'aria-label': 'Send', onclick: send }, sendIcon())),
       counter,
       h(
         'div',
         { class: 'actions' },
         skipBtn,
-        h('button', { class: 'btn ghost sm', onclick: o.onReport }, '🚩 Report'),
-        h('button', { class: 'btn ghost sm', onclick: o.onLeave }, 'Leave'),
+        h('button', { class: 'btn sm', onclick: o.onReport }, 'Report'),
+        h('button', { class: 'btn sm', onclick: o.onLeave }, 'Leave'),
       ),
     ),
   );
@@ -129,4 +129,16 @@ export function renderDebate(o: Opts) {
       clearTimeout(typingTimer);
     },
   };
+}
+
+/** Paper-plane send icon drawn as SVG (no emoji). */
+function sendIcon(): SVGSVGElement {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', 'M3 20.5 21 12 3 3.5l2.6 7.1L15 12l-9.4 1.4z');
+  svg.append(p);
+  return svg;
 }

@@ -1,6 +1,6 @@
 import type { Gender, Pref } from '../../../src/protocol';
 import type { Prefs } from '../store';
-import { h } from '../ui';
+import { h, masthead, sec, titleRow } from '../ui';
 
 type Opts = {
   prefs: Prefs;
@@ -20,7 +20,7 @@ export function renderHome(o: Opts): HTMLElement {
   let gender: Gender | null = o.prefs.gender;
   let pref: Pref = o.prefs.pref;
 
-  const err = h('p', { class: 'hint err', hidden: true }, 'Pick one first 👆');
+  const err = h('p', { class: 'hint err', hidden: true }, 'Pick one first.');
   const genderRow = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Your gender' });
   const prefRow = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Match with' });
 
@@ -61,12 +61,22 @@ export function renderHome(o: Opts): HTMLElement {
   return h(
     'main',
     { class: 'screen home' },
-    h('div', { class: 'logo' }, h('span', { class: 'logo-mark' }, '⚔️'), h('h1', {}, 'Debate a ', h('br'), h('span', {}, 'Stranger'))),
+    masthead(o.invited ? 'A challenge' : 'Text debates'),
+    titleRow('VS', 'Debate a Stranger', 'One topic. Opposite sides. Three minutes.'),
     o.invited
-      ? h('p', { class: 'tagline' }, h('strong', {}, 'A friend challenged you to a debate! '), 'Random topic, random side. 3 minutes. Defend it.')
+      ? h('p', { class: 'tagline' }, h('strong', {}, 'A friend challenged you to a debate. '), 'Random topic, random side. Defend it.')
       : h('p', { class: 'tagline' }, 'Get matched with a random stranger, get a random topic, get a random side. ', h('strong', {}, 'Now defend it.')),
-    h('section', { class: 'card' }, h('label', { class: 'lbl' }, 'I am'), genderRow, h('label', { class: 'lbl' }, 'Match me with'), prefRow, err),
-    h('button', { class: 'btn primary big', onclick: go(o.onStart) }, o.invited ? 'Accept the challenge' : 'Start Debating'),
+    h(
+      'section',
+      { class: 'card' },
+      sec('Before you start'),
+      h('span', { class: 'lbl' }, 'I am'),
+      genderRow,
+      h('span', { class: 'lbl' }, 'Match me with'),
+      prefRow,
+      err,
+    ),
+    h('button', { class: 'btn primary big', onclick: go(o.onStart) }, o.invited ? 'Accept the challenge' : 'Start debating'),
     h(
       'p',
       { class: 'legal' },
@@ -76,7 +86,7 @@ export function renderHome(o: Opts): HTMLElement {
       h('a', { href: '/privacy' }, 'privacy notice'),
       '.',
     ),
-    o.invited ? null : h('button', { class: 'btn ghost', onclick: go(o.onChallenge) }, '🔗 Challenge a friend'),
+    o.invited ? null : h('button', { class: 'btn', onclick: go(o.onChallenge) }, 'Challenge a friend'),
     o.online !== null && o.online >= 10 ? h('p', { class: 'online' }, h('span', { class: 'dot' }), `${o.online.toLocaleString('en')} people debating now`) : null,
     h('footer', { class: 'foot' }, h('a', { href: '/rules' }, 'Rules'), ' · ', h('a', { href: '/privacy' }, 'Privacy')),
   );

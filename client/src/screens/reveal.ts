@@ -1,19 +1,25 @@
 import type { Role } from '../../../src/protocol';
-import { countryName, flag, h, secondsLeft } from '../ui';
+import { badge, country, h, masthead, secondsLeft } from '../ui';
 
 export const ROLE_LABEL: Record<Role, string> = { pro: 'FOR', con: 'AGAINST' };
 
+/** "You: FOR" with the side in the single gold highlight. */
+export function roleLine(role: Role): HTMLElement {
+  return h('div', { class: 'you' }, 'You: ', h('span', { class: 'mark' }, ROLE_LABEL[role]));
+}
+
 export function renderReveal(o: { topic: string; role: Role; endsAt: number; country: string }) {
-  const count = h('div', { class: 'count' }, String(secondsLeft(o.endsAt)));
+  const count = badge(String(secondsLeft(o.endsAt)), 'lg');
   const el = h(
     'main',
     { class: `screen reveal role-${o.role}` },
-    h('p', { class: 'opp' }, `vs ${flag(o.country)} ${countryName(o.country)}`),
-    h('p', { class: 'kicker' }, 'The topic is'),
+    masthead('The topic'),
+    h('p', { class: 'sub' }, 'vs ', country(o.country)),
+    h('span', { class: 'kicker' }, 'The topic is'),
     h('h1', { class: 'topic' }, o.topic),
-    h('div', { class: 'you' }, 'YOU: ', h('strong', {}, ROLE_LABEL[o.role])),
+    roleLine(o.role),
     h('p', { class: 'sub' }, o.role === 'pro' ? 'Defend it, even if you disagree.' : 'Tear it apart, even if you agree.'),
-    count,
+    h('div', { class: 'count-row' }, count, h('span', { class: 'kicker' }, 'Debate starts in')),
   );
   const timer = window.setInterval(() => {
     count.textContent = String(Math.max(1, secondsLeft(o.endsAt)));

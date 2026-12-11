@@ -99,7 +99,7 @@ export default {
         const page = await env.ASSETS.fetch(new Request(new URL('/', url), req));
         return new HTMLRewriter()
           .on('meta[property="og:title"], meta[name="twitter:title"]', {
-            element: (el) => void el.setAttribute('content', "You've been challenged to a debate ⚔️"),
+            element: (el) => void el.setAttribute('content', "You've been challenged to a debate"),
           })
           .on('meta[property="og:description"], meta[name="twitter:description"]', {
             element: (el) => void

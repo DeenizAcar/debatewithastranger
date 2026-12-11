@@ -1,36 +1,32 @@
 // Result share card: 1080x1350 PNG drawn on a canvas. Shared via navigator.share when possible, otherwise downloaded.
-// Design follows marketing/share-card-examples (colours and layout from marketing/tools/render.mjs).
+// Paper theme: cream page, ink text, crimson badge and diamonds, navy for FOR, gold only for the result highlight.
 import type { Outcome, Role } from '../../src/protocol';
 
 const W = 1080;
 const H = 1350;
-const PAD = 80;
+const PAD = 84;
 
 const C = {
-  bg: '#121016',
-  text: '#f5f2ea',
-  muted: '#8d869c',
-  soft: '#bdb7c9',
-  line: '#34303f',
-  pro: '#c8f135',
-  con: '#ff5d8f',
+  paper: '#f1e7d3',
+  ivory: '#f8f1e2',
+  ink: '#1b1a1f',
+  soft: '#3d3a40',
+  muted: '#6e675c',
+  line: '#d8c9aa',
+  crimson: '#b8332a',
+  navy: '#263156',
+  gold: '#dba521',
 };
 
-const DISPLAY = 'Bahnschrift, "Arial Narrow", "Roboto Condensed", "Segoe UI", system-ui, sans-serif';
-const BODY = '"Segoe UI", system-ui, -apple-system, Roboto, sans-serif';
+const SERIF = 'Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif';
+const SANS = '"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif';
 
-const RESULT: Record<Outcome, string> = {
-  win: 'I won',
-  lose: 'I lost',
-  draw: 'Draw',
-  disagree: 'We both won?',
+const RESULT: Record<Outcome, { badge: string; text: string }> = {
+  win: { badge: 'W', text: 'and I won.' },
+  lose: { badge: 'L', text: 'and I lost.' },
+  draw: { badge: 'D', text: 'and it was a draw.' },
+  disagree: { badge: '?', text: 'and we both think we won.' },
 };
-
-function setDisplay(ctx: CanvasRenderingContext2D, size: number): void {
-  ctx.font = `700 ${size}px ${DISPLAY}`;
-  // Condensed width where the browser supports it (Bahnschrift has a condensed axis).
-  if ('fontStretch' in ctx) (ctx as CanvasRenderingContext2D & { fontStretch: string }).fontStretch = 'condensed';
-}
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const lines: string[] = [];
@@ -46,26 +42,57 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   return lines;
 }
 
-/** Largest display size (≤ max) at which `text` fits into `maxLines` lines and `maxHeight` pixels. */
-function fitDisplay(ctx: CanvasRenderingContext2D, text: string, max: number, min: number, maxWidth: number, maxLines: number, maxHeight: number) {
+/** Largest size (≤ max) at which `text` fits into `maxLines` lines and `maxHeight` pixels. */
+function fit(ctx: CanvasRenderingContext2D, text: string, font: (size: number) => string, max: number, min: number, maxWidth: number, maxLines: number, maxHeight: number, lh = 1.15) {
   for (let size = max; size >= min; size -= 4) {
-    setDisplay(ctx, size);
+    ctx.font = font(size);
     const lines = wrap(ctx, text, maxWidth);
-    const fits = lines.length <= maxLines && lines.every((l) => ctx.measureText(l).width <= maxWidth) && lines.length * size * 1.05 <= maxHeight;
-    if (fits) return { size, lines };
+    if (lines.length <= maxLines && lines.every((l) => ctx.measureText(l).width <= maxWidth) && lines.length * size * lh <= maxHeight) return { size, lines };
   }
-  setDisplay(ctx, min);
+  ctx.font = font(min);
   return { size: min, lines: wrap(ctx, text, maxWidth).slice(0, maxLines) };
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+/** Wide-tracked small capitals. */
+function caps(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string, align: 'left' | 'right' = 'left'): void {
+  ctx.font = `600 ${size}px ${SANS}`;
+  ctx.fillStyle = color;
+  const spacing = size * 0.2;
+  const chars = [...text.toUpperCase()];
+  const width = chars.reduce((w, ch) => w + ctx.measureText(ch).width + spacing, -spacing);
+  let cx = align === 'right' ? x - width : x;
+  for (const ch of chars) {
+    ctx.fillText(ch, cx, y);
+    cx += ctx.measureText(ch).width + spacing;
+  }
+}
+
+function diamond(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+  ctx.fillStyle = C.crimson;
   ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
+  ctx.moveTo(cx, cy - r);
+  ctx.lineTo(cx + r, cy);
+  ctx.lineTo(cx, cy + r);
+  ctx.lineTo(cx - r, cy);
   ctx.closePath();
+  ctx.fill();
+}
+
+/** Tilted crimson square with a black offset shadow. */
+function badge(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, text: string, color: string): void {
+  ctx.save();
+  ctx.translate(x + size / 2, y + size / 2);
+  ctx.rotate((-4 * Math.PI) / 180);
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(-size / 2 + 10, -size / 2 + 10, size, size);
+  ctx.fillStyle = color;
+  ctx.fillRect(-size / 2, -size / 2, size, size);
+  ctx.fillStyle = C.ivory;
+  ctx.font = `700 ${Math.round(size * 0.58)}px ${SERIF}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 0, size * 0.04);
+  ctx.restore();
 }
 
 export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; site: string }): HTMLCanvasElement {
@@ -73,69 +100,72 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
   c.width = W;
   c.height = H;
   const ctx = c.getContext('2d')!;
-  const color = o.role === 'pro' ? C.pro : C.con;
   const maxW = W - PAD * 2;
+  const res = RESULT[o.outcome];
 
-  ctx.fillStyle = C.bg;
+  ctx.fillStyle = C.paper;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
 
-  // brand
-  ctx.fillStyle = C.muted;
-  setDisplay(ctx, 44);
-  ctx.fillText('DEBATE A STRANGER', PAD, PAD);
+  // running header + rule
+  caps(ctx, 'Debate a Stranger', PAD, PAD, 26, C.muted);
+  caps(ctx, 'Result card', W - PAD, PAD, 26, C.muted, 'right');
+  ctx.fillStyle = C.line;
+  ctx.fillRect(PAD, PAD + 50, maxW, 3);
 
-  // label + topic
-  ctx.fillStyle = C.soft;
-  ctx.font = `400 42px ${BODY}`;
-  ctx.fillText(o.role === 'pro' ? 'I had to defend this:' : 'I had to argue against this:', PAD, 245);
+  // badge + headline
+  const by = PAD + 110;
+  badge(ctx, PAD, by, 150, res.badge, o.outcome === 'win' ? C.crimson : C.navy);
+  const side = o.role === 'pro' ? 'FOR' : 'AGAINST';
+  ctx.fillStyle = C.ink;
+  ctx.font = `700 76px ${SERIF}`;
+  ctx.fillText('I had to argue', PAD + 200, by + 8);
+  // the side, in the single gold highlight
+  ctx.font = `700 76px ${SERIF}`;
+  const sw = ctx.measureText(side).width;
+  ctx.fillStyle = C.gold;
+  ctx.fillRect(PAD + 194, by + 94, sw + 24, 86);
+  ctx.fillStyle = C.ink;
+  ctx.fillText(side, PAD + 206, by + 98);
 
-  const topic = fitDisplay(ctx, o.topic.toUpperCase(), 112, 56, maxW, 5, 440);
-  ctx.fillStyle = C.text;
-  let y = 245 + 42 + 30;
+  // section: the topic
+  let y = by + 240;
+  diamond(ctx, PAD + 10, y + 16, 11);
+  caps(ctx, 'The topic', PAD + 36, y + 2, 26, C.muted);
+  y += 64;
+  const footTop = H - PAD - 150;
+  const resultBlock = o.forfeit ? 190 : 140;
+  const topic = fit(ctx, `“${o.topic}”`, (s) => `700 ${s}px ${SERIF}`, 104, 52, maxW, 6, footTop - resultBlock - y - 60);
+  ctx.fillStyle = C.ink;
   for (const line of topic.lines) {
     ctx.fillText(line, PAD, y);
-    y += topic.size * 1.05;
+    y += topic.size * 1.15;
   }
 
-  // role pill
+  // section: the result
+  y += 34;
+  diamond(ctx, PAD + 10, y + 16, 11);
+  caps(ctx, 'The verdict', PAD + 36, y + 2, 26, C.muted);
   y += 56;
-  const pill = `I WAS ${o.role === 'pro' ? 'FOR' : 'AGAINST'}`;
-  setDisplay(ctx, 56);
-  const pw = ctx.measureText(pill).width + 72;
-  ctx.fillStyle = color;
-  roundRect(ctx, PAD, y, pw, 92, 16);
-  ctx.fill();
-  ctx.fillStyle = C.bg;
-  ctx.fillText(pill, PAD + 36, y + 18);
-
-  // footer (fixed at the bottom)
-  const footTop = H - PAD - 160;
-  ctx.fillStyle = C.line;
-  ctx.fillRect(PAD, footTop, maxW, 3);
-  ctx.fillStyle = C.text;
-  ctx.font = `400 42px ${BODY}`;
-  ctx.fillText("Your turn. You don't pick the side.", PAD, footTop + 40);
-  let siteSize = 50;
-  do {
-    ctx.font = `700 ${siteSize}px ${BODY}`;
-    siteSize -= 2;
-  } while (ctx.measureText(o.site).width > maxW && siteSize > 24);
-  ctx.fillText(o.site, PAD, footTop + 100);
-
-  // result, sitting just above the footer
-  const resultText = RESULT[o.outcome].toUpperCase();
-  const res = fitDisplay(ctx, resultText, resultText.length > 8 ? 140 : 190, 72, maxW, 1, 200);
-  ctx.fillStyle = color;
-  ctx.textBaseline = 'alphabetic';
-  const resultBase = footTop - (o.forfeit ? 110 : 56);
-  ctx.fillText(res.lines[0] ?? '', PAD, resultBase);
+  ctx.fillStyle = o.outcome === 'win' ? C.crimson : C.navy;
+  const verdict = fit(ctx, res.text, (s) => `700 ${s}px ${SERIF}`, 64, 40, maxW, 1, 80);
+  ctx.fillText(verdict.lines[0] ?? '', PAD, y);
   if (o.forfeit) {
     ctx.fillStyle = C.soft;
-    ctx.font = `400 42px ${BODY}`;
-    ctx.fillText('(they walked out)', PAD, resultBase + 62);
+    ctx.font = `400 36px ${SANS}`;
+    ctx.fillText('My opponent walked out.', PAD, y + verdict.size * 1.2);
   }
+
+  // footer
+  ctx.fillStyle = C.line;
+  ctx.fillRect(PAD, footTop, maxW, 3);
+  ctx.fillStyle = C.soft;
+  ctx.font = `400 38px ${SANS}`;
+  ctx.fillText("Your turn. You don't pick the side.", PAD, footTop + 34);
+  ctx.fillStyle = C.ink;
+  const site = fit(ctx, o.site, (s) => `700 ${s}px ${SANS}`, 46, 24, maxW, 1, 60);
+  ctx.fillText(site.lines[0] ?? '', PAD, footTop + 92);
   return c;
 }
 

@@ -1,4 +1,4 @@
-import { h } from '../ui';
+import { h, loader, masthead, sec, titleRow } from '../ui';
 
 type Opts = { onCancel: () => void; onChallenge: () => void; onRelax: () => void };
 
@@ -7,20 +7,22 @@ export function renderQueue(o: Opts) {
   const relax = h(
     'div',
     { class: 'card relax', hidden: true },
-    h('p', {}, 'No one with the same gender right now. Match with everyone instead?'),
+    sec('Nobody of the same gender'),
+    h('p', {}, 'No one with the same gender is waiting right now. Match with everyone instead?'),
     h('button', { class: 'btn primary', onclick: () => ((relax.hidden = true), o.onRelax()) }, 'Yes, match with everyone'),
   );
   const status = h('p', { class: 'sub' }, 'Topics and sides are random. Be ready for anything.');
   const el = h(
     'main',
     { class: 'screen queue' },
-    h('div', { class: 'spinner', 'aria-hidden': 'true' }),
-    h('h2', {}, 'Finding an opponent…'),
+    masthead('In the queue'),
+    titleRow('?', 'Finding an opponent', 'Searching'),
+    loader(),
     status,
     online,
     relax,
-    h('div', { class: 'card' }, h('p', {}, 'Nobody around? Debate a friend instead.'), h('button', { class: 'btn ghost', onclick: o.onChallenge }, '🔗 Challenge a friend')),
-    h('button', { class: 'btn ghost', onclick: o.onCancel }, 'Cancel'),
+    h('div', { class: 'card' }, sec('Nobody around?'), h('p', {}, 'Debate a friend instead.'), h('button', { class: 'btn', onclick: o.onChallenge }, 'Challenge a friend')),
+    h('button', { class: 'btn', onclick: o.onCancel }, 'Cancel'),
   );
   return {
     el,
@@ -42,33 +44,35 @@ export function renderInvite(o: { link: string; onCancel: () => void }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(o.link);
-      copyBtn.textContent = 'Copied ✓';
+      copyBtn.textContent = 'Copied';
     } catch {
       input.select();
     }
   };
-  const input = h('input', { class: 'link', readonly: true, value: o.link, onfocus: (e: Event) => (e.target as HTMLInputElement).select() });
+  const input = h('input', { class: 'link', readonly: true, value: o.link, 'aria-label': 'Challenge link', onfocus: (e: Event) => (e.target as HTMLInputElement).select() });
   const share =
     typeof navigator.share === 'function'
       ? h(
           'button',
           {
-            class: 'btn ghost',
+            class: 'btn',
             onclick: () =>
               void navigator.share({ title: 'Debate me', text: "I challenge you to a debate. Random topic, random side. Let's go:", url: o.link }).catch(() => {}),
           },
-          'Share…',
+          'Share',
         )
       : null;
   return h(
     'main',
     { class: 'screen invite' },
-    h('h2', {}, 'Challenge a friend'),
+    masthead('Private debate'),
+    titleRow('1v1', 'Challenge a friend', 'Link valid for 10 minutes'),
     h('p', { class: 'sub' }, 'Send this link. The debate starts as soon as they open it.'),
     input,
     h('div', { class: 'row' }, copyBtn, share),
-    h('div', { class: 'spinner small', 'aria-hidden': 'true' }),
-    h('p', { class: 'sub' }, 'Waiting for your friend… (the link works for 10 minutes)'),
-    h('button', { class: 'btn ghost', onclick: o.onCancel }, 'Cancel'),
+    h('hr', { class: 'rule' }),
+    loader(),
+    h('p', { class: 'sub' }, 'Waiting for your friend…'),
+    h('button', { class: 'btn', onclick: o.onCancel }, 'Cancel'),
   );
 }

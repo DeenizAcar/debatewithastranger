@@ -17,7 +17,7 @@ import { renderReveal } from './screens/reveal';
 import { renderInfo, renderResult, renderVote } from './screens/result';
 import { shareCard } from './share-card';
 import { block, blockedIds, captureRef, loadPrefs, savePrefs } from './store';
-import { confirmDialog, h, mount, toast } from './ui';
+import { confirmDialog, h, loader, mount, toast } from './ui';
 
 type Phase = 'home' | 'queue' | 'invite' | 'joining' | 'reveal' | 'debate' | 'vote' | 'result' | 'info';
 
@@ -140,17 +140,17 @@ async function goHome(): Promise<void> {
   if (phase === 'home' && online !== null && online >= 10) show(draw(online), 'home');
 }
 
-function showInfo(emoji: string, title: string, body: string, actions: { label: string; primary?: boolean; onClick: () => void }[]): void {
+function showInfo(badge: string, title: string, body: string, actions: { label: string; primary?: boolean; onClick: () => void }[]): void {
   closeLobby();
   closeRoom();
-  show(renderInfo({ emoji, title, body, actions }), 'info');
+  show(renderInfo({ badge, title, body, actions }), 'info');
 }
 
 const newDebate = { label: 'Find a new opponent', primary: true, onClick: () => startQueue() };
 const home = { label: 'Home', onClick: () => void goHome() };
 
 function showBusy(): void {
-  showInfo('🔥', 'We’re really busy right now', 'Too many debates at once. Give it a minute and try again.', [
+  showInfo('!', 'We’re really busy right now', 'Too many debates at once. Give it a minute and try again.', [
     { label: 'Try again', primary: true, onClick: () => startQueue() },
     home,
   ]);
@@ -158,7 +158,7 @@ function showBusy(): void {
 
 function showBanned(until: number): void {
   const hours = Math.max(1, Math.ceil((until - Date.now()) / 3_600_000));
-  showInfo('🚫', 'You’re temporarily banned', `Several people reported you. You can debate again in about ${hours} hour${hours === 1 ? '' : 's'}.`, [
+  showInfo('X', 'You’re temporarily banned', `Several people reported you. You can debate again in about ${hours} hour${hours === 1 ? '' : 's'}.`, [
     { label: 'Read the rules', primary: true, onClick: () => (location.href = '/rules') },
   ]);
 }
@@ -238,7 +238,7 @@ async function checkBusy(retry: () => void): Promise<void> {
     lobbyRetries = 0;
     window.setTimeout(retry, 2000);
   } catch {
-    showInfo('📡', 'You’re offline', 'Check your connection and try again.', [{ label: 'Try again', primary: true, onClick: () => startQueue() }, home]);
+    showInfo('!', 'You’re offline', 'Check your connection and try again.', [{ label: 'Try again', primary: true, onClick: () => startQueue() }, home]);
   }
 }
 
@@ -257,7 +257,7 @@ function handleLobby(m: ServerMsg): void {
     case 'busy':
       return showBusy();
     case 'err':
-      if (m.code === 'rate') toast('Slow down a little 🙂');
+      if (m.code === 'rate') toast('Slow down a little');
       return;
   }
 }
@@ -266,11 +266,11 @@ function handleLobby(m: ServerMsg): void {
 
 async function createInvite(): Promise<void> {
   closeLobby();
-  show(h('main', { class: 'screen info' }, h('div', { class: 'spinner' }), h('p', { class: 'sub' }, 'Creating your challenge link…')), 'joining');
+  show(h('main', { class: 'screen info' }, loader(), h('p', { class: 'sub' }, 'Creating your challenge link…')), 'joining');
   try {
     const r = await fetch(apiUrl('/api/invite'), { method: 'POST' });
     if (r.status === 429) {
-      toast('Slow down a little 🙂');
+      toast('Slow down a little');
       return void goHome();
     }
     if (!r.ok) return showBusy();
@@ -296,7 +296,7 @@ async function createInvite(): Promise<void> {
 
 function joinInvite(roomId: string): void {
   isInviteHost = false;
-  show(h('main', { class: 'screen info' }, h('div', { class: 'spinner' }), h('p', { class: 'sub' }, 'Joining your friend…')), 'joining');
+  show(h('main', { class: 'screen info' }, loader(), h('p', { class: 'sub' }, 'Joining your friend…')), 'joining');
   joinRoom(roomId);
 }
 
@@ -318,12 +318,12 @@ function joinRoom(roomId: string, token?: string): void {
     roomWs = null;
     if (!got && !token) {
       history.replaceState(null, '', '/');
-      return showInfo('⌛', 'This challenge has expired', 'The link is too old or the debate already started. Start a new one!', [newDebate, home]);
+      return showInfo('–', 'This challenge has expired', 'The link is too old or the debate already started. Start a new one!', [newDebate, home]);
     }
     if (!got && !isInviteHost) return startQueue(); // room vanished before we got in: back to the queue
-    if (phase === 'invite') return showInfo('⌛', 'Your challenge expired', 'Your friend didn’t show up in time.', [newDebate, home]);
+    if (phase === 'invite') return showInfo('–', 'Your challenge expired', 'Your friend didn’t show up in time.', [newDebate, home]);
     if (phase === 'reveal' || phase === 'debate' || phase === 'vote' || phase === 'joining') {
-      showInfo('📡', 'Connection lost', 'The debate ended because the connection dropped.', [newDebate, home]);
+      showInfo('!', 'Connection lost', 'The debate ended because the connection dropped.', [newDebate, home]);
     }
   };
 }
@@ -403,7 +403,7 @@ function handleRoom(m: ServerMsg): void {
         debateView?.lock();
         return;
       }
-      showInfo('👋', 'Your opponent left', 'They bailed before the debate started.', [newDebate, home]);
+      showInfo('–', 'Your opponent left', 'They bailed before the debate started.', [newDebate, home]);
       return;
     }
     case 'result': {
@@ -430,13 +430,13 @@ function handleRoom(m: ServerMsg): void {
       return;
     }
     case 'cancelled':
-      if (isInviteHost) return showInfo('⌛', 'Your challenge expired', 'Your friend didn’t show up in time.', [newDebate, home]);
+      if (isInviteHost) return showInfo('–', 'Your challenge expired', 'Your friend didn’t show up in time.', [newDebate, home]);
       toast('Your opponent didn’t connect. Back in the queue.');
       return startQueue();
     case 'reported':
       return;
     case 'err':
-      if (m.code === 'rate') toast('Slow down a little 🙂');
+      if (m.code === 'rate') toast('Slow down a little');
       if (m.code === 'filtered') toast('Links, emails, phone numbers and @handles aren’t allowed.', 3500);
       return;
     case 'banned':
