@@ -74,7 +74,7 @@ https://debate.debateastranger.workers.dev/?ref=x
 #### İlk yanıt (link tweet'teyse) (164/280)
 
 ```
-no signup, text only. if nobody's online, you get matched with an ai opponent after 10 seconds, clearly labeled as an ai, so you're never staring at an empty queue.
+no signup, text only. if nobody's online, you get matched with an ai opponent after 20 seconds, clearly labeled as an ai, so you're never staring at an empty queue.
 ```
 
 #### İlk yanıt (link yanıtta olacaksa; o zaman tweet'ten linki çıkar) (102/280)
@@ -82,7 +82,7 @@ no signup, text only. if nobody's online, you get matched with an ai opponent af
 ```
 https://debate.debateastranger.workers.dev/?ref=x
 
-no signup. if nobody's online you get a labeled ai opponent after 10 seconds.
+no signup. if nobody's online you get a labeled ai opponent after 20 seconds.
 ```
 
 #### Türkçe sürüm (153/280)
@@ -123,6 +123,18 @@ Konu karttakine göre değişsin (ör. "ananas pizzaya yakışır", "sosisli bir
 mısır gevreğinin aslında bir çorba olduğunu hiç tanımadığım birine 2 dakika boyunca savunmak zorunda kaldım. tarafı ben seçmedim.
 
 pişman değilim.
+
+https://debate.debateastranger.workers.dev/?ref=xfriendtr
+```
+
+#### B2: kart + kazanma serisi (seri yayına girince) (180/280)
+
+"N wins in a row" sitede yayına girene kadar kullanma. Sayı karttaki seriyle aynı olsun; seri yalnız insanlara karşı sayılır, seri yoksa B'yi kullan.
+
+```
+mısır gevreğinin aslında bir çorba olduğunu hiç tanımadığım birine 2 dakika boyunca savundum. tarafı ben seçmedim.
+
+üst üste 3. galibiyetim. sırada kim var
 
 https://debate.debateastranger.workers.dev/?ref=xfriendtr
 ```
@@ -248,6 +260,16 @@ the real test: argue the opposite of [their take] for 2 minutes against a strang
 https://debate.debateastranger.workers.dev/?ref=xreply
 ```
 
+#### Şablon 2, linkli + seri (seri yayına girince) (215/280)
+
+"N wins in a row" yayına girene kadar kullanma; [N] senin gerçek en iyi serin olsun.
+
+```
+the real test: argue the opposite of [their take] for 2 minutes against a stranger. i made a site that does exactly that. random side every time, and i still can't get past [N] wins in a row
+
+https://debate.debateastranger.workers.dev/?ref=xreply
+```
+
 #### Şablon 2, linksiz (140/280)
 
 ```
@@ -297,7 +319,7 @@ hours of chatting is impressive. now try 2 minutes of defending that cats are be
 ### Kendi tweet'inin altına ilk yanıt
 
 ```
-no signup, no profile. if nobody's online you get a labeled ai opponent after 10 seconds, or hit "Challenge a friend" and send them the link.
+no signup, no profile. if nobody's online you get a labeled ai opponent after 20 seconds, or hit "Challenge a friend" and send them the link.
 ```
 
 ### 2. gün
