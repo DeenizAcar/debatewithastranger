@@ -9,7 +9,7 @@ export function roleLine(role: Role): HTMLElement {
 }
 
 export function renderReveal(o: { topic: string; role: Role; endsAt: number; country: string }) {
-  const count = badge(String(secondsLeft(o.endsAt)), 'lg');
+  const count = badge(String(secondsLeft(o.endsAt)), `lg ${o.role}`);
   const el = h(
     'main',
     { class: `screen reveal role-${o.role}` },

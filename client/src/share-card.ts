@@ -1,21 +1,22 @@
 // Result share card: 1080x1350 PNG drawn on a canvas. Shared via navigator.share when possible, otherwise downloaded.
-// Paper theme: cream page, ink text, crimson badge and diamonds, navy for FOR, gold only for the result highlight.
+// Paper theme: cream page, ink text, crimson diamonds; FOR is crimson, AGAINST navy; gold only for your side.
 import type { Outcome, Role } from '../../src/protocol';
 
 const W = 1080;
 const H = 1350;
 const PAD = 84;
 
+// Same values as marketing/tools/render.mjs
 const C = {
-  paper: '#f1e7d3',
-  ivory: '#f8f1e2',
-  ink: '#1b1a1f',
-  soft: '#3d3a40',
-  muted: '#6e675c',
-  line: '#d8c9aa',
-  crimson: '#b8332a',
-  navy: '#263156',
-  gold: '#dba521',
+  paper: '#f1e8d3',
+  ivory: '#e8dcc0',
+  ink: '#16151a',
+  soft: '#3b3934',
+  muted: '#6f6757',
+  line: '#cbbd9c',
+  crimson: '#c4392c',
+  navy: '#2b3454',
+  gold: '#d9a520',
 };
 
 const SERIF = 'Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif';
@@ -87,7 +88,7 @@ function badge(ctx: CanvasRenderingContext2D, x: number, y: number, size: number
   ctx.fillRect(-size / 2 + 10, -size / 2 + 10, size, size);
   ctx.fillStyle = color;
   ctx.fillRect(-size / 2, -size / 2, size, size);
-  ctx.fillStyle = C.ivory;
+  ctx.fillStyle = C.paper;
   ctx.font = `700 ${Math.round(size * 0.58)}px ${SERIF}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -102,6 +103,7 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
   const ctx = c.getContext('2d')!;
   const maxW = W - PAD * 2;
   const res = RESULT[o.outcome];
+  const sideColor = o.role === 'pro' ? C.crimson : C.navy;
 
   ctx.fillStyle = C.paper;
   ctx.fillRect(0, 0, W, H);
@@ -116,7 +118,7 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
 
   // badge + headline
   const by = PAD + 110;
-  badge(ctx, PAD, by, 150, res.badge, o.outcome === 'win' ? C.crimson : C.navy);
+  badge(ctx, PAD, by, 150, res.badge, sideColor);
   const side = o.role === 'pro' ? 'FOR' : 'AGAINST';
   ctx.fillStyle = C.ink;
   ctx.font = `700 76px ${SERIF}`;
@@ -148,7 +150,7 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
   diamond(ctx, PAD + 10, y + 16, 11);
   caps(ctx, 'The verdict', PAD + 36, y + 2, 26, C.muted);
   y += 56;
-  ctx.fillStyle = o.outcome === 'win' ? C.crimson : C.navy;
+  ctx.fillStyle = sideColor;
   const verdict = fit(ctx, res.text, (s) => `700 ${s}px ${SERIF}`, 64, 40, maxW, 1, 80);
   ctx.fillText(verdict.lines[0] ?? '', PAD, y);
   if (o.forfeit) {

@@ -52,7 +52,7 @@ export function renderResult(o: {
     'main',
     { class: `screen result out-${o.outcome}` },
     masthead('Result'),
-    titleRow(info.badge, o.forfeit ? 'You won by forfeit' : info.title, o.forfeit ? 'Your opponent walked out' : info.line, o.outcome === 'win' ? '' : 'navy'),
+    titleRow(info.badge, o.forfeit ? 'You won by forfeit' : info.title, o.forfeit ? 'Your opponent walked out' : info.line, o.role),
     h('div', { class: 'card' }, sec('Your debate'), h('p', { class: 'topic' }, o.topic), roleLine(o.role)),
     h('button', { class: 'btn primary big', onclick: o.onShare }, 'Share your card'),
     h('button', { class: 'btn', onclick: o.onNew }, 'New debate'),
