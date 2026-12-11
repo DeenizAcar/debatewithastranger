@@ -6,10 +6,11 @@
 //   node scripts/export-chats.mjs --days 7        last 7 days
 //   node scripts/export-chats.mjs --local         the local `wrangler dev` database instead
 //
+// Uses `wrangler d1 execute --command`: with --remote, `--file` only returns a summary, no rows.
+//
 // Output: chatlogs/chats-<date>-<time>.txt (chatlogs/ is git-ignored). Delete exports when you are done with them.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -66,46 +67,109 @@ export function formatTranscript(rows) {
   return out.join('\n') + '\n';
 }
 
-export function exportSql(sinceMs) {
-  return `SELECT d.id, d.started_at, d.mode, d.topic, d.side0, d.side1, d.country0, d.country1, d.ended_at, d.end_reason, d.ended_by,
-  d.outcome0, d.outcome1, d.reported0, d.reported1, m.ts, m.slot, m.text
-FROM debates d LEFT JOIN messages m ON m.debate_id = d.id
-WHERE d.started_at >= ${Math.floor(sinceMs)}
-ORDER BY d.started_at, d.id, m.ts, m.id;`;
+/** Rows per wrangler call. Pages keep each D1 response small, so long exports are never cut off. */
+export const PAGE = 500;
+
+/** One page of the export, oldest debate first. Single line: it is passed as one argument to `wrangler --command`. */
+export function exportSql(sinceMs, offset = 0, limit = PAGE) {
+  return [
+    'SELECT d.id, d.started_at, d.mode, d.topic, d.side0, d.side1, d.country0, d.country1, d.ended_at, d.end_reason, d.ended_by,',
+    'd.outcome0, d.outcome1, d.reported0, d.reported1, m.id AS mid, m.ts, m.slot, m.text',
+    'FROM debates d LEFT JOIN messages m ON m.debate_id = d.id',
+    `WHERE d.started_at >= ${Math.floor(sinceMs)}`,
+    'ORDER BY d.started_at, d.id, m.ts, m.id',
+    `LIMIT ${Math.floor(limit)} OFFSET ${Math.floor(offset)}`,
+  ].join(' ');
+}
+
+/**
+ * Rows from `wrangler d1 execute --json` output. wrangler may print other lines before the JSON; a reply without
+ * a results array (as `--remote --file` gives: only a summary) is an error, not an empty export.
+ */
+export function parseWranglerJson(stdout) {
+  const at = stdout.search(/^\s*\[/m);
+  let parsed;
+  try {
+    parsed = JSON.parse(stdout.slice(at < 0 ? 0 : at));
+  } catch {
+    throw new Error(`wrangler did not return JSON. Its output began with:\n${stdout.slice(0, 400)}`);
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('unexpected wrangler reply: expected a JSON array');
+  const rows = [];
+  for (const part of parsed) {
+    if (!part || part.success === false) throw new Error(`D1 query failed: ${JSON.stringify(part?.error ?? part).slice(0, 400)}`);
+    if (!Array.isArray(part.results)) {
+      throw new Error(`unexpected wrangler reply (no rows, only: ${Object.keys(part).join(', ')}). It must be run with --command, not --file.`);
+    }
+    rows.push(...part.results);
+  }
+  for (const r of rows) {
+    if (typeof r.id !== 'string' || !Number.isFinite(r.started_at)) {
+      throw new Error(`unexpected row from D1 (missing id/started_at): ${JSON.stringify(r).slice(0, 300)}`);
+    }
+  }
+  return rows;
+}
+
+/**
+ * Fetches every page until one comes back short. `query(sql)` returns the rows of one page. A message written
+ * while the export runs can shift later rows by one between pages; duplicates are dropped (debate id + message id).
+ */
+export function fetchAll(query, sinceMs, page = PAGE) {
+  const rows = [];
+  const seen = new Set();
+  for (let offset = 0; ; offset += page) {
+    const got = query(exportSql(sinceMs, offset, page));
+    for (const r of got) {
+      const key = `${r.id}:${r.mid ?? "-"}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      rows.push(r);
+    }
+    if (got.length < page) return rows;
+  }
 }
 
 function main(argv) {
   const local = argv.includes('--local');
   const di = argv.indexOf('--days');
   const days = di >= 0 ? Number(argv[di + 1]) : 30;
-  if (!Number.isFinite(days) || days <= 0) throw new Error('--days needs a positive number');
-
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const sqlFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'chatlog-')), 'export.sql');
-  fs.writeFileSync(sqlFile, exportSql(Date.now() - days * 86_400_000));
-
-  // Run the project's own wrangler with node directly (no shell, so nothing in the arguments is interpreted).
-  const wrangler = path.join(root, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
-  const r = spawnSync(process.execPath, [wrangler, 'd1', 'execute', DB, local ? '--local' : '--remote', '--json', '--file', sqlFile], {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 512 * 1024 * 1024,
-  });
-  fs.rmSync(path.dirname(sqlFile), { recursive: true, force: true });
-  if (r.status !== 0) {
-    process.stderr.write(r.stderr || r.stdout || 'wrangler failed\n');
+  if (!Number.isFinite(days) || days <= 0) {
+    console.error('--days needs a positive number, e.g. --days 7');
     process.exit(1);
   }
-  const parsed = JSON.parse(r.stdout.slice(r.stdout.indexOf('[')));
-  const rows = parsed.flatMap((x) => x.results ?? []);
+
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  // The project's own wrangler, run by node directly: no shell, so the SQL argument is passed as is (also on Windows).
+  const wrangler = path.join(root, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
+  const query = (sql) => {
+    const r = spawnSync(process.execPath, [wrangler, 'd1', 'execute', DB, local ? '--local' : '--remote', '--json', '--command', sql], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 512 * 1024 * 1024,
+    });
+    if (r.error) throw r.error;
+    if (r.status !== 0) throw new Error(`wrangler failed (exit ${r.status}):\n${(r.stderr || r.stdout || '').slice(0, 1500)}`);
+    return parseWranglerJson(r.stdout);
+  };
+
+  let rows;
+  try {
+    rows = fetchAll(query, Date.now() - days * 86_400_000);
+  } catch (e) {
+    console.error(`Export failed: ${e.message}`);
+    process.exit(1);
+  }
 
   const dir = path.join(root, 'chatlogs');
   fs.mkdirSync(dir, { recursive: true });
   const stamp = localTime(Date.now()).replace(' ', '-').replace(/:/g, '');
   const file = path.join(dir, `chats-${stamp}.txt`);
   const debates = new Set(rows.map((x) => x.id)).size;
-  fs.writeFileSync(file, `Debate a Stranger chat log, last ${days} days, ${debates} debates. Times: ${TZ}.\n\n` + formatTranscript(rows));
-  console.log(`${debates} debates -> ${path.relative(root, file)}`);
+  const messages = rows.filter((x) => x.ts != null).length;
+  const head = `Debate a Stranger chat log, last ${days} days, ${debates} debates, ${messages} messages. Times: ${TZ}.\n\n`;
+  fs.writeFileSync(file, head + (debates ? formatTranscript(rows) : 'No debates in this period.\n'));
+  console.log(`${debates} debates, ${messages} messages -> ${path.relative(root, file)}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
