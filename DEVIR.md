@@ -26,7 +26,8 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 - `wrangler.jsonc`'ye `"ai": { "binding": "AI" }` eklendi. Yeni D1 migration **yok** (tablo değişmedi).
 - Yayın (Cloudflare sohbeti, kullanıcı onayıyla): `bash scripts/deploy-prod.sh`. Sonra kontrol: tek cihazdan gir, 10 sn bekle, "AI opponent" ile tartış; `npm run stats -- --days 1` içinde `ai_match` görünmeli. Workers AI ilk kullanımda panelde açılması gerekirse yayın hata vermez, kişi sadece insan bekler.
 
-### HAZIR, YAYIN BEKLİYOR: geri bildirim ve iletişim adresi
+### YAYINDA (2026-12-11): geri bildirim ve iletişim adresi
+- Uzak migration `0003_feedback.sql` uygulandı, yayın sürümü `cd0a1d82`. Canlıda Feedback penceresinden `?ref=test` ile deneme notu gönderildi, `npm run feedback -- --days 1` gösterdi ("deploy check, ignore", analizde yok say).
 - Kullanıcı istedi (2026-12-11). Kod `main`'de, testler/derleme geçiyor, yerelde uçtan uca denendi (alt menü penceresi, sonuç ekranı satırı, filtre, saatte 5 sınırı, vazgeç onayı, `npm run feedback`, sayaç). **Henüz yayında değil.**
 - İletişim: tek adres `debateastrangercontact@gmail.com`. Ana sayfa alt menüsü: Rules · Privacy · Feedback · Contact (`mailto:`). Gizlilik sayfasında "Contact" bölümü (kayıt silme ve sorular), kurallar sayfasında "Questions or problems".
 - Geri bildirim: alt menüde "Feedback" penceresi ve sonuç ekranında isteğe bağlı tek satır. En çok 500 karakter, isim/e-posta yok, sohbetle aynı link/küfür filtresi, kişi başına saatte 5 (IP hash'iyle, Lobby belleğinde). Yazı varken kapatma, Esc, geri tuşu ya da sonuç ekranından ayrılma "Discard your message?" sorar; sayfa kapatmada tarayıcı uyarısı. Gönderince "Thanks" ve alan temizlenir.
