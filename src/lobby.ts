@@ -206,7 +206,7 @@ export class Lobby extends DurableObject<Env> {
   private online(): number {
     const now = Date.now();
     this.matchTimes = this.matchTimes.filter((t) => now - t < 10 * 60_000);
-    return estimateOnline(this.queue().length, this.matchTimes, now, num(this.env.DEBATE_SECONDS, 180) * 1000);
+    return estimateOnline(this.queue().length, this.matchTimes, now, num(this.env.DEBATE_SECONDS, 120) * 1000);
   }
 
   private allowJoin(ipHash: string): boolean {

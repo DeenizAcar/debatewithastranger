@@ -151,7 +151,7 @@ export class Room extends DurableObject<Env> {
         return;
       case 'reveal':
         st.phase = 'debate';
-        st.phaseEndsAt = now + num(this.env.DEBATE_SECONDS, 180) * 1000;
+        st.phaseEndsAt = now + num(this.env.DEBATE_SECONDS, 120) * 1000;
         await this.save();
         await this.ctx.storage.setAlarm(st.phaseEndsAt);
         for (const s of [0, 1] as const) this.send(s, { t: 'start', endsAt: st.phaseEndsAt });

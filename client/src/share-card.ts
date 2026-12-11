@@ -131,10 +131,10 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
   // badge + headline
   const by = PAD + 110;
   badge(ctx, PAD, by, 150, res.badge, sideColor);
-  const side = o.role === 'pro' ? 'FOR' : 'AGAINST';
+  const side = o.role === 'pro' ? 'AGREE' : 'DISAGREE';
   ctx.fillStyle = C.ink;
   ctx.font = `700 76px ${SERIF}`;
-  ctx.fillText('I had to argue', PAD + 200, by + 8);
+  ctx.fillText('My side:', PAD + 200, by + 8);
   // the side, in the single gold highlight
   ctx.font = `700 76px ${SERIF}`;
   const sw = ctx.measureText(side).width;

@@ -13,8 +13,8 @@
   --navy: #2b3454;
   --gold: #d9a520;
   --on-dark: #f1e8d3; /* text on crimson, navy or ink */
-  --pro: var(--crimson); /* FOR */
-  --con: var(--navy); /* AGAINST */
+  --pro: var(--crimson); /* AGREE */
+  --con: var(--navy); /* DISAGREE */
   --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
   --sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   color-scheme: light;
@@ -32,13 +32,22 @@
 .input { scrollbar-width: none; }
 .input::-webkit-scrollbar { display: none; }
 html, body { margin: 0; height: 100%; }
+body { overflow-x: clip; }
 body { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: var(--crimson); }
-#app { min-height: 100dvh; display: flex; justify-content: center; }
+#app { min-height: 100dvh; display: flex; }
+/* Every screen fills the window: the running header and (in a debate) the composer span the full width,
+   content sits in a readable column in the middle. The header bleeds out of the column to the window edges
+   (50% - 50vw) and pads back in by the same amount, so its text lines up with the column. */
 .screen {
-  width: 100%; max-width: 560px; padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 14px; text-align: left;
+  --col: 560px;
+  width: 100%; min-height: 100dvh; padding: 0 max(18px, calc((100% - var(--col)) / 2)) calc(24px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 14px; text-align: left;
 }
+/* content below the header is centred vertically in the space that is left */
+.screen > .masthead + * { margin-top: auto; }
+.screen > :last-child { margin-bottom: auto; }
+.screen > :first-child:not(.masthead) { margin-top: auto; }
 h1, h2 { font-family: var(--serif); font-weight: 700; color: var(--ink); margin: 0; letter-spacing: -0.01em; }
 h1 { font-size: 2.2rem; line-height: 1.08; }
 h2 { font-size: 1.35rem; line-height: 1.2; }
@@ -53,7 +62,10 @@ p { margin: 0; }
 }
 
 /* running header, like a document page */
-.masthead { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.masthead {
+  display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line);
+  margin: 0 calc(50% - 50vw) 6px; padding: 14px calc(50vw - 50%) 10px;
+}
 .masthead span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
 
 /* tilted crimson square badge with a black offset shadow */
@@ -135,14 +147,17 @@ p { margin: 0; }
 .count-row { display: flex; align-items: center; gap: 18px; padding-top: 8px; }
 
 /* debate */
-.debate { justify-content: flex-start; padding: 0; height: 100dvh; gap: 0; }
-.bar { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 2px solid var(--ink); padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+/* debate: full-window chat. Header and composer run edge to edge, messages scroll in the middle,
+   and all three keep their content in the same centred column. */
+.debate { --col: 760px; --pad: max(14px, calc((100% - var(--col)) / 2)); padding: 0; height: 100dvh; min-height: 0; gap: 0; }
+.debate > :last-child { margin-bottom: 0; }
+.bar { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 2px solid var(--ink); padding: 10px var(--pad); display: flex; flex-direction: column; gap: 4px; }
 .bar-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--ink-soft); }
 .bar .topic { font: 700 1.08rem/1.25 var(--serif); }
 .bar .you { font-size: 0.8rem; }
 .timer { font: 700 0.95rem/1 var(--sans); font-variant-numeric: tabular-nums; background: var(--ink); color: var(--on-dark); padding: 6px 9px; }
 .timer.low { background: var(--crimson); }
-.msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+.msgs { flex: 1; overflow-y: auto; padding: 14px var(--pad); display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
 .msg { max-width: 84%; padding: 9px 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg.me { align-self: flex-end; background: var(--pro); color: var(--on-dark); }
 .msg.them { align-self: flex-start; background: var(--ivory); border: 1px solid var(--line); border-left: 3px solid var(--con); }
@@ -150,8 +165,8 @@ p { margin: 0; }
 .role-con .msg.me { background: var(--con); }
 .role-con .msg.them { border-left-color: var(--pro); }
 .notice { align-self: center; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; }
-.typing { padding: 0 16px 6px; color: var(--muted); font-size: 0.85rem; font-style: italic; }
-.composer { border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--paper); display: flex; flex-direction: column; gap: 8px; }
+.typing { padding: 0 var(--pad) 6px; color: var(--muted); font-size: 0.85rem; font-style: italic; }
+.composer { border-top: 1px solid var(--line); padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom)); background: var(--paper); display: flex; flex-direction: column; gap: 8px; }
 .compose-row { display: flex; gap: 8px; align-items: flex-end; }
 .input { flex: 1; resize: none; font: 1rem/1.4 var(--sans); color: var(--ink); background: var(--ivory); border: 1px solid var(--ink); border-radius: 0; padding: 11px 12px; max-height: 168px; overflow-y: hidden; }
 .input::placeholder { color: var(--muted); }
@@ -183,9 +198,6 @@ td:first-child { font-weight: 700; width: 32%; }
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-@media (min-width: 700px) {
-  .debate { height: min(100dvh, 900px); margin: auto 0; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
-}
 @media (prefers-reduced-motion: reduce) {
   .loader i { animation: none; }
 }

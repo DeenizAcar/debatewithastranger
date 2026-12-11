@@ -103,7 +103,7 @@ export default {
           })
           .on('meta[property="og:description"], meta[name="twitter:description"]', {
             element: (el) => void
-              el.setAttribute('content', 'A friend wants to debate you. Random topic, random side, 3 minutes. Tap to accept.'),
+              el.setAttribute('content', 'A friend wants to debate you. Random topic, random side, 2 minutes. Tap to accept.'),
           })
           .transform(page);
       }

@@ -105,7 +105,7 @@ wrangler.jsonc
 4. **Tartışma:**
    - Konu ve rol ekranın üstünde sabit kalır.
    - Karşı tarafın sadece ülke bayrağı görünür.
-   - Süre 3 dakika.
+   - Süre 2 dakika (11 Aralık 2026: 3 dk → 2 dk).
    - Butonlar: **Sonraki** (skip), **Rapor**, **Ayrıl**.
 5. **Bitiş:** "Kim kazandı?" oylaması (Ben / O / Berabere). Ardından sonuç gösterilir ve iki buton çıkar: **Paylaşım kartı indir/paylaş** ve **Yeni Tartışma**.
 
@@ -140,7 +140,7 @@ function compatible(a: Seeker, b: Seeker) {
 
 - Oda oluşunca konu rastgele seçilir. Son 50 konu tekrar etmez; bu bilgi Lobby'de tutulur ve odaya parametre olarak geçilir.
 - Roller rastgele dağıtılır.
-- `reveal { topic, role, endsAt }` gönderilir. 5 saniye sonra alarm tetiklenir ve `debate_start { endsAt }` gönderilir. 180 saniye sonra ikinci alarm tetiklenir ve `debate_end` gönderilir.
+- `reveal { topic, role, endsAt }` gönderilir. 5 saniye sonra alarm tetiklenir ve `debate_start { endsAt }` gönderilir. 120 saniye sonra ikinci alarm tetiklenir ve `debate_end` gönderilir.
 - Reveal sırasında gelen mesajlar reddedilir.
 - Bağlantı kopunca diğer tarafa `opponent_left` gider.
 - Oylama: iki oy gelince ya da 15 saniye dolunca `result` gönderilir. Sonuç kuralları:
@@ -224,6 +224,7 @@ Her mesaj `{ t: string, ...veri }` biçimindedir.
 - Web Analytics için kod değişikliği gerekmiyor: token `.env` → `VITE_CF_BEACON_TOKEN` yeterli.
 
 #### Faz 1 notları (site sohbeti)
+- Geri bildirim 2 (11 Aralık 2026): taraflar FOR/AGAINST yerine AGREE/DISAGREE ("Your side: AGREE", kartta "My side: AGREE"). Süre 2 dakika (`DEBATE_SECONDS=120`). Tüm ekranlar pencereyi doldurur: üst başlık (ve tartışmada yazı çubuğu) tam genişlik, içerik ortada okunaklı sütunda; kurallar/gizlilik sayfaları da aynı.
 - Arkadaş geri bildirimi (11 Aralık 2026): mesaj kutusu 168px'e kadar kendiliğinden büyür, kaydırma çubuğu görünmez; diğer kaydırma çubukları ince ve temaya uygun. Ülke kodu yerine bayrak + ülke adı (reveal, tartışma, sonuç, paylaşım kartı). Bayraklar Twemoji SVG'leri (CC-BY 4.0), `client/public/flags/` içinde kendi sitemizden sunulur; yeniden üretmek için `scripts/build-flags.mjs`. Bilinmeyen ülkede beyaz bayrak + "Somewhere", kartta bayraksız "a stranger". Emoji yasağının tek istisnası bayraklar.
 - OG etiketleri `.env` içindeki `VITE_SITE_URL`'den üretilir (canlı: `https://debate.debateastranger.workers.dev`; `.env` yoksa varsayılan da bu).
 - Çevrimiçi sayısı tahmindir: kuyruktakiler + son ~3,5 dakikadaki eşleşme × 2. Erken biten odalar da sayılır; 10'un altında hiç gösterilmez.
@@ -246,7 +247,7 @@ Her mesaj `{ t: string, ...veri }` biçimindedir.
 ## 10. Ayarlar (`wrangler.jsonc` vars / secrets)
 
 ```
-DEBATE_SECONDS=180
+DEBATE_SECONDS=120
 REVEAL_SECONDS=5
 REPORT_BAN_THRESHOLD=3
 HASH_SECRET=<wrangler secret put HASH_SECRET>
@@ -256,5 +257,5 @@ HASH_SECRET=<wrangler secret put HASH_SECRET>
 
 **HIZ HER ŞEYDEN ÖNEMLİ:** TwoStranger dalgası şu an sürüyor. Faz 1'i 48 saat içinde yayına almak hedef. Bir madde gecikiyorsa sırayla kes: önce analitik olayları, sonra rate limit inceliği, en son oylama. Paylaşım kartı ve OG etiketleri **kesilmez**, pazarlamanın temeli onlar.
 
-1. **Tartışma süresi:** (varsayılan: 3 dakika)
+1. **Tartışma süresi:** (varsayılan: 2 dakika)
 2. **Alan adı:** (varsayılan: şimdilik workers.dev, viral olursa debateastranger.com)

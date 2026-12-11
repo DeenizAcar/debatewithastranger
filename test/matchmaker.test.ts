@@ -96,7 +96,7 @@ describe('rate limits & online', () => {
     expect(w.hit(1001)).toBe(true);
   });
   it('online estimate counts recent matches twice', () => {
-    expect(estimateOnline(3, [0, 1000, -999_999], 2000, 180_000)).toBe(7);
+    expect(estimateOnline(3, [0, 1000, -999_999], 2000, 120_000)).toBe(7);
   });
 });
 

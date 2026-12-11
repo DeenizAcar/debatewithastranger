@@ -1,8 +1,8 @@
 :root{--paper:#f1e8d3;--ivory:#e8dcc0;--ink:#16151a;--soft:#3b3934;--muted:#6f6757;--line:#cbbd9c;--crimson:#c4392c;--navy:#2b3454;--serif:Georgia,'Iowan Old Style','Palatino Linotype','Times New Roman',serif;--sans:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
-main{max-width:720px;margin:0 auto;padding:22px 20px 60px}
-.masthead{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:22px}
+body{overflow-x:clip}main{padding:0 max(20px,calc((100% - 720px)/2)) 60px}
+.masthead{display:flex;justify-content:space-between;gap:12px;margin:0 calc(50% - 50vw) 22px;padding:14px calc(50vw - 50%) 10px;border-bottom:1px solid var(--line)}
 .masthead a,.masthead span{font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-decoration:none}
 .masthead a:hover{color:var(--crimson)}
 .title-row{display:flex;align-items:center;gap:20px;margin-bottom:10px}

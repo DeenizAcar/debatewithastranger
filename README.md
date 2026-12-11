@@ -1,6 +1,6 @@
 # Debate a Stranger
 
-Anonymous 1:1 text debates: random stranger, random topic, random side, 3 minutes, then vote.
+Anonymous 1:1 text debates: random stranger, random topic, random side (agree or disagree), 2 minutes, then vote.
 Cloudflare Workers + Durable Objects (SQLite, WebSocket Hibernation), Vite + vanilla TypeScript client.
 See [PLAN.md](PLAN.md) for the product plan. Deployment lives in CLOUDFLARE.md (separate chat).
 

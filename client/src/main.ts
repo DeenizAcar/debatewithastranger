@@ -380,7 +380,7 @@ function handleRoom(m: ServerMsg): void {
         v.stop();
         debateView = null;
       });
-      v.notice(current.role === 'pro' ? 'Go! You argue FOR. Opening statement?' : 'Go! You argue AGAINST. Hit them with your best shot.');
+      v.notice(current.role === 'pro' ? 'Go! You agree with the statement. Opening argument?' : 'Go! You disagree with the statement. Hit them with your best shot.');
       v.focus();
       return;
     }

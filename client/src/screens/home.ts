@@ -62,7 +62,7 @@ export function renderHome(o: Opts): HTMLElement {
     'main',
     { class: 'screen home' },
     masthead(o.invited ? 'A challenge' : 'Text debates'),
-    titleRow('VS', 'Debate a Stranger', 'One topic. Opposite sides. Three minutes.'),
+    titleRow('VS', 'Debate a Stranger', 'One topic. Opposite sides. Two minutes.'),
     o.invited
       ? h('p', { class: 'tagline' }, h('strong', {}, 'A friend challenged you to a debate. '), 'Random topic, random side. Defend it.')
       : h('p', { class: 'tagline' }, 'Get matched with a random stranger, get a random topic, get a random side. ', h('strong', {}, 'Now defend it.')),
