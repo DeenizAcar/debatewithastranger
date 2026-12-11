@@ -1,6 +1,6 @@
 # Metrikler
 
-Her akşam elle girilir. Kanal sayıları sitenin kendi olaylarından (Workers Analytics Engine) gelir: Cloudflare Web Analytics `?ref=` gibi sorgu parametrelerini kaydetmiyor, orada sadece toplam trafik ve referrer görünür.
+Her akşam elle girilir. Kanal sayıları sitenin kendi olaylarından gelir (D1 `events_daily`, okumak için `npm run stats -- --days N`). Cloudflare Web Analytics kullanılmıyor.
 
 ## Günlük, kanal bazında
 
