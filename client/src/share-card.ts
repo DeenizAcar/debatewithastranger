@@ -97,7 +97,7 @@ function badge(ctx: CanvasRenderingContext2D, x: number, y: number, size: number
   ctx.restore();
 }
 
-export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; site: string; country?: string; ai?: boolean; flag?: CanvasImageSource | null }): HTMLCanvasElement {
+export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; site: string; country?: string; ai?: boolean; streak?: number; flag?: CanvasImageSource | null }): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -150,7 +150,8 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
   caps(ctx, 'The topic', PAD + 36, y + 2, 26, C.muted);
   y += 64;
   const footTop = H - PAD - 150;
-  const resultBlock = o.forfeit ? 190 : 140;
+  const showStreak = (o.streak ?? 0) >= 2;
+  const resultBlock = (o.forfeit ? 190 : 140) + (showStreak ? 70 : 0);
   const topic = fit(ctx, `“${o.topic}”`, (s) => `700 ${s}px ${SERIF}`, 104, 52, maxW, 6, footTop - resultBlock - y - 60);
   ctx.fillStyle = C.ink;
   for (const line of topic.lines) {
@@ -170,6 +171,13 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
     ctx.fillStyle = C.soft;
     ctx.font = `400 36px ${SANS}`;
     ctx.fillText('My opponent walked out.', PAD, y + verdict.size * 1.2);
+  }
+  if (showStreak) {
+    // "3 WINS IN A ROW" in caps under the verdict, same muted ink as the section labels, gold rule before it
+    const sy = y + verdict.size * 1.2 + (o.forfeit ? 56 : 0) + 14;
+    ctx.fillStyle = C.gold;
+    ctx.fillRect(PAD, sy + 4, 10, 30);
+    caps(ctx, `${o.streak} wins in a row`, PAD + 24, sy + 2, 30, C.ink);
   }
 
   // footer
@@ -196,7 +204,7 @@ async function loadFlag(cc: string): Promise<HTMLImageElement | null> {
   }
 }
 
-export async function shareCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; country: string; ai?: boolean }): Promise<'shared' | 'downloaded' | 'cancelled'> {
+export async function shareCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; country: string; ai?: boolean; streak?: number }): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const canvas = drawCard({ ...o, site: location.host, flag: o.ai ? null : await loadFlag(o.country) });
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
   if (!blob) throw new Error('canvas export failed');

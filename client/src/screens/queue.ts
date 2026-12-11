@@ -12,7 +12,7 @@ export function renderQueue(o: Opts) {
     h('button', { class: 'btn primary', onclick: () => ((relax.hidden = true), o.onRelax()) }, 'Yes, match with everyone'),
   );
   const status = h('p', { class: 'sub' }, 'Topics and sides are random. Be ready for anything.');
-  const aiNote = h('p', { class: 'sub', hidden: true }, 'No one around after 10 seconds? You’ll debate an AI while you wait, clearly labeled. A real person always comes first.');
+  const aiNote = h('p', { class: 'sub', hidden: true }, 'No one around after 20 seconds? You’ll debate an AI while you wait, clearly labeled. A real person always comes first.');
   const el = h(
     'main',
     { class: 'screen queue' },

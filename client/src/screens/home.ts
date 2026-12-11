@@ -5,6 +5,8 @@ import { h, masthead, sec, titleRow } from '../ui';
 
 type Opts = {
   prefs: Prefs;
+  /** Current win streak (only shown from 2). */
+  streak: number;
   online: number | null;
   invited: boolean;
   onStart: (p: { gender: Gender; pref: Pref }) => void;
@@ -88,6 +90,7 @@ export function renderHome(o: Opts): HTMLElement {
       '. Chats are saved for 30 days.',
     ),
     o.invited ? null : h('button', { class: 'btn', onclick: go(o.onChallenge) }, 'Challenge a friend'),
+    o.streak >= 2 ? h('p', { class: 'streak' }, `You’re on ${o.streak} wins in a row.`) : null,
     o.online !== null && o.online >= 10 ? h('p', { class: 'online' }, h('span', { class: 'dot' }), `${o.online.toLocaleString('en')} people debating now`) : null,
     footer(),
   );

@@ -17,7 +17,8 @@ import { renderReveal } from './screens/reveal';
 import { renderInfo, renderResult, renderVote } from './screens/result';
 import { confirmDiscard, feedbackLine, hasUnsentFeedback } from './feedback';
 import { shareCard } from './share-card';
-import { block, blockedIds, captureRef, loadPrefs, savePrefs } from './store';
+import { block, blockedIds, captureRef, loadPrefs, loadStreak, recordStreak, savePrefs } from './store';
+import { streakEvent } from './streak';
 import { confirmDialog, h, loader, mount, toast } from './ui';
 
 type Phase = 'home' | 'queue' | 'invite' | 'joining' | 'reveal' | 'debate' | 'vote' | 'result' | 'info';
@@ -122,6 +123,7 @@ async function goHome(): Promise<void> {
   const draw = (online: number | null) =>
     renderHome({
       prefs: loadPrefs(),
+      streak: loadStreak().cur,
       online,
       invited: !!invited,
       onStart: (c) => {
@@ -353,6 +355,7 @@ function handleRoom(m: ServerMsg): void {
         onSend: (text) => sendRoom({ t: 'msg', text }),
         onTyping: () => sendRoom({ t: 'typing' }),
         onSkip: () => {
+          if (!current?.ai) recordStreak('quit'); // walking out of a debate with a person ends the streak
           sendRoom({ t: 'skip' });
           block(opponentId, LAST_OPPONENT_BLOCK_MS);
           startQueue();
@@ -374,6 +377,7 @@ function handleRoom(m: ServerMsg): void {
         onLeave: async () => {
           const ok = await confirmDialog({ title: 'Leave this debate?', body: current?.ai ? 'The AI wins by forfeit.' : 'Your opponent wins by forfeit.', ok: 'Leave', cancel: 'Stay', danger: true });
           if (!ok || phase !== 'debate') return;
+          if (!current?.ai) recordStreak('quit');
           sendRoom({ t: 'leave' });
           block(opponentId, LAST_OPPONENT_BLOCK_MS);
           void goHome();
@@ -415,6 +419,8 @@ function handleRoom(m: ServerMsg): void {
       block(opponentId, LAST_OPPONENT_BLOCK_MS);
       const r = { outcome: m.outcome, topic: m.topic, role: m.role, forfeit: !!m.forfeit, country: current?.country ?? 'XX', ai: !!current?.ai };
       roomWs = null; // the room closes now; that's expected
+      const before = loadStreak().cur;
+      const streak = recordStreak(streakEvent(r));
       const fb = feedbackLine(lastRoomId);
       /** Unsent feedback on the result screen: ask before leaving it. */
       const leave = (go: () => void) => async () => {
@@ -425,9 +431,12 @@ function handleRoom(m: ServerMsg): void {
         renderResult({
           ...r,
           feedback: fb.el,
+          streak,
+          streakBefore: before,
           onShare: async () => {
             try {
-              const how = await shareCard(r);
+              // The card shows the streak only on a win that has one (2+).
+              const how = await shareCard({ ...r, streak: r.outcome === 'win' ? streak.cur : 0 });
               if (how !== 'cancelled') event('card_share');
               if (how === 'downloaded') toast('Card saved. Post it and tag a friend!');
             } catch {

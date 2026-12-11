@@ -1,5 +1,6 @@
 // localStorage-backed preferences. Every access is wrapped: storage can be blocked (private mode, iframes).
 import type { Gender, Pref } from '../../src/protocol';
+import { EMPTY_STREAK, nextStreak, sanitizeStreak, type Streak, type StreakEvent } from './streak';
 
 function get<T>(key: string, fallback: T): T {
   try {
@@ -55,4 +56,14 @@ export function captureRef(): string {
     return fromUrl;
   }
   return get<string>('das.ref', '');
+}
+
+/** Win streak (streak.ts). With storage blocked this simply never counts. */
+export function loadStreak(): Streak {
+  return sanitizeStreak(get<unknown>('das.streak', EMPTY_STREAK));
+}
+export function recordStreak(ev: StreakEvent): Streak {
+  const next = nextStreak(loadStreak(), ev);
+  set('das.streak', next);
+  return next;
 }

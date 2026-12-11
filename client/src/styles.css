@@ -212,3 +212,8 @@ td:first-child { font-weight: 700; width: 32%; }
 .fb-line { flex: 1; min-width: 0; }
 .modal .hint { font-size: 0.8rem; color: var(--muted); margin: 0; }
 .fb-box .compose-row { align-items: stretch; }
+
+/* win streak: result screen and a small line on the home page */
+.streak { text-align: center; font: 600 0.95rem var(--sans); color: var(--ink-soft); margin: 0; }
+.streak .best { color: var(--muted); font-weight: 400; font-size: 0.85em; }
+.home .streak { font-size: 0.85rem; font-weight: 400; color: var(--muted); }

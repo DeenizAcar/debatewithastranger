@@ -17,14 +17,14 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 - Cloudflare Web Analytics: kurulmayacak (kullanıcı kararı); gizlilik sayfasındaki cümle çıkarıldı (`407939e`, yayında).
 
 ### YAYINDA (2026-12-11): yapay zeka rakip (Workers AI)
-- Yayın sürümü `57f89745`, `env.AI` bağlı, canlıda "after 10 seconds" metni sunuluyor. Kullanıcının telefondan tek başına girip AI ile tam tur denemesi bekleniyor; sonra `npm run stats -- --days 1` içinde `ai_match` görünmeli.
-- Kullanıcı istedi (2026-12-11): sırada 10 sn kimse yoksa etiketli bir AI rakip. Kod `main`'de, testler ve derleme geçiyor, yerelde tek sekmeden uçtan uca denendi (eşleşme, açılış, cevaplar, oy, sonuç, kayıt, sayaç). **Henüz yayında değil.**
-- Kurallar: gerçek insan her zaman önce (uyumlu iki kişi bekliyorsa bota gidilmez); kuyrukta "10 sn sonra AI" notu, eşleşmede "No one is online right now — debate an AI while you wait.", tartışma, oy ve sonuç ekranında "vs AI opponent"; bot raporlanamaz (Report düğmesi yok, sunucu yok sayar), oy vermez (kişinin oyu sonucu belirler). Bot mesajları insanlarla aynı filtreden geçer.
-- Ayarlar tek yerde, `src/bot.ts`: model `AI_MODEL` (`@cf/meta/llama-3.2-3b-instruct`), `AI_WAIT_MS` 10 sn (kullanıcı 20'yi çok buldu), `AI_DAILY_CAP` 300/gün, `AI_MAX_REPLIES` 8 mesaj/tartışma. Tahmin: tartışma başına ~25-35 nöron, 300 tartışma ≈ ücretsiz 10.000 nöron/gün sınırının altında (kesin değil, panelden izle).
+- Yayın sürümü `57f89745`, `env.AI` bağlı, canlıda şu an "after 10 seconds" (10 sn). **`main`'de 20 sn'ye geri alındı (kullanıcı isteği), yayın bekliyor.** `marketing/posts.md` içindeki "after 10 seconds" metinleri Pazarlama sohbetinde düzeltilecek. Kullanıcının telefondan tek başına girip AI ile tam tur denemesi bekleniyor; sonra `npm run stats -- --days 1` içinde `ai_match` görünmeli.
+- Kullanıcı istedi (2026-12-11): sırada 20 sn kimse yoksa etiketli bir AI rakip (bir ara 10 sn yapıldı, sonra 20'ye geri alındı). Yerelde tek sekmeden uçtan uca denendi (eşleşme, açılış, cevaplar, oy, sonuç, kayıt, sayaç).
+- Kurallar: gerçek insan her zaman önce (uyumlu iki kişi bekliyorsa bota gidilmez); kuyrukta "20 sn sonra AI" notu, eşleşmede "No one is online right now — debate an AI while you wait.", tartışma, oy ve sonuç ekranında "vs AI opponent"; bot raporlanamaz (Report düğmesi yok, sunucu yok sayar), oy vermez (kişinin oyu sonucu belirler). Bot mesajları insanlarla aynı filtreden geçer.
+- Ayarlar tek yerde, `src/bot.ts`: model `AI_MODEL` (`@cf/meta/llama-3.2-3b-instruct`), `AI_WAIT_MS` 20 sn, `AI_DAILY_CAP` 300/gün, `AI_MAX_REPLIES` 8 mesaj/tartışma. Tahmin: tartışma başına ~25-35 nöron, 300 tartışma ≈ ücretsiz 10.000 nöron/gün sınırının altında (kesin değil, panelden izle).
 - AI yoksa ya da hata verirse kişi kuyrukta beklemeye devam eder ve AI eşleşmesi 5 dk durur; site bozulmaz.
 - Kayıt: `debates.mode = 'ai'`, `country1 = 'AI'` (B taraf bot); `npm run chats` "AI opponent (B is the AI)" yazar. Sayaç: `ai_match` olayı, `npm run stats` "Yapay zekayla eşleşen" sütunu. Çevrimiçi sayısı botu saymaz. Gizlilik sayfasına tek cümle eklendi.
 - `wrangler.jsonc`'ye `"ai": { "binding": "AI" }` eklendi. Yeni D1 migration **yok** (tablo değişmedi).
-- Yayın (Cloudflare sohbeti, kullanıcı onayıyla): `bash scripts/deploy-prod.sh`. Sonra kontrol: tek cihazdan gir, 10 sn bekle, "AI opponent" ile tartış; `npm run stats -- --days 1` içinde `ai_match` görünmeli. Workers AI ilk kullanımda panelde açılması gerekirse yayın hata vermez, kişi sadece insan bekler.
+- Yayın (Cloudflare sohbeti, kullanıcı onayıyla): `bash scripts/deploy-prod.sh`. Sonra kontrol: tek cihazdan gir, 20 sn bekle, "AI opponent" ile tartış; `npm run stats -- --days 1` içinde `ai_match` görünmeli. Workers AI ilk kullanımda panelde açılması gerekirse yayın hata vermez, kişi sadece insan bekler.
 
 ### YAYINDA (2026-12-11): geri bildirim ve iletişim adresi
 - Uzak migration `0003_feedback.sql` uygulandı, yayın sürümü `cd0a1d82`. Canlıda Feedback penceresinden `?ref=test` ile deneme notu gönderildi, `npm run feedback -- --days 1` gösterdi ("deploy check, ignore", analizde yok say).
@@ -36,6 +36,13 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
   1. Uzak göç: `npx wrangler d1 migrations apply debate-chatlog --remote` (yalnız `0003_feedback.sql`)
   2. Yayın: `bash scripts/deploy-prod.sh` (göç çalıştırmaz, 1. adım şart; göç olmadan yayınlanırsa geri bildirim kaydedilmez ama site ve sohbet silme bozulmaz)
   3. Kontrol: siteye `?ref=test` ile gir, alt menüden "Feedback" ile kısa bir not gönder, sonra `npm run feedback -- --days 1` notu, `npm run stats -- --days 1` "Geri bildirim" 1 göstermeli.
+
+### HAZIR, YAYIN BEKLİYOR: kazanma serisi + AI bekleme 20 sn
+- Kullanıcı istedi (2026-12-11). Kod `main`'de, testler/derleme geçiyor, yerelde iki sekmeyle (iki ayrı tarayıcı deposu) denendi: berabere seriyi değiştirmedi, kazanan 1→2 ("2 wins in a row best: 3"), kaybeden "Streak ended at 2". Paylaşım kartı ekranda açılıp görülmedi (indirme gerektiriyor); lansmandan önce telefonda bir kart paylaşıp bakılmalı.
+- Seri ("N wins in a row") yalnız tarayıcıda (localStorage `das.streak`), sunucuya hiçbir şey gitmez; depolama kapalıysa sessizce sayılmaz. Günlük seri yok. Kurallar `client/src/streak.ts` başında: insana karşı kazanma +1, kaybetme 0, berabere / anlaşamama değişmez, rakip kaçtı (forfeit) değişmez, kişi kendisi çıkarsa (Leave ya da Next) 0, AI tartışmaları hiç etkilemez, rapor/iptal/bağlantı kopması değişmez.
+- Görünüm: sonuç ekranında 2+ ise "3 wins in a row" (altın vurgu) ve küçük "best: 5"; seri bozulunca "Streak ended at N". Paylaşım kartında yalnız kazanılan sonuçta ve 2+ ise "N WINS IN A ROW". Ana sayfada 2+ ise küçük satır. Sıfırlama düğmesi yok. Gizlilik sayfasına "Win streak" satırı eklendi.
+- AI bekleme süresi 20 sn'ye geri alındı (`AI_WAIT_MS`, kuyruk metni, testler).
+- Yayın (Cloudflare sohbeti, kullanıcı onayıyla): `bash scripts/deploy-prod.sh`. Uzak migration **yok**.
 
 ### Diğer
 - Lansmandan önce kullanıcı telefonda dener: iki ayrı internetten tam tur, paylaşım kartında doğru adres, davet linki ve DM önizlemesi.
