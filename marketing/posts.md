@@ -2,7 +2,25 @@
 
 Hepsi kendi hesaplarından, elle paylaşılır.
 
-**Paylaşmadan önce:** metinlerdeki adres canlı sitenin adresi. Sonundaki `?ref=` kalsın.
+**Paylaşmadan önce:** sayaçlar açılıp `?ref=test` ile doğrulanmadan hiçbir link paylaşılmaz (`launch-checklist.md`). Metinlerdeki adres canlı sitenin adresi; sonundaki `?ref=` kalsın ve başka kanala kopyalanmasın.
+
+**Kanal etiketleri** (her kanal ayrı sayılır):
+
+| Etiket | Nerede |
+|---|---|
+| `xbio` | X profilindeki website alanı |
+| `x` | Kendi İngilizce tweet'lerin (lansman, 4-7. gün) |
+| `xtr` | Türkçe tweet'ler |
+| `xreply` | TwoStranger tweet'lerine yanıtlar |
+| `xday2` | 2. gün tweet'inin ilk yanıtı |
+| `reddit-sp` | r/SideProject |
+| `reddit-iib` | r/InternetIsBeautiful |
+| `reddit-webdev` | r/webdev Showoff Saturday |
+| `hn` | Show HN |
+| `discord` | Discord #showcase / #self-promo paylaşımları |
+| `seed` | Kuyruk doldurma çağrısı (`seed-message.md`) |
+| `press` | Basın e-postası (`press-email.md`) |
+| `ph` | Product Hunt (metni yazıldığında) |
 
 **Özellik kontrolü:** Metinler PLAN.md Faz 1'e göre yazıldı. Oylama kesildiyse "win / vote" geçen cümleleri, "Challenge a friend" yetişmediyse o cümleleri sil.
 
@@ -27,7 +45,7 @@ https://debate.debateastranger.workers.dev/?ref=x
 ```
 "hikaye oynanıştan önemlidir" konusunu hiç tanımadığın birine karşı savunman gerekse kazanır mısın? tarafını seçemiyorsun.
 
-bunun için bir site yaptım (konular İngilizce): https://debate.debateastranger.workers.dev/?ref=x
+bunun için bir site yaptım (konular İngilizce): https://debate.debateastranger.workers.dev/?ref=xtr
 ```
 
 Bu konu havuzda yoksa tweet'i havuzdaki bir oyun konusuyla yaz.
@@ -37,11 +55,11 @@ Bu konu havuzda yoksa tweet'i havuzdaki bir oyun konusuyla yaz.
 Orijinal tweet'in altı çok kalabalık; son birkaç saatte atılmış, az yanıtlı ve görüntülenmesi yükselen tweet'leri seç.
 
 ```
-took this idea and added the one thing the internet was missing: being forced to defend pineapple on pizza. https://debate.debateastranger.workers.dev/?ref=x
+took this idea and added the one thing the internet was missing: being forced to defend pineapple on pizza. https://debate.debateastranger.workers.dev/?ref=xreply
 ```
 
 ```
-hours of chatting is impressive. now try 2 minutes of defending that cats are better than dogs when you're a dog person. https://debate.debateastranger.workers.dev/?ref=x
+hours of chatting is impressive. now try 2 minutes of defending that cats are better than dogs when you're a dog person. https://debate.debateastranger.workers.dev/?ref=xreply
 ```
 
 ### Kendi tweet'inin altına ilk yanıt
@@ -56,8 +74,12 @@ Görsel: kendi testlerinden ya da kullanıcıların paylaştığı kartlar. Kart
 
 ```
 day 2 of strangers being assigned opinions they didn't ask for
+```
 
-https://debate.debateastranger.workers.dev/?ref=x
+Link tweet'te değil, ilk yanıtta:
+
+```
+https://debate.debateastranger.workers.dev/?ref=xday2
 ```
 
 ### 4-7. gün (günde 1-2)
@@ -103,7 +125,7 @@ No signup, no profiles. No politics or religion in the topic list.
 
 It runs on Cloudflare's free tier (Workers + Durable Objects, plain WebSockets).
 
-https://debate.debateastranger.workers.dev/?ref=reddit
+https://debate.debateastranger.workers.dev/?ref=reddit-sp
 
 I'd love topic suggestions. The weirder the better.
 ```
@@ -118,7 +140,7 @@ Başlık:
 A site that matches you with a stranger, hands you a random topic and a random side, and makes you debate
 ```
 
-Link gönderisi: `https://debate.debateastranger.workers.dev/?ref=reddit`
+Link gönderisi: `https://debate.debateastranger.workers.dev/?ref=reddit-iib`
 
 ### r/webdev (sadece Cumartesi, "Showoff Saturday")
 
@@ -141,7 +163,7 @@ Stack:
 - Durable Object alarms for the round timers
 - Chats are stored for 30 days; no accounts or profiles
 
-https://debate.debateastranger.workers.dev/?ref=reddit
+https://debate.debateastranger.workers.dev/?ref=reddit-webdev
 
 Happy to answer questions about the matching or the free-tier limits.
 ```
@@ -198,5 +220,5 @@ https://debate.debateastranger.workers.dev/?ref=discord
 ```
 twostrangers'ı sevenler için tartışmalı versiyonunu yaptım: yabancıyla eşleşiyorsun, konu da tarafın da rastgele. seçme hakkın yok. (konular İngilizce)
 
-https://debate.debateastranger.workers.dev/?ref=x
+https://debate.debateastranger.workers.dev/?ref=xtr
 ```

@@ -4,15 +4,21 @@ Her akşam elle girilir. Kanal sayıları sitenin kendi olaylarından (Workers A
 
 ## Günlük, kanal bazında
 
+Etiketlerin listesi `posts.md`'nin başında. Her gün o güne kadar açılmış tüm kanalları gir; `test` satırını sayma.
+
 | Gün | Tarih | Kanal | Ziyaret | Kuyruğa giren | Eşleşen kişi | Biten tartışma | Kart paylaşımı |
 |---|---|---|---|---|---|---|---|
 | 1 |  | x |  |  |  |  |  |
+| 1 |  | xtr |  |  |  |  |  |
+| 1 |  | xreply |  |  |  |  |  |
+| 1 |  | xbio |  |  |  |  |  |
+| 1 |  | seed |  |  |  |  |  |
 | 1 |  | discord |  |  |  |  |  |
-| 2 |  | x |  |  |  |  |  |
-| 2 |  | reddit |  |  |  |  |  |
-| 3 |  | x |  |  |  |  |  |
-| 3 |  | reddit |  |  |  |  |  |
+| 2 |  | xday2 |  |  |  |  |  |
+| 2 |  | reddit-sp |  |  |  |  |  |
+| 3 |  | reddit-iib |  |  |  |  |  |
 | 3 |  | hn |  |  |  |  |  |
+| Cmt |  | reddit-webdev |  |  |  |  |  |
 
 ## Günlük, genel
 

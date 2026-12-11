@@ -1,5 +1,5 @@
 // Renders og-image.png and share-card-examples/ with headless Edge/Chrome.
-// Usage: node marketing/tools/render.mjs [site-address]
+// Usage: node marketing/tools/render.mjs [site-address]  (default: the live address)
 // Set BROWSER to the browser executable if Edge is not in its default place.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -8,8 +8,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const out = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const site = process.argv[2];
-const cardSite = site ?? 'your-address.workers.dev';
+const site = process.argv[2] ?? 'debate.debateastranger.workers.dev';
+const cardSite = site;
 const browser = process.env.BROWSER ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const work = mkdtempSync(join(tmpdir(), 'das-render-'));
 

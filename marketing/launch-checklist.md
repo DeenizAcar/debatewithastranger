@@ -1,10 +1,13 @@
 # Lansman kontrol listesi
 
-Saatler Türkiye saati. Site 11 Aralık itibarıyla henüz yazılmadı; Gün 1, site hazır olduktan sonraki ilk gün. Dalga 4 Aralık'ta başladı, her gün gecikme fırsatı daraltıyor.
+> **Ön koşul: Sayaçlar açılıp `?ref=test` ile doğrulanmadan hiçbir link paylaşılmaz.** Bio dahil, arkadaşlara gönderilen tek bir link bile. Kanal sayıları geçmişe dönük toplanamaz (bkz. `DEVIR.md`).
 
-## Gün 0 (site hazırlanırken)
+Saatler Türkiye saati. Site canlı: https://debate.debateastranger.workers.dev (henüz hiçbir yerde paylaşılmadı). Gün 1, sayaçlar doğrulanıp aşağıdaki testler geçtikten sonraki ilk gün. Dalga 4 Aralık'ta başladı, her gün gecikme fırsatı daraltıyor. Her kanalın `?ref=` etiketi `posts.md`'nin başındaki tabloda.
 
-- [ ] X profili: profil fotoğrafı, kapak, tek satır bio (ör. `i make strangers argue`), website alanına site linki. Eski postları silme.
+## Gün 0 (lansmandan önce)
+
+- [ ] X profili (lansmandan birkaç gün önce): profil fotoğrafı, kapak, bio `i make strangers argue`. Eski postları silme.
+- [ ] X website alanı: `https://debate.debateastranger.workers.dev/?ref=xbio` (sayaçlar doğrulandıktan sonra ekle).
 - [ ] 2-3 arkadaşa lansman tweet'ini alıntılamalarını önceden sor (takipçi az olduğu için ilk itme bu).
 - [ ] Reddit: hesabın yaşı ve karması yeterli mi bak; normal yorumlarla karma topla.
 - [ ] Hacker News hesabı var mı bak.
@@ -21,8 +24,8 @@ Saatler Türkiye saati. Site 11 Aralık itibarıyla henüz yazılmadı; Gün 1, 
 - [ ] Linki bir DM'e yapıştırınca önizleme görseli çıkıyor
 - [ ] Gizlilik sayfası yazışmaların 30 gün saklandığını söylüyor
 - [ ] Rapor butonu ve link/küfür filtresi çalışıyor
-- [ ] ÖNCE sayaçlar açılmalı (bkz. `DEVIR.md`, şu an toplanmıyor); sonra `?ref=x` ile girince olayda kanal kaydediliyor
-- [ ] `posts.md`'de `SITE_URL` değiştirildi, olmayan özellikler metinden silindi
+- [ ] Sayaçlar açık: `?ref=test` ile girince `bash scripts/stats.sh` çıktısında `test` kanalı görünüyor
+- [ ] Paylaşılacak her linkte canlı adres ve kendi kanal etiketi var (`posts.md` tablosu); olmayan özellikler metinden silindi
 
 ## Gün 1
 
@@ -35,8 +38,8 @@ Saatler Türkiye saati. Site 11 Aralık itibarıyla henüz yazılmadı; Gün 1, 
 | 17:00 | X lansman tweet'i + ilk yanıt |
 | 17:10 | Arkadaşlar alıntılasın; lansman tweet'ini profile sabitle |
 | 17:20 | Taze TwoStranger tepki tweet'lerine 2-3 farklı yanıt |
-| 19:00 | Türkçe oyun tweet'i |
 | 17:30 | Discord paylaşımları |
+| 19:00 | Türkçe oyun tweet'i |
 | 17:30-22:00 | Canlı izle: yanıtları cevapla, hata varsa geliştirme sohbetine ilet, komik kartları topla |
 | 20:00 | Cloudflare istek sayısına bak (günlük sınır 100.000; yaklaşıyorsa Paid plana geç) |
 | 22:00 | `metrics.md`'ye ilk satırı gir |
@@ -46,7 +49,7 @@ Günlük kota 00:00 UTC'de (03:00 TR) sıfırlanır.
 ## Gün 2
 
 - [ ] r/SideProject
-- [ ] "Day 2" tweet'i, bu kez link ilk yanıtta (`?ref=xr`)
+- [ ] "Day 2" tweet'i, bu kez link ilk yanıtta (`?ref=xday2`)
 - [ ] `metrics.md`
 
 ## Gün 3
