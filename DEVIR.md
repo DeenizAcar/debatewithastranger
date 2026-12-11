@@ -7,7 +7,7 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 - Yayında: kağıt teması, AGREE/DISAGREE, 2 dk tartışma, tam ekran yerleşim, ülke bayrakları, tüm tartışmaların 30 gün kaydı (D1 `debate-chatlog`).
 - Raporlama: 1 saatte 3 farklı rapor = 24 saat ban; kullanıcıya bildirim gitmez (kullanıcı böyle kalsın dedi).
 - Konuşmaları okuma: `npm run chats` (`-- --days 7`), çıktı `chatlogs/`. Canlı veritabanındaki hata `a438888` ile düzeltildi.
-- Pazarlama dosyaları güncel (`marketing/`). Hiçbir şey henüz paylaşılmadı.
+- Pazarlama dosyaları gözden geçirildi (`marketing/`, 2026-12-11): her link canlı adreste ve kanala özel `?ref=` etiketinde (tablo `posts.md` başında: xbio, x, xtr, xreply, xday2, reddit-sp/-iib/-webdev, hn, discord, seed, press, ph); kontrol listesinin en üstünde "sayaçlar `?ref=test` ile doğrulanmadan link paylaşılmaz" ön koşulu; örnek kartlar canlı adresle yeniden çizildi. Hiçbir şey henüz paylaşılmadı.
 
 ## Açık işler
 ### SIRADAKİ İŞ: sayaçları aç (link yayılmadan ÖNCE)
