@@ -84,7 +84,7 @@ export function renderHome(o: Opts): HTMLElement {
       h('a', { href: '/rules' }, 'rules'),
       ' and ',
       h('a', { href: '/privacy' }, 'privacy notice'),
-      '.',
+      '. Chats are saved for 30 days.',
     ),
     o.invited ? null : h('button', { class: 'btn', onclick: go(o.onChallenge) }, 'Challenge a friend'),
     o.online !== null && o.online >= 10 ? h('p', { class: 'online' }, h('span', { class: 'dot' }), `${o.online.toLocaleString('en')} people debating now`) : null,

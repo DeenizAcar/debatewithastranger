@@ -10,7 +10,9 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p client/tsconfig.json --noEmit",
     "bots": "node scripts/bots.ts",
-    "topics": "node scripts/build-topics.mjs"
+    "topics": "node scripts/build-topics.mjs",
+    "chats": "node scripts/export-chats.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply debate-chatlog --local"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261209.1",

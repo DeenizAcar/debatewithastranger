@@ -3,6 +3,9 @@ export interface Env {
   LOBBY: DurableObjectNamespace;
   ROOM: DurableObjectNamespace;
   EVENTS?: AnalyticsEngineDataset;
+  /** D1 chat log (see chatlog.ts). Optional: without it nothing is logged. */
+  CHATLOG?: D1Database;
+  CHATLOG_RETENTION_DAYS?: string;
   HASH_SECRET?: string;
   DEV_MODE?: string;
   DEBATE_SECONDS?: string;

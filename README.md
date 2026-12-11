@@ -45,9 +45,25 @@ client/            Vite app: screens, share card (canvas 1080x1350), rules & pri
 
 Flag graphics are from [Twemoji](https://github.com/jdecked/twemoji) (© Twitter, Inc. and other contributors), licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). They live in `client/public/flags/` (see `LICENSE.txt` there) and are served from our own site.
 
+## Chat log
+
+Every debate that reaches the debate phase is saved to the D1 database `debate-chatlog` (binding `CHATLOG`, see `src/chatlog.ts`, schema in `migrations/`): start/end time (UTC), topic, both sides, both country codes, every message (slot, time, delivered text), how it ended, the result and report flags. No IP, IP hash, gender or ref. A daily cron (`17 3 * * *` UTC) deletes debates older than `CHATLOG_RETENTION_DAYS` (default 30). Writes run in the background and their errors are only logged, so a D1 problem never affects a debate; without the binding nothing is logged.
+
+There is no web page or API for the logs. To read them, run on your own computer:
+
+```
+npm run chats                 # last 30 days from the live database
+npm run chats -- --days 7
+npm run chats -- --local      # the local wrangler dev database (npm run db:migrate:local first)
+```
+
+It writes `chatlogs/chats-<date>-<time>.txt` (git-ignored), oldest debate first, times in Europe/Istanbul. Delete exports you no longer need.
+
+Setup (once): `npx wrangler d1 create debate-chatlog`, put the printed `database_id` into `wrangler.jsonc`, then `npx wrangler d1 migrations apply debate-chatlog --remote`.
+
 ## Config
 
-- `wrangler.jsonc` vars: `DEBATE_SECONDS`, `REVEAL_SECONDS`, `REPORT_BAN_THRESHOLD`. Secret: `HASH_SECRET`.
+- `wrangler.jsonc` vars: `DEBATE_SECONDS`, `REVEAL_SECONDS`, `REPORT_BAN_THRESHOLD`, `CHATLOG_RETENTION_DAYS`. Secret: `HASH_SECRET`.
 - `client/public/og.png` is a copy of `marketing/og-image.png` (marketing owns the design).
 - `.env` (build time, not committed; copy `.env.example`): `VITE_SITE_URL` (absolute URL used in OG/Twitter tags; update after the first deploy)
   and `VITE_CF_BEACON_TOKEN` (Cloudflare Web Analytics token; empty = off).

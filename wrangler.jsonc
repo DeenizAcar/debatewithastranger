@@ -23,11 +23,19 @@
   // "analytics_engine_datasets": [
   //   { "binding": "EVENTS", "dataset": "debate_events" }
   // ],
+  // Chat log (chat-log branch): every debate's messages, kept CHATLOG_RETENTION_DAYS days, then the daily cron
+  // deletes them. Create once: npx wrangler d1 create debate-chatlog, paste its id below, then
+  // npx wrangler d1 migrations apply debate-chatlog --remote. Without this block nothing is logged.
+  "d1_databases": [
+    { "binding": "CHATLOG", "database_name": "debate-chatlog", "database_id": "7fbcc5ef-3ae6-4173-951e-058edcaafe49", "migrations_dir": "migrations" }
+  ],
+  "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
   "vars": {
     "DEBATE_SECONDS": "120",
     "REVEAL_SECONDS": "5",
-    "REPORT_BAN_THRESHOLD": "3"
+    "REPORT_BAN_THRESHOLD": "3",
+    "CHATLOG_RETENTION_DAYS": "30"
   }
   // Secret: HASH_SECRET (npx wrangler secret put HASH_SECRET). Locally: .dev.vars
 }
