@@ -1,0 +1,30 @@
+# Metrikler
+
+Her akşam elle girilir. Kanal sayıları sitenin kendi olaylarından (Workers Analytics Engine) gelir: Cloudflare Web Analytics `?ref=` gibi sorgu parametrelerini kaydetmiyor, orada sadece toplam trafik ve referrer görünür.
+
+## Günlük, kanal bazında
+
+| Gün | Tarih | Kanal | Ziyaret | Kuyruğa giren | Eşleşen kişi | Biten tartışma | Kart paylaşımı |
+|---|---|---|---|---|---|---|---|
+| 1 |  | x |  |  |  |  |  |
+| 1 |  | discord |  |  |  |  |  |
+| 2 |  | x |  |  |  |  |  |
+| 2 |  | reddit |  |  |  |  |  |
+| 3 |  | x |  |  |  |  |  |
+| 3 |  | reddit |  |  |  |  |  |
+| 3 |  | hn |  |  |  |  |  |
+
+## Günlük, genel
+
+| Gün | Tarih | Tekil ziyaretçi (Web Analytics) | En yüksek online | Rapor | Ban | İstek sayısı (/100.000) |
+|---|---|---|---|---|---|---|
+| 1 |  |  |  |  |  |  |
+| 2 |  |  |  |  |  |  |
+| 3 |  |  |  |  |  |  |
+
+## Neye bakmalı
+
+- **Eşleşen / kuyruğa giren:** düşükse soğuk başlangıç sorunu var; paylaşımları aynı saate yığ.
+- **Biten / eşleşen:** düşükse insanlar kaçıyor; konu, süre ya da trollere bak.
+- **Kart paylaşımı / biten:** büyüme döngüsünün göstergesi.
+- **X Premium:** 1 ay sonunda `ref=x` sonucuna göre yenile ya da bırak.
