@@ -9,6 +9,7 @@ export type Outcome = 'win' | 'lose' | 'draw' | 'disagree';
 export type EndReason = 'time' | 'left' | 'skip';
 
 export const MAX_MSG_LEN = 500;
+export const FEEDBACK_MAX_LEN = 500;
 export const TYPING_INTERVAL_MS = 3000;
 export const VOTE_SECONDS = 15;
 export const LAST_OPPONENT_BLOCK_MS = 60_000;

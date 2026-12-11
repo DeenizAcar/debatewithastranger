@@ -1,5 +1,6 @@
 import type { Gender, Pref } from '../../../src/protocol';
 import type { Prefs } from '../store';
+import { footer } from '../feedback';
 import { h, masthead, sec, titleRow } from '../ui';
 
 type Opts = {
@@ -88,6 +89,6 @@ export function renderHome(o: Opts): HTMLElement {
     ),
     o.invited ? null : h('button', { class: 'btn', onclick: go(o.onChallenge) }, 'Challenge a friend'),
     o.online !== null && o.online >= 10 ? h('p', { class: 'online' }, h('span', { class: 'dot' }), `${o.online.toLocaleString('en')} people debating now`) : null,
-    h('footer', { class: 'foot' }, h('a', { href: '/rules' }, 'Rules'), ' · ', h('a', { href: '/privacy' }, 'Privacy')),
+    footer(),
   );
 }

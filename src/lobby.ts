@@ -3,6 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { AI_DAILY_CAP, AI_RETRY_AFTER_MS, aiAllowed, dueForAi, nextAiCheck } from './bot';
 import { H, num, secret, track, trDay, type Env } from './env';
+import { FEEDBACK_PER_HOUR, logFeedback, parseFeedback } from './feedback';
 import { estimateOnline, findMatch, normalizePref, pickTopic, pushRecent, RateWindow, type SeekerInfo } from './matchmaker';
 import { LIMITS, sanitizeCountry, signRoomToken } from './moderation';
 import type { ClientLobbyMsg, Gender, Pref, ServerMsg } from './protocol';
@@ -39,6 +40,7 @@ export class Lobby extends DurableObject<Env> {
   private matchTimes: number[] = [];
   private recent: number[] | null = null;
   private joinLimits = new Map<string, RateWindow>();
+  private feedbackLimits = new Map<string, RateWindow>();
   /** AI debates today: { day (Turkey time), n }. undefined = not loaded from storage yet. */
   private aiCount: { day: string; n: number } | null | undefined;
   /** A failed AI call pauses AI matches until then. */
@@ -92,6 +94,14 @@ export class Lobby extends DurableObject<Env> {
         const token = await signRoomToken(secret(this.env), roomId, 0, Date.now() + INVITE_TTL_MS);
         track(this.env, this.ctx, 'invite_create', ref, country);
         return Response.json({ roomId, token });
+      }
+      case '/feedback': {
+        const p = parseFeedback(await req.json().catch(() => null));
+        if (!p.ok) return Response.json({ err: p.code }, { status: 400 });
+        if (!ipHash || !this.allowFeedback(ipHash)) return Response.json({ err: 'rate' }, { status: 429 });
+        logFeedback(this.env, this.ctx, { ...p.fb, ts: Date.now(), country, ref });
+        track(this.env, this.ctx, 'feedback', ref, country);
+        return new Response(null, { status: 204 });
       }
       case '/report': {
         const body = (await req.json()) as { target?: string; reporter?: string };
@@ -286,6 +296,16 @@ export class Lobby extends DurableObject<Env> {
       if (this.joinLimits.size > 20_000) this.joinLimits.clear();
       w = new RateWindow(LIMITS.joinPerMinute, 60_000);
       this.joinLimits.set(ipHash, w);
+    }
+    return w.hit(Date.now());
+  }
+
+  private allowFeedback(ipHash: string): boolean {
+    let w = this.feedbackLimits.get(ipHash);
+    if (!w) {
+      if (this.feedbackLimits.size > 20_000) this.feedbackLimits.clear();
+      w = new RateWindow(FEEDBACK_PER_HOUR, 60 * 60_000);
+      this.feedbackLimits.set(ipHash, w);
     }
     return w.hit(Date.now());
   }

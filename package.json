@@ -13,6 +13,7 @@
     "topics": "node scripts/build-topics.mjs",
     "chats": "node scripts/export-chats.mjs",
     "stats": "node scripts/stats.mjs",
+    "feedback": "node scripts/feedback.mjs",
     "db:migrate:local": "wrangler d1 migrations apply debate-chatlog --local"
   },
   "devDependencies": {

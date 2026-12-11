@@ -116,8 +116,8 @@ describe('stats script', () => {
     ]);
     expect(text).toContain('| 2026-12-11 | direct | 5 | 0 | 0 | 0 | 0 | 0 |');
     expect(text).toContain('| 2026-12-11 | xbio | 3 | 2 | 2 | 0 | 0 | 0 |');
-    expect(text).toContain('| 2026-12-11 | 0 | 0 | 0 | 1 |');
-    expect(text).toContain('| 2026-12-12 | 1 | 0 | 0 | 0 |');
+    expect(text).toContain('| 2026-12-11 | 0 | 0 | 0 | 1 | 0 |');
+    expect(text).toContain('| 2026-12-12 | 1 | 0 | 0 | 0 | 0 |');
     expect(text.indexOf('| TR | 7 |')).toBeLessThan(text.indexOf('| DE | 1 |'));
     expect(formatStats([])).toMatch(/No events/);
   });

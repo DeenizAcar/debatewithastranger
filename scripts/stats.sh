@@ -70,10 +70,10 @@ printf '%s\n' "$rows" | tr -d '\r' | awk -F '\t' '
       printf "| %s | %s | %d | %d | %d | %d | %d | %d |\n", d, c, v[d,c,"page_view"], v[d,c,"queue_join"], v[d,c,"match"], v[d,c,"ai_match"], v[d,c,"debate_finish"], v[d,c,"card_share"]
     }
     print ""
-    print "| Tarih | Davet oluşturma | Davetten katılan | Rapor | Ban |"
-    print "|---|---|---|---|---|"
+    print "| Tarih | Davet oluşturma | Davetten katılan | Rapor | Ban | Geri bildirim |"
+    print "|---|---|---|---|---|---|"
     for (i = 1; i <= nd; i++) {
       d = days[i]
-      printf "| %s | %d | %d | %d | %d |\n", d, total[d,"invite_create"], total[d,"invite_join"], total[d,"report"], total[d,"ban"]
+      printf "| %s | %d | %d | %d | %d | %d |\n", d, total[d,"invite_create"], total[d,"invite_join"], total[d,"report"], total[d,"ban"], total[d,"feedback"]
     }
   }'

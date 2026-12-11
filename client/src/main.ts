@@ -15,6 +15,7 @@ import { renderHome } from './screens/home';
 import { renderInvite, renderQueue } from './screens/queue';
 import { renderReveal } from './screens/reveal';
 import { renderInfo, renderResult, renderVote } from './screens/result';
+import { confirmDiscard, feedbackLine, hasUnsentFeedback } from './feedback';
 import { shareCard } from './share-card';
 import { block, blockedIds, captureRef, loadPrefs, savePrefs } from './store';
 import { confirmDialog, h, loader, mount, toast } from './ui';
@@ -35,6 +36,7 @@ let lobbyRetries = 0;
 let stopScreen: (() => void) | null = null;
 let skew = 0; // serverClock - localClock
 let opponentId = '';
+let lastRoomId: string | null = null;
 let current: { topic: string; role: Role; country: string; ai: boolean } | null = null;
 let debateView: ReturnType<typeof renderDebate> | null = null;
 let queueView: ReturnType<typeof renderQueue> | null = null;
@@ -304,6 +306,7 @@ function joinInvite(roomId: string): void {
 // ---------- room ----------
 
 function joinRoom(roomId: string, token?: string): void {
+  lastRoomId = roomId;
   const ws = new WebSocket(wsUrl(`/ws/room/${roomId}`, token ? { token } : {}));
   roomWs = ws;
   let got = false;
@@ -412,9 +415,16 @@ function handleRoom(m: ServerMsg): void {
       block(opponentId, LAST_OPPONENT_BLOCK_MS);
       const r = { outcome: m.outcome, topic: m.topic, role: m.role, forfeit: !!m.forfeit, country: current?.country ?? 'XX', ai: !!current?.ai };
       roomWs = null; // the room closes now; that's expected
+      const fb = feedbackLine(lastRoomId);
+      /** Unsent feedback on the result screen: ask before leaving it. */
+      const leave = (go: () => void) => async () => {
+        if (fb.isDirty() && !(await confirmDiscard())) return;
+        go();
+      };
       show(
         renderResult({
           ...r,
+          feedback: fb.el,
           onShare: async () => {
             try {
               const how = await shareCard(r);
@@ -424,10 +434,11 @@ function handleRoom(m: ServerMsg): void {
               toast('Couldn’t create the card on this device.');
             }
           },
-          onNew: () => startQueue(),
-          onHome: () => void goHome(),
+          onNew: leave(() => startQueue()),
+          onHome: leave(() => void goHome()),
         }),
         'result',
+        fb.stop,
       );
       return;
     }
@@ -452,7 +463,8 @@ function handleRoom(m: ServerMsg): void {
 
 // Leaving the page mid-queue/debate asks for confirmation.
 window.addEventListener('beforeunload', (e) => {
-  if (ACTIVE.has(phase)) {
+  // ...and so does closing it with unsent feedback.
+  if (ACTIVE.has(phase) || hasUnsentFeedback()) {
     e.preventDefault();
     e.returnValue = '';
   }

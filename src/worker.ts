@@ -86,6 +86,14 @@ export default {
         return await lobby(env).fetch('https://lobby/invite', { method: 'POST', headers: forwardHeaders(id, ref) });
       }
 
+      if (path === '/api/feedback' && req.method === 'POST') {
+        const body = await req.text();
+        if (body.length > 4096) return Response.json({ err: 'invalid' }, { status: 413 });
+        const id = await identify(req, env, url);
+        const r = await lobby(env).fetch('https://lobby/feedback', { method: 'POST', headers: forwardHeaders(id, ref), body });
+        return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+      }
+
       if (path === '/api/e' && req.method === 'POST') {
         const body = (await req.json().catch(() => ({}))) as { e?: string; ref?: string };
         const cf = (req as Request & { cf?: { country?: string } }).cf;

@@ -74,7 +74,7 @@ export function logResult(env: Env, bg: Bg, r: { id: string; outcomes: [Outcome 
   ]);
 }
 
-/** Daily cron: drop debates (and their messages) that started more than the retention period ago. */
+/** Daily cron: drop debates (and their messages) and site feedback older than the retention period. */
 export async function purgeOld(env: Env, now = Date.now()): Promise<void> {
   const db = env.CHATLOG;
   if (!db) return;
@@ -85,4 +85,10 @@ export async function purgeOld(env: Env, now = Date.now()): Promise<void> {
     db.prepare('DELETE FROM messages WHERE ts < ?1').bind(cutoff),
     db.prepare('DELETE FROM debates WHERE started_at < ?1').bind(cutoff),
   ]);
+  // Separate from the batch: a database without migration 0003 must not stop the chat log purge.
+  await db
+    .prepare('DELETE FROM feedback WHERE ts < ?1')
+    .bind(cutoff)
+    .run()
+    .catch((e) => console.error('feedback purge failed', e));
 }

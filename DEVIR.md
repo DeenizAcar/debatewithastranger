@@ -26,6 +26,16 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 - `wrangler.jsonc`'ye `"ai": { "binding": "AI" }` eklendi. Yeni D1 migration **yok** (tablo değişmedi).
 - Yayın (Cloudflare sohbeti, kullanıcı onayıyla): `bash scripts/deploy-prod.sh`. Sonra kontrol: tek cihazdan gir, 10 sn bekle, "AI opponent" ile tartış; `npm run stats -- --days 1` içinde `ai_match` görünmeli. Workers AI ilk kullanımda panelde açılması gerekirse yayın hata vermez, kişi sadece insan bekler.
 
+### HAZIR, YAYIN BEKLİYOR: geri bildirim ve iletişim adresi
+- Kullanıcı istedi (2026-12-11). Kod `main`'de, testler/derleme geçiyor, yerelde uçtan uca denendi (alt menü penceresi, sonuç ekranı satırı, filtre, saatte 5 sınırı, vazgeç onayı, `npm run feedback`, sayaç). **Henüz yayında değil.**
+- İletişim: tek adres `debateastrangercontact@gmail.com`. Ana sayfa alt menüsü: Rules · Privacy · Feedback · Contact (`mailto:`). Gizlilik sayfasında "Contact" bölümü (kayıt silme ve sorular), kurallar sayfasında "Questions or problems".
+- Geri bildirim: alt menüde "Feedback" penceresi ve sonuç ekranında isteğe bağlı tek satır. En çok 500 karakter, isim/e-posta yok, sohbetle aynı link/küfür filtresi, kişi başına saatte 5 (IP hash'iyle, Lobby belleğinde). Yazı varken kapatma, Esc, geri tuşu ya da sonuç ekranından ayrılma "Discard your message?" sorar; sayfa kapatmada tarayıcı uyarısı. Gönderince "Thanks" ve alan temizlenir.
+- Veri: D1 tablo `feedback` (`migrations/0003_feedback.sql`: zaman, metin, ülke, ref, kaynak footer/result, varsa tartışma id). IP yok. 30 gün sonra günlük silmeyle gider (gizlilik sayfasında yazıyor). Okuma: `npm run feedback` (`-- --days N`, varsayılan 7). Sayaç: `feedback` olayı, `npm run stats` "Geri bildirim" sütunu.
+- Yayın (Cloudflare sohbeti, kullanıcı onayıyla), sırayla:
+  1. Uzak göç: `npx wrangler d1 migrations apply debate-chatlog --remote` (yalnız `0003_feedback.sql`)
+  2. Yayın: `bash scripts/deploy-prod.sh` (göç çalıştırmaz, 1. adım şart; göç olmadan yayınlanırsa geri bildirim kaydedilmez ama site ve sohbet silme bozulmaz)
+  3. Kontrol: siteye `?ref=test` ile gir, alt menüden "Feedback" ile kısa bir not gönder, sonra `npm run feedback -- --days 1` notu, `npm run stats -- --days 1` "Geri bildirim" 1 göstermeli.
+
 ### Diğer
 - Lansmandan önce kullanıcı telefonda dener: iki ayrı internetten tam tur, paylaşım kartında doğru adres, davet linki ve DM önizlemesi.
 - Lansman metinlerine canlı adres yazıldı (`marketing/posts.md`, basın e-postası, tohum mesajı).
@@ -47,4 +57,4 @@ Kullanıcı tek bir "yönetim sohbeti" ile konuşur; o, işi şu alanlara dağı
 `.env`, `.dev.vars` (`.dev.vars.example` kopyası; `DEV_MODE=1` yalnız yerelde) ve `npx wrangler login`. Başka bilgisayarda `npm install` sonrası bunlar gerekir. `HASH_SECRET` Cloudflare'de yüklü, değiştirme.
 
 ## Komutlar
-`npm test` · `npm run build` · `npx wrangler dev` · `bash scripts/deploy-prod.sh` (onayla) · `npm run chats` · `npm run stats` (`-- --days 7`, `-- --local`)
+`npm test` · `npm run build` · `npx wrangler dev` · `bash scripts/deploy-prod.sh` (onayla) · `npm run chats` · `npm run stats` (`-- --days 7`, `-- --local`) · `npm run feedback` (`-- --days 7`)

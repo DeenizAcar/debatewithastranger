@@ -45,6 +45,8 @@ export function renderResult(o: {
   forfeit: boolean;
   country: string;
   ai: boolean;
+  /** Optional one-line site feedback (feedback.ts). */
+  feedback: HTMLElement;
   onShare: () => void;
   onNew: () => void;
   onHome: () => void;
@@ -59,6 +61,7 @@ export function renderResult(o: {
     h('button', { class: 'btn primary big', onclick: o.onShare }, 'Share your card'),
     h('button', { class: 'btn', onclick: o.onNew }, 'New debate'),
     h('button', { class: 'btn', onclick: o.onHome }, 'Home'),
+    o.feedback,
   );
 }
 
