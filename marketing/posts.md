@@ -10,7 +10,9 @@ Hepsi kendi hesaplarından, elle paylaşılır.
 |---|---|
 | `xbio` | X profilindeki website alanı |
 | `x` | Kendi İngilizce tweet'lerin (lansman, 4-7. gün) |
-| `xtr` | Türkçe tweet'ler |
+| `xtr` | Türkçe tweet'ler (kendi hesap) |
+| `xfriend` | Arkadaşın İngilizce tweet'i (alıntı dahil) |
+| `xfriendtr` | Arkadaşın Türkçe tweet'i |
 | `xreply` | TwoStranger tweet'lerine yanıtlar |
 | `xday2` | 2. gün tweet'inin ilk yanıtı |
 | `reddit-sp` | r/SideProject |
@@ -26,9 +28,137 @@ Hepsi kendi hesaplarından, elle paylaşılır.
 
 ---
 
+## X: kendi hesap
+
+Yapımcı sesi: küçük harf, sade, abartısız. Emoji ve hashtag yok. Sayılar X'in saydığı gibi (link 23 karakter). Bir sürüm seç, 17:00'de at, hemen altına ilk yanıtı yaz, sonra profile sabitle.
+
+#### A: lansman tweet'i (önerilen, ekine ekran kaydı) (154/280)
+
+```
+i made a website where two strangers debate a random topic for 2 minutes.
+
+you don't get to pick your side. no signup, no camera.
+
+https://debate.debateastranger.workers.dev/?ref=x
+```
+
+#### B: alternatif (185/280)
+
+```
+i made a site that matches you with a stranger and a random topic. one of you has to agree, the other has to disagree. 2 minutes, then you both vote on who won.
+
+https://debate.debateastranger.workers.dev/?ref=x
+```
+
+#### C: alternatif (172/280)
+
+```
+made a website where you argue with a stranger about things like whether cereal is a soup.
+
+you don't choose your side. you just have to defend it.
+
+https://debate.debateastranger.workers.dev/?ref=x
+```
+
+#### D: alternatif (146/280)
+
+```
+i made a little website: random stranger, random topic, random side, 2 minutes on the clock.
+
+it's harder than it sounds.
+
+https://debate.debateastranger.workers.dev/?ref=x
+```
+
+#### İlk yanıt (link tweet'teyse) (164/280)
+
+```
+no signup, text only. if nobody's online, you get matched with an ai opponent after 10 seconds, clearly labeled as an ai, so you're never staring at an empty queue.
+```
+
+#### İlk yanıt (link yanıtta olacaksa; o zaman tweet'ten linki çıkar) (102/280)
+
+```
+https://debate.debateastranger.workers.dev/?ref=x
+
+no signup. if nobody's online you get a labeled ai opponent after 10 seconds.
+```
+
+#### Türkçe sürüm (153/280)
+
+19:00'daki Türkçe tweet'in yerine ya da yanında kullanılabilir.
+
+```
+iki yabancının rastgele bir konuyu 2 dakika tartıştığı bir site yaptım.
+
+tarafını sen seçmiyorsun, kayıt yok. konular İngilizce.
+
+https://debate.debateastranger.workers.dev/?ref=xtr
+```
+
+---
+
+## X: arkadaş hesabı
+
+X'te aktif bir arkadaşın kendi hesabından, kendi cümleleriyle atar. Samimi ve eğlenceli; ama **siteyi tesadüfen bulmuş gibi yapmaz**: kurucuyu tanıdığı halde "rastgele buldum" demek yanıltıcı olur ve fark edilince ters teper. "my friend made this" ya da sadece kendi deneyimi. Önce siteyi gerçekten oynasın; metindeki sonuç (kazandı/kaybetti, çıkan konu) gerçek olsun. Zaman: kurucunun tweet'inden 10-20 dk sonra (bkz. `launch-checklist.md`), alıntı ya da ayrı post.
+
+#### A: deneyim (198/280)
+
+Son cümle gerçekte ne olduysa ona göre değişsin ("i won my first one and i'm unbearable now").
+
+```
+my friend made a website where you get matched with a stranger, get a random topic and a random side, and have 2 minutes to argue it.
+
+i lost my first one. i want a rematch.
+
+https://debate.debateastranger.workers.dev/?ref=xfriend
+```
+
+#### B: paylaşım kartıyla (ekine kendi kartı) (136/280)
+
+Kartta hangi konu çıktıysa tırnak içine o yazılsın (konu havuzundaki cümle, ör. "pineapple belongs on pizza", "a hot dog is a sandwich").
+
+```
+got "cereal is a soup" and had to defend it against a complete stranger. 2 minutes, no prep.
+
+i regret nothing.
+
+https://debate.debateastranger.workers.dev/?ref=xfriend
+```
+
+#### C: kısa (173/280)
+
+```
+tried my friend's new site and i have never argued this hard about pineapple on pizza in my life. you don't pick your side, that's the whole problem
+
+https://debate.debateastranger.workers.dev/?ref=xfriend
+```
+
+#### D: alıntı (kurucunun lansman tweet'ini alıntılar) (145/280)
+
+Yalnız gerçekten oynadıysa. Alıntıda orijinal tweet'in linki zaten görünür; bu link arkadaşın getirdiği trafiği ayrı saymak için.
+
+```
+played a few rounds of this already. very fun, very humbling. you don't get to pick your side and that's the whole point
+
+https://debate.debateastranger.workers.dev/?ref=xfriend
+```
+
+#### Türkçe sürüm (198/280)
+
+```
+arkadaşım bir site yaptı: yabancıyla eşleşiyorsun, konu da taraf da rastgele, 2 dakikan var.
+
+ilk tartışmamda "cereal is a soup" savunmak zorunda kaldım. (konular İngilizce)
+
+https://debate.debateastranger.workers.dev/?ref=xfriendtr
+```
+
+---
+
 ## 1. X / Twitter
 
-### Lansman tweet'i (ekine ekran kaydı)
+### Lansman tweet'i (yedek; önce "X: kendi hesap" bölümüne bak)
 
 Köşeli parantezi ekran kaydında gerçekten çıkan konuyla doldur. "made a site where..." ile başlama; bu kalıp kopya ve bot tweet'leriyle doldu (bkz. `research.md`).
 
@@ -65,7 +195,7 @@ hours of chatting is impressive. now try 2 minutes of defending that cats are be
 ### Kendi tweet'inin altına ilk yanıt
 
 ```
-no signup, no profile. if the queue is empty, hit "Challenge a friend" and send them the link.
+no signup, no profile. if nobody's online you get a labeled ai opponent after 10 seconds, or hit "Challenge a friend" and send them the link.
 ```
 
 ### 2. gün
