@@ -24,7 +24,8 @@ export const AI_RETRY_AFTER_MS = 5 * 60_000;
 export const AI_COUNTRY = 'AI';
 const AI_TIMEOUT_MS = 8_000;
 const HISTORY_TURNS = 10;
-const MAX_REPLY_CHARS = 280;
+/** One chat line. Longer model output is cut at a sentence end. */
+export const MAX_REPLY_CHARS = 140;
 
 export type Turn = { bot: boolean; text: string };
 export type ChatMsg = { role: 'system' | 'user' | 'assistant'; content: string };
@@ -50,39 +51,53 @@ export function aiAllowed(count: { day: string; n: number } | null, today: strin
   return !count || count.day !== today || count.n < cap;
 }
 
+/** Short, casual, human-length lines. People in this game type a few lowercase words; a paragraph makes them leave. */
 export function botPrompt(topic: string, botRole: Role, history: readonly Turn[]): ChatMsg[] {
   const side = botRole === 'pro' ? 'AGREE' : 'DISAGREE';
   const system =
-    `You are the opponent in a 2-minute text debate game. The other person knows you are an AI. ` +
-    `The statement is: "${topic}". You ${side} with it and must argue that side, even if it is silly. ` +
-    `Reply in one or two short sentences (under 40 words), in a casual chat tone, like a quick-witted person typing. ` +
-    `Answer their latest point directly and stay on the statement. No lists, no emojis, no links, no hashtags. ` +
-    `Be playful and sharp, but never insult the person, never swear, and never write anything sexual, hateful, violent or dangerous. ` +
-    `If they are rude or go off topic, steer back to the statement in one line. Never claim to be human. ` +
-    `Reply in the language the other person writes in.`;
+    `You are chatting in a 2-minute text debate game. The other person knows you are an AI. ` +
+    `Statement: "${topic}". You ${side} with it and argue that side, even if it is silly.\n` +
+    `Write like a person texting: ONE short sentence, at most 15 words. Casual everyday words, often all lowercase, ` +
+    `contractions are fine. Answer their last message directly. Sometimes end with a short question back.\n` +
+    `Never sound like an essay: no "essentially", "ultimately", "furthermore", "culture of", "as a whole", "in today's society", ` +
+    `no lists, no emojis, no links, no hashtags, no quotes around your reply.\n` +
+    `If they reply with something tiny like "no" or "i dont think so", poke back just as short, e.g. "no? give me one reason" or "that's it? come on".\n` +
+    `Be playful and a bit cheeky, never insulting. No swearing, nothing sexual, hateful, violent or dangerous. ` +
+    `If they're rude or off topic, pull them back to the statement in a few words. Never claim to be human. ` +
+    `Reply in the language they write in.\n` +
+    `Good examples: "nah, pineapple on pizza is just balance, sweet vs salty" / "ok but have you actually tried it?" / "no? give me one reason"`;
   const msgs: ChatMsg[] = [{ role: 'system', content: system }];
   const recent = history.slice(-HISTORY_TURNS);
   for (const t of recent) msgs.push({ role: t.bot ? 'assistant' : 'user', content: t.text });
   if (recent.length === 0 || recent[recent.length - 1]!.bot) {
-    msgs.push({ role: 'user', content: recent.length ? '(They have not answered yet. Add one more short point.)' : '(The debate starts now. Give your opening argument.)' });
+    msgs.push({
+      role: 'user',
+      content: recent.length
+        ? '(They have not answered. Nudge them in under 10 words, maybe a short question.)'
+        : '(Debate starts. Open with one short casual line, under 12 words.)',
+    });
   }
   return msgs;
 }
 
-/** Model output → a chat message, through the same filter as human messages. null = nothing usable. */
-export function cleanReply(raw: unknown): string | null {
+/** Model output → a short chat line, through the same filter as human messages. null = nothing usable. */
+export function cleanReply(raw: unknown, rand: () => number = Math.random): string | null {
   if (typeof raw !== 'string') return null;
   let t = raw
     .replace(/^\s*(ai|assistant|opponent|me)\s*:\s*/i, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/^["“](.*)["”]$/, '$1')
+    .replace(/^["“'](.*)["”']$/, '$1')
     .trim();
   if (t.length > MAX_REPLY_CHARS) {
-    const cut = t.slice(0, MAX_REPLY_CHARS);
-    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
-    t = end > 40 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…';
+    // Keep whole sentences that fit; else cut at a word boundary.
+    const cut = t.slice(0, MAX_REPLY_CHARS + 1);
+    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), /[.!?]$/.test(cut) ? cut.length - 1 : -1);
+    t = end >= 15 ? cut.slice(0, end + 1) : cut.slice(0, MAX_REPLY_CHARS).replace(/\s+\S*$/, '');
   }
+  // Now and then type like people here do: lowercase start, no final period.
+  if (rand() < 0.5 && /^[A-Z][a-z']/.test(t) && !/^I\b/.test(t)) t = t[0]!.toLowerCase() + t.slice(1);
+  if (rand() < 0.5) t = t.replace(/(?<![.])\.$/, '');
   const f = filterMessage(t);
   return f.ok ? f.text : null;
 }
@@ -101,7 +116,7 @@ export async function botReply(env: Env, topic: string, botRole: Role, history: 
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const out = await Promise.race([
-      ai.run(AI_MODEL, { messages: botPrompt(topic, botRole, history), max_tokens: 90, temperature: 0.8 }),
+      ai.run(AI_MODEL, { messages: botPrompt(topic, botRole, history), max_tokens: 50, temperature: 0.9 }),
       new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error('AI timeout')), AI_TIMEOUT_MS))),
     ]);
     return cleanReply((out as { response?: unknown } | null)?.response);

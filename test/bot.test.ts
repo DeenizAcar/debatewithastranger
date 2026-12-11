@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AI_DAILY_CAP, AI_MODEL, AI_WAIT_MS, aiAllowed, botPrompt, botReply, cleanReply, dueForAi, nextAiCheck, typingDelay } from '../src/bot';
+import { AI_DAILY_CAP, AI_MODEL, AI_WAIT_MS, MAX_REPLY_CHARS, aiAllowed, botPrompt, botReply, cleanReply, dueForAi, nextAiCheck, typingDelay } from '../src/bot';
 import type { Env } from '../src/env';
 import type { SeekerInfo } from '../src/matchmaker';
 
@@ -58,26 +58,52 @@ describe('AI opponent: what it says', () => {
     expect(open[0]!.role).toBe('system');
     expect(open[0]!.content).toContain('"Cereal is a soup."');
     expect(open[0]!.content).toContain('You DISAGREE');
-    expect(open[0]!.content).toMatch(/never insult/);
-    expect(open.at(-1)!.content).toMatch(/opening argument/);
+    expect(open[0]!.content).toMatch(/never insulting/);
+    // short, casual, human: one sentence, ~15 words, no essay words, poke back at one-word answers
+    expect(open[0]!.content).toMatch(/ONE short sentence, at most 15 words/);
+    expect(open[0]!.content).toMatch(/lowercase/);
+    for (const w of ['essentially', 'culture of', 'as a whole']) expect(open[0]!.content).toContain(`"${w}"`);
+    expect(open[0]!.content).toContain('no? give me one reason');
+    expect(open.at(-1)!.content).toMatch(/Open with one short casual line, under 12 words/);
     const reply = botPrompt('X', 'pro', [{ bot: true, text: 'a' }, { bot: false, text: 'b' }]);
     expect(reply.slice(1)).toEqual([{ role: 'assistant', content: 'a' }, { role: 'user', content: 'b' }]);
     const nudge = botPrompt('X', 'pro', [{ bot: false, text: 'b' }, { bot: true, text: 'a' }]);
-    expect(nudge.at(-1)!.content).toMatch(/not answered/);
+    expect(nudge.at(-1)!.content).toMatch(/not answered.*under 10 words/);
     // long debates: only the latest turns go to the model
     const long = botPrompt('X', 'pro', Array.from({ length: 30 }, (_, i) => ({ bot: i % 2 === 1, text: String(i) })));
     expect(long.length).toBeLessThanOrEqual(12);
   });
 
   it('replies go through the same moderation as people: no links or handles, swearing masked', () => {
-    expect(cleanReply('  AI: "Soup needs heat, pal."  ')).toBe('Soup needs heat, pal.');
-    expect(cleanReply('check example.com for proof')).toBeNull();
-    expect(cleanReply('ask @someone')).toBeNull();
-    expect(cleanReply('that is shit logic')).toBe('that is *** logic');
-    expect(cleanReply('')).toBeNull();
-    expect(cleanReply(undefined)).toBeNull();
-    const long = cleanReply('Soup is hot. '.repeat(40))!;
-    expect(long.length).toBeLessThanOrEqual(281);
+    const keep = () => 0.9; // no casual touch-ups
+    expect(cleanReply('  AI: "Soup needs heat, pal."  ', keep)).toBe('Soup needs heat, pal.');
+    expect(cleanReply('check example.com for proof', keep)).toBeNull();
+    expect(cleanReply('ask @someone', keep)).toBeNull();
+    expect(cleanReply('that is shit logic', keep)).toBe('that is *** logic');
+    expect(cleanReply('', keep)).toBeNull();
+    expect(cleanReply(undefined, keep)).toBeNull();
+  });
+
+  it('one short chat line: 140 characters at most, cut at a sentence end when possible', () => {
+    const keep = () => 0.9;
+    expect(MAX_REPLY_CHARS).toBe(140);
+    const essay =
+      'Pigeons essentially embody resilience. They thrive in cities and adapt to the culture of urban life as a whole, which deserves our respect and admiration.';
+    expect(cleanReply(essay, keep)).toBe('Pigeons essentially embody resilience.');
+    expect(cleanReply('Soup is hot. '.repeat(40), keep)!.length).toBeLessThanOrEqual(MAX_REPLY_CHARS);
+    expect(cleanReply('Soup is hot. '.repeat(40), keep)).toMatch(/\.$/);
+    const words = cleanReply('word '.repeat(60), keep)!;
+    expect(words.length).toBeLessThanOrEqual(MAX_REPLY_CHARS);
+    expect(words).not.toMatch(/\s$/);
+  });
+
+  it('sometimes types like people here: lowercase start, no final period (but keeps "I")', () => {
+    const casual = () => 0.1;
+    expect(cleanReply('Nah, cereal is breakfast.', casual)).toBe('nah, cereal is breakfast');
+    expect(cleanReply('I disagree, soup is hot.', casual)).toBe('I disagree, soup is hot');
+    expect(cleanReply('NASA would agree.', casual)).toBe('NASA would agree');
+    expect(cleanReply('Really?', casual)).toBe('really?');
+    expect(cleanReply('Wait...', casual)).toBe('wait...');
   });
 
   it('types at a human pace: 2.5 to 9 seconds', () => {
@@ -89,7 +115,7 @@ describe('AI opponent: what it says', () => {
   it('calls Workers AI with the model constant', async () => {
     const calls: unknown[] = [];
     const env = { AI: { run: async (model: string, input: unknown) => (calls.push([model, input]), { response: 'Milk is not broth.' }) } } as unknown as Env;
-    expect(await botReply(env, 'Cereal is a soup.', 'con', [])).toBe('Milk is not broth.');
+    expect(await botReply(env, 'Cereal is a soup.', 'con', [])).toMatch(/^[Mm]ilk is not broth\.?$/);
     expect((calls[0] as [string])[0]).toBe(AI_MODEL);
   });
 
