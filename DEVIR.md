@@ -10,6 +10,11 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 - Pazarlama dosyaları gözden geçirildi (`marketing/`, 2026-12-11): her link canlı adreste ve kanala özel `?ref=` etiketinde (tablo `posts.md` başında: xbio, x, xtr, xreply, xday2, reddit-sp/-iib/-webdev, hn, discord, seed, press, ph, xfriend, xfriendtr); X lansman metinleri iki hesaba göre yazıldı (`posts.md`: "X: kendi hesap", "X: arkadaş hesabı"; arkadaş 17:10-17:20 Türkçe paylaşır, `?ref=xfriendtr`; popüler tweet'lere yanıt şablonları `xreply`/`xreplytr`, saatte en fazla 3-4, çoğu linksiz); kontrol listesinin en üstünde "sayaçlar `?ref=test` ile doğrulanmadan link paylaşılmaz" ön koşulu; örnek kartlar canlı adresle yeniden çizildi. Hiçbir şey henüz paylaşılmadı.
 
 ## Açık işler
+### YENİ SİTE (2026-12-11 gece): Think Alike, ayrı klasör `C:\GitHub\thinkalike`
+- Kullanıcı uyumadan önce istedi: X'teki "i made a website" akımı için en az 2 yeni site. Birincisi Think Alike: yabancıyla eşleş, 10 "bu mu şu mu" sorusu, gizli cevap, sonunda "8/10 aynı düşündük" kartı. Sohbet yok.
+- Durum: yerelde iki sekmeyle uçtan uca denendi, 15 test geçiyor. Yalnız yerel git (uzak depo yok), yayın yok. Ayrıntı ve yayın adımları o klasördeki `DEVIR.md`. Yayın, GitHub deposu ve alan adı kullanıcı onayı bekliyor.
+- Not: o klasör bu repoda değil; diğer hesap/bilgisayar ancak klasör bir uzak depoya push edilince görebilir.
+
 ### BİTTİ (2026-12-11): sayaçlar canlıda açık
 - D1 sayaçları yayında: uzak göç `0002_events.sql` uygulandı, yayın sürümü `bb9e8c09`. Canlıya `?ref=test` ile girildi, `npm run stats -- --days 1` tabloda `test | 1 ziyaret` (TR) gösterdi. Link paylaşımının önündeki ön koşul kalktı. (Bu `test` satırı sayılarda kalır, analizde yok say.)
 - Sayıları okuma: `npm run stats -- --days N` (ya da `bash scripts/stats.sh N`).
