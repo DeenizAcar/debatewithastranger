@@ -1,0 +1,132 @@
+import { MAX_MSG_LEN, TYPING_INTERVAL_MS, type Role } from '../../../src/protocol';
+import { countryName, flag, fmtTime, h, secondsLeft } from '../ui';
+import { ROLE_LABEL } from './reveal';
+
+type Opts = {
+  topic: string;
+  role: Role;
+  endsAt: number;
+  country: string;
+  onSend: (text: string) => void;
+  onTyping: () => void;
+  onSkip: () => void;
+  onReport: () => void;
+  onLeave: () => void;
+};
+
+export function renderDebate(o: Opts) {
+  const timer = h('span', { class: 'timer' }, fmtTime(secondsLeft(o.endsAt)));
+  const list = h('div', { class: 'msgs', role: 'log', 'aria-live': 'polite' });
+  const typing = h('div', { class: 'typing', hidden: true }, 'Opponent is typing…');
+  const input = h('textarea', {
+    class: 'input',
+    rows: 1,
+    maxlength: MAX_MSG_LEN,
+    placeholder: o.role === 'pro' ? 'Make your case…' : 'Prove them wrong…',
+    enterkeyhint: 'send',
+    'aria-label': 'Your argument',
+  });
+  const counter = h('span', { class: 'counter', hidden: true });
+  let lastTyping = 0;
+  let typingTimer = 0;
+  let skipArmed = 0;
+
+  const send = () => {
+    const text = input.value.trim();
+    if (!text) return;
+    o.onSend(text);
+    input.value = '';
+    autosize();
+  };
+  const autosize = () => {
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+    const left = MAX_MSG_LEN - input.value.length;
+    counter.hidden = left > 100;
+    counter.textContent = String(left);
+  };
+  input.addEventListener('input', () => {
+    autosize();
+    const now = Date.now();
+    if (input.value && now - lastTyping >= TYPING_INTERVAL_MS) {
+      lastTyping = now;
+      o.onTyping();
+    }
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      send();
+    }
+  });
+
+  const skipBtn = h('button', { class: 'btn ghost sm' }, 'Next ⏭');
+  skipBtn.addEventListener('click', () => {
+    // Two-tap confirm: skipping ends the debate for both of you.
+    if (Date.now() - skipArmed < 2500) return o.onSkip();
+    skipArmed = Date.now();
+    skipBtn.textContent = 'Tap again to skip';
+    setTimeout(() => (skipBtn.textContent = 'Next ⏭'), 2500);
+  });
+
+  const el = h(
+    'main',
+    { class: `screen debate role-${o.role}` },
+    h(
+      'header',
+      { class: 'bar' },
+      h('div', { class: 'bar-top' }, h('span', { class: 'opp' }, `${flag(o.country)} ${countryName(o.country)}`), timer),
+      h('p', { class: 'topic' }, o.topic),
+      h('div', { class: 'you' }, 'YOU: ', h('strong', {}, ROLE_LABEL[o.role])),
+    ),
+    list,
+    typing,
+    h(
+      'footer',
+      { class: 'composer' },
+      h('div', { class: 'compose-row' }, input, h('button', { class: 'btn primary send', 'aria-label': 'Send', onclick: send }, '➤')),
+      counter,
+      h(
+        'div',
+        { class: 'actions' },
+        skipBtn,
+        h('button', { class: 'btn ghost sm', onclick: o.onReport }, '🚩 Report'),
+        h('button', { class: 'btn ghost sm', onclick: o.onLeave }, 'Leave'),
+      ),
+    ),
+  );
+
+  const interval = window.setInterval(() => {
+    const s = secondsLeft(o.endsAt);
+    timer.textContent = fmtTime(s);
+    timer.classList.toggle('low', s <= 30);
+  }, 250);
+
+  const scroll = () => (list.scrollTop = list.scrollHeight);
+
+  return {
+    el,
+    focus: () => input.focus(),
+    addMsg(from: 'me' | 'them', text: string) {
+      typing.hidden = true;
+      list.append(h('div', { class: `msg ${from}` }, text));
+      scroll();
+    },
+    notice(text: string) {
+      list.append(h('div', { class: 'notice' }, text));
+      scroll();
+    },
+    showTyping() {
+      typing.hidden = false;
+      clearTimeout(typingTimer);
+      typingTimer = window.setTimeout(() => (typing.hidden = true), TYPING_INTERVAL_MS + 800);
+    },
+    lock() {
+      input.disabled = true;
+    },
+    stop() {
+      clearInterval(interval);
+      clearTimeout(typingTimer);
+    },
+  };
+}

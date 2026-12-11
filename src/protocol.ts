@@ -1,0 +1,62 @@
+// Shared WebSocket protocol. Imported by both the Worker and the client.
+// Every message is JSON: { t: string, ...data }.
+
+export type Gender = 'm' | 'f' | 'x'; // x = prefer not to say
+export type Pref = 'any' | 'same'; // 'same' only valid when gender !== 'x'
+export type Role = 'pro' | 'con';
+export type VoteChoice = 'me' | 'them' | 'draw';
+export type Outcome = 'win' | 'lose' | 'draw' | 'disagree';
+export type EndReason = 'time' | 'left' | 'skip';
+
+export const MAX_MSG_LEN = 500;
+export const TYPING_INTERVAL_MS = 3000;
+export const VOTE_SECONDS = 15;
+export const LAST_OPPONENT_BLOCK_MS = 60_000;
+export const RELAX_PREF_AFTER_MS = 15_000;
+
+// ---- Client → Server ----
+export type ClientLobbyMsg =
+  | { t: 'join'; gender: Gender; pref: Pref; blocked: string[] }
+  | { t: 'leave' };
+
+export type ClientRoomMsg =
+  | { t: 'msg'; text: string }
+  | { t: 'typing' }
+  | { t: 'skip' }
+  | { t: 'leave' }
+  | { t: 'report'; reason: string }
+  | { t: 'vote'; winner: VoteChoice };
+
+// ---- Server → Client ----
+export type ErrCode = 'rate' | 'filtered' | 'invalid' | 'full' | 'expired';
+
+export type ServerMsg =
+  | { t: 'queue'; online: number }
+  | { t: 'matched'; roomId: string; token: string }
+  | { t: 'waiting_friend'; expiresAt: number }
+  | {
+      t: 'reveal';
+      topic: string;
+      role: Role;
+      endsAt: number;
+      opponentCountry: string;
+      opponentId: string;
+      /** Server clock, so the client can correct for clock skew. */
+      now: number;
+    }
+  | { t: 'start'; endsAt: number }
+  | { t: 'msg'; from: 'me' | 'them'; text: string; ts: number }
+  | { t: 'typing' }
+  | { t: 'end'; reason: EndReason; voteEndsAt?: number }
+  | { t: 'result'; outcome: Outcome; topic: string; role: Role; forfeit?: boolean }
+  | { t: 'cancelled' } // opponent never showed up: go back to the queue
+  | { t: 'reported' }
+  | { t: 'err'; code: ErrCode }
+  | { t: 'banned'; until: number }
+  | { t: 'busy' };
+
+export type InviteResponse = { roomId: string; token: string } | { t: 'banned'; until: number };
+
+export function isRole(v: unknown): v is Role {
+  return v === 'pro' || v === 'con';
+}

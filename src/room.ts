@@ -1,0 +1,300 @@
+// Room Durable Object: one per debate (newUniqueId()).
+// Topic + roles, 5 s reveal, timed debate, voting. Timers use the alarm API.
+import { DurableObject } from 'cloudflare:workers';
+import { H, num, secret, track, type Env } from './env';
+import { assignRoles, RateWindow, resolveVotes, toAbsVote, type AbsVote } from './matchmaker';
+import { filterMessage, LIMITS, sanitizeCountry, verifyRoomToken } from './moderation';
+import { TYPING_INTERVAL_MS, VOTE_SECONDS, type ClientRoomMsg, type EndReason, type Role, type ServerMsg } from './protocol';
+
+type Slot = 0 | 1;
+type Phase = 'waiting' | 'reveal' | 'debate' | 'vote' | 'done';
+type Player = { ipHash: string; country: string; ref: string };
+
+type RoomState = {
+  mode: 'match' | 'invite';
+  topic: string;
+  roles: [Role, Role];
+  phase: Phase;
+  phaseEndsAt: number;
+  used: [boolean, boolean];
+  players: [Player | null, Player | null];
+  votes: [AbsVote, AbsVote];
+  reported: [boolean, boolean];
+};
+
+type Attachment = { slot: Slot };
+
+const other = (s: Slot): Slot => (s === 0 ? 1 : 0);
+
+export class Room extends DurableObject<Env> {
+  private state: RoomState | null | undefined; // undefined = not loaded yet
+  private limits = new Map<Slot, { sec: RateWindow; min: RateWindow; lastTyping: number }>();
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+  }
+
+  private async load(): Promise<RoomState | null> {
+    if (this.state === undefined) this.state = (await this.ctx.storage.get<RoomState>('s')) ?? null;
+    return this.state;
+  }
+
+  private async save(): Promise<void> {
+    if (this.state) await this.ctx.storage.put('s', this.state);
+  }
+
+  private socket(slot: Slot): WebSocket | undefined {
+    return this.ctx.getWebSockets(`s${slot}`).find((w) => w.readyState === WebSocket.OPEN);
+  }
+
+  private send(slot: Slot, m: ServerMsg): void {
+    const ws = this.socket(slot);
+    if (!ws) return;
+    try {
+      ws.send(JSON.stringify(m));
+    } catch {
+      /* gone */
+    }
+  }
+
+  // ---------- HTTP entry ----------
+
+  async fetch(req: Request): Promise<Response> {
+    const url = new URL(req.url);
+
+    if (url.pathname === '/init' && req.method === 'POST') {
+      const body = (await req.json()) as { mode: 'match' | 'invite'; topic: string; waitUntil: number };
+      this.state = {
+        mode: body.mode,
+        topic: body.topic,
+        roles: assignRoles(),
+        phase: 'waiting',
+        phaseEndsAt: body.waitUntil,
+        used: [false, false],
+        players: [null, null],
+        votes: [null, null],
+        reported: [false, false],
+      };
+      await this.save();
+      await this.ctx.storage.setAlarm(body.waitUntil);
+      return new Response('ok');
+    }
+
+    if (url.pathname !== '/ws') return new Response('not found', { status: 404 });
+    const st = await this.load();
+    if (!st || st.phase !== 'waiting') return new Response('expired', { status: 410 });
+
+    const roomId = this.ctx.id.toString();
+    const token = url.searchParams.get('token');
+    let slot: Slot | null = null;
+    if (token) slot = await verifyRoomToken(secret(this.env), roomId, token, Date.now());
+    else if (st.mode === 'invite') slot = 1; // the invited friend joins via /r/<roomId> without a token
+    if (slot === null) return new Response('forbidden', { status: 403 });
+    if (st.used[slot]) return new Response('full', { status: 409 });
+
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    this.ctx.acceptWebSocket(server, [`s${slot}`]);
+    server.serializeAttachment({ slot } satisfies Attachment);
+    st.used[slot] = true;
+    st.players[slot] = {
+      ipHash: req.headers.get(H.ipHash) || '',
+      country: sanitizeCountry(req.headers.get(H.country)),
+      ref: req.headers.get(H.ref) || '',
+    };
+    if (st.mode === 'invite' && slot === 1) track(this.env, 'invite_join', st.players[1]!.ref, st.players[1]!.country);
+
+    if (st.used[0] && st.used[1]) {
+      await this.startReveal(st);
+    } else {
+      await this.save();
+      if (st.mode === 'invite') queueMicrotask(() => this.send(0, { t: 'waiting_friend', expiresAt: st.phaseEndsAt }));
+    }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // ---------- phases ----------
+
+  private async startReveal(st: RoomState): Promise<void> {
+    const revealMs = num(this.env.REVEAL_SECONDS, 5) * 1000;
+    st.phase = 'reveal';
+    st.phaseEndsAt = Date.now() + revealMs;
+    await this.save();
+    await this.ctx.storage.setAlarm(st.phaseEndsAt);
+    // Send after the 101 response so the client socket is open.
+    queueMicrotask(() => {
+      for (const s of [0, 1] as const) {
+        const opp = st.players[other(s)]!;
+        this.send(s, {
+          t: 'reveal',
+          topic: st.topic,
+          role: st.roles[s],
+          endsAt: st.phaseEndsAt,
+          opponentCountry: opp.country,
+          opponentId: opp.ipHash,
+          now: Date.now(),
+        });
+      }
+    });
+  }
+
+  async alarm(): Promise<void> {
+    const st = await this.load();
+    if (!st) return;
+    const now = Date.now();
+    switch (st.phase) {
+      case 'waiting':
+        // Someone never showed up: cancel; the connected player goes back to the queue.
+        for (const s of [0, 1] as const) this.send(s, { t: 'cancelled' });
+        await this.finish();
+        return;
+      case 'reveal':
+        st.phase = 'debate';
+        st.phaseEndsAt = now + num(this.env.DEBATE_SECONDS, 180) * 1000;
+        await this.save();
+        await this.ctx.storage.setAlarm(st.phaseEndsAt);
+        for (const s of [0, 1] as const) this.send(s, { t: 'start', endsAt: st.phaseEndsAt });
+        return;
+      case 'debate':
+        st.phase = 'vote';
+        st.phaseEndsAt = now + VOTE_SECONDS * 1000;
+        await this.save();
+        await this.ctx.storage.setAlarm(st.phaseEndsAt);
+        for (const s of [0, 1] as const) {
+          this.send(s, { t: 'end', reason: 'time', voteEndsAt: st.phaseEndsAt });
+          const p = st.players[s];
+          if (p) track(this.env, 'debate_finish', p.ref, p.country);
+        }
+        return;
+      case 'vote':
+        await this.sendResult(st);
+        return;
+      case 'done':
+        await this.finish();
+        return;
+    }
+  }
+
+  private async sendResult(st: RoomState): Promise<void> {
+    const outcomes = resolveVotes(st.votes[0], st.votes[1]);
+    for (const s of [0, 1] as const) this.send(s, { t: 'result', outcome: outcomes[s], topic: st.topic, role: st.roles[s] });
+    await this.finish();
+  }
+
+  /** A player skipped/left/disconnected before the vote. */
+  private async earlyEnd(st: RoomState, slot: Slot, reason: EndReason): Promise<void> {
+    const opp = other(slot);
+    if (st.phase === 'waiting') {
+      this.send(opp, { t: 'cancelled' });
+    } else {
+      this.send(opp, { t: 'end', reason });
+      // Walking out mid-debate forfeits: the one who stayed wins (and gets a share card).
+      if (st.phase === 'debate') this.send(opp, { t: 'result', outcome: 'win', topic: st.topic, role: st.roles[opp], forfeit: true });
+    }
+    await this.finish();
+  }
+
+  private async finish(): Promise<void> {
+    if (this.state) this.state.phase = 'done';
+    for (const ws of this.ctx.getWebSockets()) {
+      try {
+        ws.close(1000, 'room closed');
+      } catch {
+        /* already closed */
+      }
+    }
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+    this.state = null;
+  }
+
+  // ---------- WebSocket (hibernation API) ----------
+
+  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
+    if (typeof raw !== 'string' || raw.length > 4096) return;
+    const st = await this.load();
+    if (!st || st.phase === 'done') return;
+    const { slot } = ws.deserializeAttachment() as Attachment;
+    let m: ClientRoomMsg;
+    try {
+      m = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    const now = Date.now();
+    let lim = this.limits.get(slot);
+    if (!lim) {
+      lim = { sec: new RateWindow(LIMITS.msgPerSecond, 1000), min: new RateWindow(LIMITS.msgPerMinute, 60_000), lastTyping: 0 };
+      this.limits.set(slot, lim);
+    }
+
+    switch (m.t) {
+      case 'msg': {
+        if (st.phase !== 'debate' || typeof m.text !== 'string') return this.send(slot, { t: 'err', code: 'invalid' });
+        const f = filterMessage(m.text);
+        if (!f.ok) {
+          if (f.reason === 'contact') this.send(slot, { t: 'err', code: 'filtered' });
+          return;
+        }
+        if (!lim.sec.hit(now) || !lim.min.hit(now)) return this.send(slot, { t: 'err', code: 'rate' });
+        this.send(slot, { t: 'msg', from: 'me', text: f.text, ts: now });
+        this.send(other(slot), { t: 'msg', from: 'them', text: f.text, ts: now });
+        return;
+      }
+      case 'typing':
+        if (st.phase !== 'debate' || now - lim.lastTyping < TYPING_INTERVAL_MS - 500) return;
+        lim.lastTyping = now;
+        this.send(other(slot), { t: 'typing' });
+        return;
+      case 'skip':
+      case 'leave':
+        if (st.phase === 'vote') return; // their vote simply stays empty
+        return this.earlyEnd(st, slot, m.t === 'skip' ? 'skip' : 'left');
+      case 'report': {
+        if (st.reported[slot]) return;
+        st.reported[slot] = true;
+        await this.save();
+        const target = st.players[other(slot)]?.ipHash;
+        const reporter = st.players[slot]?.ipHash;
+        this.send(slot, { t: 'reported' });
+        track(this.env, 'report', st.players[slot]?.ref ?? '', st.players[slot]?.country ?? '');
+        if (target && reporter) {
+          const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby'));
+          this.ctx.waitUntil(
+            lobby
+              .fetch('https://lobby/report', { method: 'POST', body: JSON.stringify({ target, reporter }) })
+              .catch((e) => console.error('report forward failed', e)),
+          );
+        }
+        return;
+      }
+      case 'vote': {
+        if (st.phase !== 'vote' || st.votes[slot] !== null) return;
+        if (m.winner !== 'me' && m.winner !== 'them' && m.winner !== 'draw') return;
+        st.votes[slot] = toAbsVote(slot, m.winner);
+        await this.save();
+        if (st.votes[0] !== null && st.votes[1] !== null) await this.sendResult(st);
+        return;
+      }
+    }
+  }
+
+  async webSocketClose(ws: WebSocket): Promise<void> {
+    const st = await this.load();
+    if (!st || st.phase === 'done' || st.phase === 'vote') return;
+    const { slot } = ws.deserializeAttachment() as Attachment;
+    if (st.phase === 'waiting' && st.mode === 'invite' && slot === 1) {
+      // The friend bailed before the debate: let someone else use the link.
+      st.used[1] = false;
+      st.players[1] = null;
+      await this.save();
+      return;
+    }
+    await this.earlyEnd(st, slot, 'left');
+  }
+
+  async webSocketError(ws: WebSocket): Promise<void> {
+    await this.webSocketClose(ws);
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "debate",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./client/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/ws/*", "/api/*", "/r/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "LOBBY", "class_name": "Lobby" },
+      { "name": "ROOM", "class_name": "Room" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Lobby", "Room"] }
+  ],
+  "analytics_engine_datasets": [
+    { "binding": "EVENTS", "dataset": "debate_events" }
+  ],
+  "observability": { "enabled": true },
+  "vars": {
+    "DEBATE_SECONDS": "180",
+    "REVEAL_SECONDS": "5",
+    "REPORT_BAN_THRESHOLD": "3"
+  }
+  // Secret: HASH_SECRET (npx wrangler secret put HASH_SECRET). Locally: .dev.vars
+}

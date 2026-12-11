@@ -1,0 +1,4 @@
+HASH_SECRET=dev-only-value
+# DEV_MODE=1 lets ?devip=<x> override the client IP (needed for local multi-tab tests and scripts/bots.ts).
+# Never set DEV_MODE in production.
+DEV_MODE=1

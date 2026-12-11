@@ -1,0 +1,83 @@
+import type { Gender, Pref } from '../../../src/protocol';
+import type { Prefs } from '../store';
+import { h } from '../ui';
+
+type Opts = {
+  prefs: Prefs;
+  online: number | null;
+  invited: boolean;
+  onStart: (p: { gender: Gender; pref: Pref }) => void;
+  onChallenge: (p: { gender: Gender; pref: Pref }) => void;
+};
+
+const GENDERS: [Gender, string][] = [
+  ['m', 'Male'],
+  ['f', 'Female'],
+  ['x', 'Prefer not to say'],
+];
+
+export function renderHome(o: Opts): HTMLElement {
+  let gender: Gender | null = o.prefs.gender;
+  let pref: Pref = o.prefs.pref;
+
+  const err = h('p', { class: 'hint err', hidden: true }, 'Pick one first 👆');
+  const genderRow = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Your gender' });
+  const prefRow = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Match with' });
+
+  const paint = () => {
+    genderRow.replaceChildren(
+      ...GENDERS.map(([g, label]) =>
+        h('button', { class: `opt${gender === g ? ' on' : ''}`, role: 'radio', 'aria-checked': String(gender === g), onclick: () => ((gender = g), (err.hidden = true), paint()) }, label),
+      ),
+    );
+    const sameDisabled = gender === 'x';
+    if (sameDisabled) pref = 'any';
+    prefRow.replaceChildren(
+      h('button', { class: `opt${pref === 'any' ? ' on' : ''}`, role: 'radio', 'aria-checked': String(pref === 'any'), onclick: () => ((pref = 'any'), paint()) }, 'Everyone'),
+      h(
+        'button',
+        {
+          class: `opt${pref === 'same' ? ' on' : ''}`,
+          role: 'radio',
+          'aria-checked': String(pref === 'same'),
+          disabled: sameDisabled,
+          title: sameDisabled ? 'Pick your gender to use this' : undefined,
+          onclick: () => ((pref = 'same'), paint()),
+        },
+        'Same gender only',
+      ),
+    );
+  };
+  paint();
+
+  const go = (fn: Opts['onStart']) => () => {
+    if (!gender) {
+      err.hidden = false;
+      return;
+    }
+    fn({ gender, pref });
+  };
+
+  return h(
+    'main',
+    { class: 'screen home' },
+    h('div', { class: 'logo' }, h('span', { class: 'logo-mark' }, '⚔️'), h('h1', {}, 'Debate a ', h('br'), h('span', {}, 'Stranger'))),
+    o.invited
+      ? h('p', { class: 'tagline' }, h('strong', {}, 'A friend challenged you to a debate! '), 'Random topic, random side. 3 minutes. Defend it.')
+      : h('p', { class: 'tagline' }, 'Get matched with a random stranger, get a random topic, get a random side. ', h('strong', {}, 'Now defend it.')),
+    h('section', { class: 'card' }, h('label', { class: 'lbl' }, 'I am'), genderRow, h('label', { class: 'lbl' }, 'Match me with'), prefRow, err),
+    h('button', { class: 'btn primary big', onclick: go(o.onStart) }, o.invited ? 'Accept the challenge' : 'Start Debating'),
+    h(
+      'p',
+      { class: 'legal' },
+      'By entering you confirm you are 18+ and accept the ',
+      h('a', { href: '/rules' }, 'rules'),
+      ' and ',
+      h('a', { href: '/privacy' }, 'privacy notice'),
+      '.',
+    ),
+    o.invited ? null : h('button', { class: 'btn ghost', onclick: go(o.onChallenge) }, '🔗 Challenge a friend'),
+    o.online !== null && o.online >= 10 ? h('p', { class: 'online' }, h('span', { class: 'dot' }), `${o.online.toLocaleString('en')} people debating now`) : null,
+    h('footer', { class: 'foot' }, h('a', { href: '/rules' }, 'Rules'), ' · ', h('a', { href: '/privacy' }, 'Privacy')),
+  );
+}
