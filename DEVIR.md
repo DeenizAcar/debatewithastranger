@@ -28,7 +28,7 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 
 ### YAYINDA (2026-12-11): geri bildirim ve iletişim adresi
 - Uzak migration `0003_feedback.sql` uygulandı, yayın sürümü `cd0a1d82`. Canlıda Feedback penceresinden `?ref=test` ile deneme notu gönderildi, `npm run feedback -- --days 1` gösterdi ("deploy check, ignore", analizde yok say).
-- Kullanıcı istedi (2026-12-11). Kod `main`'de, testler/derleme geçiyor, yerelde uçtan uca denendi (alt menü penceresi, sonuç ekranı satırı, filtre, saatte 5 sınırı, vazgeç onayı, `npm run feedback`, sayaç). **Henüz yayında değil.**
+- Kullanıcı istedi (2026-12-11). Kod `main`'de, testler/derleme geçiyor, yerelde uçtan uca denendi (alt menü penceresi, sonuç ekranı satırı, filtre, saatte 5 sınırı, vazgeç onayı, `npm run feedback`, sayaç).
 - İletişim: tek adres `debateastrangercontact@gmail.com`. Ana sayfa alt menüsü: Rules · Privacy · Feedback · Contact (`mailto:`). Gizlilik sayfasında "Contact" bölümü (kayıt silme ve sorular), kurallar sayfasında "Questions or problems".
 - Geri bildirim: alt menüde "Feedback" penceresi ve sonuç ekranında isteğe bağlı tek satır. En çok 500 karakter, isim/e-posta yok, sohbetle aynı link/küfür filtresi, kişi başına saatte 5 (IP hash'iyle, Lobby belleğinde). Yazı varken kapatma, Esc, geri tuşu ya da sonuç ekranından ayrılma "Discard your message?" sorar; sayfa kapatmada tarayıcı uyarısı. Gönderince "Thanks" ve alan temizlenir.
 - Veri: D1 tablo `feedback` (`migrations/0003_feedback.sql`: zaman, metin, ülke, ref, kaynak footer/result, varsa tartışma id). IP yok. 30 gün sonra günlük silmeyle gider (gizlilik sayfasında yazıyor). Okuma: `npm run feedback` (`-- --days N`, varsayılan 7). Sayaç: `feedback` olayı, `npm run stats` "Geri bildirim" sütunu.
