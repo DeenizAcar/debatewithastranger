@@ -11,9 +11,10 @@ Hepsi kendi hesaplarından, elle paylaşılır.
 | `xbio` | X profilindeki website alanı |
 | `x` | Kendi İngilizce tweet'lerin (lansman, 4-7. gün) |
 | `xtr` | Türkçe tweet'ler (kendi hesap) |
-| `xfriend` | Arkadaşın İngilizce tweet'i (alıntı dahil) |
-| `xfriendtr` | Arkadaşın Türkçe tweet'i |
-| `xreply` | TwoStranger tweet'lerine yanıtlar |
+| `xfriendtr` | Arkadaşın Türkçe tweet'i (asıl sürüm, alıntı dahil) |
+| `xfriend` | Arkadaşın İngilizce tweet'i (yedek) |
+| `xreply` | Popüler tweet'lere ve TwoStranger tweet'lerine İngilizce yanıtlar |
+| `xreplytr` | Popüler tweet'lere Türkçe yanıtlar |
 | `xday2` | 2. gün tweet'inin ilk yanıtı |
 | `reddit-sp` | r/SideProject |
 | `reddit-iib` | r/InternetIsBeautiful |
@@ -98,9 +99,53 @@ https://debate.debateastranger.workers.dev/?ref=xtr
 
 ---
 
-## X: arkadaş hesabı
+## X: arkadaş hesabı (Türkçe)
 
-X'te aktif bir arkadaşın kendi hesabından, kendi cümleleriyle atar. Samimi ve eğlenceli; ama **siteyi tesadüfen bulmuş gibi yapmaz**: kurucuyu tanıdığı halde "rastgele buldum" demek yanıltıcı olur ve fark edilince ters teper. "my friend made this" ya da sadece kendi deneyimi. Önce siteyi gerçekten oynasın; metindeki sonuç (kazandı/kaybetti, çıkan konu) gerçek olsun. Zaman: kurucunun tweet'inden 10-20 dk sonra (bkz. `launch-checklist.md`), alıntı ya da ayrı post.
+X'te aktif bir arkadaşın kendi hesabından, **Türkçe** atar. Samimi, gündelik; ama **siteyi tesadüfen bulmuş gibi yapmaz**: kurucuyu tanıdığı halde "rastgele buldum" demek yanıltıcı olur ve fark edilince ters teper. "arkadaşım yapmış" ya da sadece kendi deneyimi. Önce siteyi gerçekten oynasın; metindeki sonuç (kazandı/kaybetti) ve çıkan konu gerçek olsun. Zaman: kurucunun tweet'inden 10-20 dk sonra (bkz. `launch-checklist.md`), alıntı ya da ayrı post. Konular sitede İngilizce çıkıyor; metinde Türkçesiyle anılıyor, kart ekli sürümde kartın kendisi İngilizce konuyu gösteriyor.
+
+#### A: deneyim (önerilen) (245/280)
+
+Sonuç gerçekte ne olduysa ona göre ("ilk turu kazandım, artık çekilmezim").
+
+```
+arkadaşım bir site yapmış: rastgele bir yabancıyla eşleşiyorsun, konu da tarafın da rastgele, 2 dakika tartışıyorsunuz. sonunda kim kazandı diye oy veriyorsunuz.
+
+ilk turu kaybettim, rövanş istiyorum. (konular İngilizce)
+
+https://debate.debateastranger.workers.dev/?ref=xfriendtr
+```
+
+#### B: paylaşım kartıyla (ekine kendi kartı) (171/280)
+
+Konu karttakine göre değişsin (ör. "ananas pizzaya yakışır", "sosisli bir sandviçtir").
+
+```
+mısır gevreğinin aslında bir çorba olduğunu hiç tanımadığım birine 2 dakika boyunca savunmak zorunda kaldım. tarafı ben seçmedim.
+
+pişman değilim.
+
+https://debate.debateastranger.workers.dev/?ref=xfriendtr
+```
+
+#### C: kısa (166/280)
+
+```
+arkadaşımın sitesini denedim, ananaslı pizzayı hayatımda hiç bu kadar hararetle savunmamıştım. tarafı sen seçmiyorsun, bütün olay da bu zaten
+
+https://debate.debateastranger.workers.dev/?ref=xfriendtr
+```
+
+#### D: alıntı (kurucunun lansman tweet'ini alıntılar) (159/280)
+
+Yalnız gerçekten oynadıysa. Alıntıda orijinal tweet görünür; bu link arkadaşın getirdiği trafiği ayrı saymak için.
+
+```
+birkaç tur oynadım, hem çok eğlenceli hem de insanı fena halde mahçup ediyor. tarafını seçemiyorsun, mesele de bu. (konular İngilizce)
+
+https://debate.debateastranger.workers.dev/?ref=xfriendtr
+```
+
+### Yedek: İngilizce sürümler (`?ref=xfriend`)
 
 #### A: deneyim (198/280)
 
@@ -144,16 +189,6 @@ played a few rounds of this already. very fun, very humbling. you don't get to p
 https://debate.debateastranger.workers.dev/?ref=xfriend
 ```
 
-#### Türkçe sürüm (198/280)
-
-```
-arkadaşım bir site yaptı: yabancıyla eşleşiyorsun, konu da taraf da rastgele, 2 dakikan var.
-
-ilk tartışmamda "cereal is a soup" savunmak zorunda kaldım. (konular İngilizce)
-
-https://debate.debateastranger.workers.dev/?ref=xfriendtr
-```
-
 ---
 
 ## 1. X / Twitter
@@ -180,7 +215,74 @@ bunun için bir site yaptım (konular İngilizce): https://debate.debateastrange
 
 Bu konu havuzda yoksa tweet'i havuzdaki bir oyun konusuyla yaz.
 
-### Taze TwoStranger tepki tweet'lerine yanıt (en fazla 2-3, her biri farklı metin)
+### Popüler tweet'lere yanıt (kendi hesap, lansman tweet'inden sonra)
+
+Tartışma, "hot take", "unpopular opinion", "x vs y" tarzı popüler tweet'lerin altına, kendi hesabından. Köşeli parantezi tweetin konusuyla doldur.
+
+**Spam görünmemesi için:**
+- Her yanıtı o tweete uydur: köşeli parantez tweetin gerçek konusu olsun, gerekirse bir cümle de kendi yorumunu ekle. Konuyla ilgisi olmayan tweete yanıt atma.
+- Aynı metni art arda kopyalama; şablonları ve linkli/linksiz sürümleri dönüşümlü kullan.
+- Saatte en fazla 3-4 yanıt. X aynı linki taşıyan tekrar yanıtları spam diye kısıtlayabiliyor (yanıtı gizleme, hesabı sınırlama).
+- Linkli yanıtları azınlıkta tut; çoğu yanıt linksiz olsun (link profilde ve sabit lansman tweet'inde). Linksiz yanıttan gelenler `xbio` ya da `x` olarak sayılır.
+- Kalabalık, yüzlerce yanıtlı tweetler yerine son birkaç saatte atılmış, yükselen ve az yanıtlı tweetleri seç.
+
+#### Şablon 1, linkli (153/280)
+
+```
+you two should settle this in a 2 minute debate. catch is you get a random side, so you might end up defending [the other take].
+
+https://debate.debateastranger.workers.dev/?ref=xreply
+```
+
+#### Şablon 1, linksiz (183/280)
+
+```
+you two should settle this in a 2 minute debate with a random side each. i built a site for exactly this, it's on my profile. [the other take] might be harder to defend than you think
+```
+
+#### Şablon 2, linkli (169/280)
+
+```
+the real test: argue the opposite of [their take] for 2 minutes against a stranger. i made a site that does exactly that, random side every time
+
+https://debate.debateastranger.workers.dev/?ref=xreply
+```
+
+#### Şablon 2, linksiz (140/280)
+
+```
+the real test is defending the opposite of [their take] for 2 minutes against a stranger. that's basically the site i just launched (pinned)
+```
+
+#### Türkçe şablon 1, linkli (138/280)
+
+```
+bunu 2 dakikalık bir tartışmayla çözmek lazım. tek şart: taraf rastgele, yani belki sen [karşı görüş] savunursun.
+
+https://debate.debateastranger.workers.dev/?ref=xreplytr
+```
+
+#### Türkçe şablon 1, linksiz (111/280)
+
+```
+bunu 2 dakikalık bir tartışmayla çözmek lazım, taraflar da rastgele. tam bunun için bir site yaptım, profilimde
+```
+
+#### Türkçe şablon 2, linkli (197/280)
+
+```
+asıl test: [görüş] fikrinin tersini 2 dakika boyunca hiç tanımadığın birine karşı savunmak. tam bunu yapan bir site yaptım, taraf her seferinde rastgele (konular İngilizce)
+
+https://debate.debateastranger.workers.dev/?ref=xreplytr
+```
+
+#### Türkçe şablon 2, linksiz (143/280)
+
+```
+asıl test: [görüş] fikrinin tersini 2 dakika boyunca bir yabancıya karşı savunmak. az önce tam bunu yapan bir site yayınladım, sabit tweet'imde
+```
+
+#### TwoStranger tepki tweet'lerine (aynı kurallar, `?ref=xreply`)
 
 Orijinal tweet'in altı çok kalabalık; son birkaç saatte atılmış, az yanıtlı ve görüntülenmesi yükselen tweet'leri seç.
 

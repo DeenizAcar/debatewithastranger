@@ -36,8 +36,8 @@ Saatler Türkiye saati. Site canlı: https://debate.debateastranger.workers.dev 
 | 16:00 | Discord ve çevre çağrısı (`seed-message.md`) |
 | 16:50 | Siteye kendin gir, kuyrukta insan var mı bak |
 | 17:00 | X lansman tweet'i + ilk yanıt (`posts.md`, "X: kendi hesap"); profile sabitle |
-| 17:10-17:20 | Arkadaş hesabı paylaşır: lansman tweet'ini alıntılar ya da ayrı post atar (`posts.md`, "X: arkadaş hesabı", `?ref=xfriend`). Diğer arkadaşlar da alıntılasın |
-| 17:20 | Taze TwoStranger tepki tweet'lerine 2-3 farklı yanıt |
+| 17:10-17:20 | Arkadaş hesabı Türkçe paylaşır: lansman tweet'ini alıntılar ya da ayrı post atar (`posts.md`, "X: arkadaş hesabı", `?ref=xfriendtr`). Diğer arkadaşlar da alıntılasın |
+| 17:20-22:00 | Popüler tartışma / hot take / TwoStranger tweet'lerine yanıt (`posts.md`, "Popüler tweet'lere yanıt"): saatte en fazla 3-4, her biri konuya uydurulmuş, çoğu linksiz |
 | 17:30 | Discord paylaşımları |
 | 19:00 | Türkçe oyun tweet'i |
 | 17:30-22:00 | Canlı izle: yanıtları cevapla, hata varsa geliştirme sohbetine ilet, komik kartları topla |

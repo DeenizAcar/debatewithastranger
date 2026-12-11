@@ -10,8 +10,9 @@ Etiketlerin listesi `posts.md`'nin başında. Her gün o güne kadar açılmış
 |---|---|---|---|---|---|---|---|
 | 1 |  | x |  |  |  |  |  |
 | 1 |  | xtr |  |  |  |  |  |
-| 1 |  | xfriend |  |  |  |  |  |
+| 1 |  | xfriendtr |  |  |  |  |  |
 | 1 |  | xreply |  |  |  |  |  |
+| 1 |  | xreplytr |  |  |  |  |  |
 | 1 |  | xbio |  |  |  |  |  |
 | 1 |  | seed |  |  |  |  |  |
 | 1 |  | discord |  |  |  |  |  |
