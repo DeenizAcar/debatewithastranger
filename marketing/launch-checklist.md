@@ -21,7 +21,7 @@ Saatler Türkiye saati. Site 11 Aralık itibarıyla henüz yazılmadı; Gün 1, 
 - [ ] Linki bir DM'e yapıştırınca önizleme görseli çıkıyor
 - [ ] Gizlilik sayfası yazışmaların 30 gün saklandığını söylüyor
 - [ ] Rapor butonu ve link/küfür filtresi çalışıyor
-- [ ] `?ref=x` ile girince olayda kanal kaydediliyor
+- [ ] ÖNCE sayaçlar açılmalı (bkz. `DEVIR.md`, şu an toplanmıyor); sonra `?ref=x` ile girince olayda kanal kaydediliyor
 - [ ] `posts.md`'de `SITE_URL` değiştirildi, olmayan özellikler metinden silindi
 
 ## Gün 1

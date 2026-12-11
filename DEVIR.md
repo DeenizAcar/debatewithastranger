@@ -10,7 +10,15 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 - Pazarlama dosyaları güncel (`marketing/`). Hiçbir şey henüz paylaşılmadı.
 
 ## Açık işler
-- Ziyaretçi/kanal sayıları toplanmıyor: Analytics Engine bağlantısı kapalı (panel düğmesi çalışmadı), Web Analytics kurulu değil. Lansmandan önce açılmalı.
+### SIRADAKİ İŞ: sayaçları aç (link yayılmadan ÖNCE)
+Kanal bazlı (`?ref=`) ve toplam ziyaretçi sayıları şu an toplanmıyor; geçmişe dönük toplanamaz.
+1. Analytics Engine: Cloudflare panelindeki etkinleştirme düğmesi çalışmamıştı, yeniden dene. Açılınca `8f69bcb` ile kaldırılan bağlantıyı `wrangler.jsonc`'ye geri koy.
+2. Cloudflare Web Analytics: kurulmadı (token yok). Gizlilik sayfası kullanıldığını söylüyor; ya kur ya da o cümleyi çıkar.
+3. Yayınla (kullanıcı onayıyla), `?ref=test` ile girip `bash scripts/stats.sh` ile sayıldığını doğrula.
+
+### Diğer
+- Lansmandan önce kullanıcı telefonda dener: iki ayrı internetten tam tur, paylaşım kartında doğru adres, davet linki ve DM önizlemesi.
+- Lansman metinlerine canlı adres yazıldı (`marketing/posts.md`, basın e-postası, tohum mesajı).
 - Lansman (kullanıcıda): X profil fotoğrafı ve kapağı birkaç gün önce; bio `i make strangers argue`; profil website alanına `?ref=xbio` ile site adresi. Liste: `marketing/launch-checklist.md`.
 - `C:\GitHub\debatewithastranger-chatlog` worktree'si ve `chat-log` dalı birleşti, silinebilir (silmeden önce sor).
 
