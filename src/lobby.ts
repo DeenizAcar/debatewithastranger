@@ -83,7 +83,7 @@ export class Lobby extends DurableObject<Env> {
         const roomId = this.env.ROOM.newUniqueId().toString();
         await this.initRoom(roomId, 'invite', Date.now() + INVITE_TTL_MS);
         const token = await signRoomToken(secret(this.env), roomId, 0, Date.now() + INVITE_TTL_MS);
-        track(this.env, 'invite_create', ref, country);
+        track(this.env, this.ctx, 'invite_create', ref, country);
         return Response.json({ roomId, token });
       }
       case '/report': {
@@ -132,7 +132,7 @@ export class Lobby extends DurableObject<Env> {
     const joinedAt = att.joined ? att.joinedAt : Date.now();
     const next: Attachment = { ...att, joined: true, gender, pref, blocked, joinedAt };
     ws.serializeAttachment(next);
-    if (!att.joined) track(this.env, 'queue_join', att.ref, att.country);
+    if (!att.joined) track(this.env, this.ctx, 'queue_join', att.ref, att.country);
     send(ws, { t: 'queue', online: this.online() });
     await this.tryMatch(ws, next);
   }
@@ -181,8 +181,8 @@ export class Lobby extends DurableObject<Env> {
       send(ws, { t: 'matched', roomId, token: await signRoomToken(s, roomId, 1, exp) });
       this.matchTimes.push(Date.now());
       if (this.matchTimes.length > 5000) this.matchTimes.splice(0, this.matchTimes.length - 5000);
-      track(this.env, 'match', att.ref, att.country);
-      track(this.env, 'match', other.att.ref, other.att.country);
+      track(this.env, this.ctx, 'match', att.ref, att.country);
+      track(this.env, this.ctx, 'match', other.att.ref, other.att.country);
     } catch (e) {
       console.error('room init failed', e);
       send(ws, { t: 'busy' });
@@ -240,7 +240,7 @@ export class Lobby extends DurableObject<Env> {
 
     const until = now + LIMITS.banMs;
     this.sql.exec(`INSERT OR REPLACE INTO bans (hash, until) VALUES (?, ?)`, target, until);
-    track(this.env, 'ban', '', '');
+    track(this.env, this.ctx, 'ban', '', '');
     // Kick the banned user out of the queue if they're waiting.
     for (const ws of this.ctx.getWebSockets()) {
       const att = ws.deserializeAttachment() as Attachment | null;

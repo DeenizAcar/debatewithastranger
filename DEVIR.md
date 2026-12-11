@@ -11,10 +11,14 @@ Son güncelleme: 2026-12-11. Güncel kod: `main`.
 
 ## Açık işler
 ### SIRADAKİ İŞ: sayaçları aç (link yayılmadan ÖNCE)
-Kanal bazlı (`?ref=`) ve toplam ziyaretçi sayıları şu an toplanmıyor; geçmişe dönük toplanamaz.
-1. Analytics Engine: Cloudflare panelindeki etkinleştirme düğmesi çalışmamıştı, yeniden dene. Açılınca `8f69bcb` ile kaldırılan bağlantıyı `wrangler.jsonc`'ye geri koy.
+Kanal bazlı (`?ref=`) ve toplam ziyaretçi sayıları canlıda şu an toplanmıyor; geçmişe dönük toplanamaz.
+0. **D1 yedeği hazır (kodda, main'de; henüz yayında değil).** `track()` artık Analytics Engine'e ek olarak D1'e (`debate-chatlog`, tablo `events_daily`: Türkiye günü, olay, ref, ülke, sayı; kişisel veri yok, 30 gün silmesi bu tabloya dokunmaz) yazıyor. Yerelde `?ref=test` ile doğrulandı. Canlıda açmak için (Cloudflare sohbeti, kullanıcı onayıyla), sırayla:
+   - Uzak göç: `npx wrangler d1 migrations apply debate-chatlog --remote` (yalnız `0002_events.sql` uygulanır)
+   - Yayın: `bash scripts/deploy-prod.sh`
+   - Kontrol: siteye `?ref=test` ile gir, sonra `npm run stats -- --days 1` (ya da `bash scripts/stats.sh 1`); tabloda `test` satırı görünmeli.
+   Analytics Engine yolu isteğe bağlı kaldı: `bash scripts/stats.sh --ae [gün]`.
+1. Analytics Engine (artık şart değil): Cloudflare panelindeki etkinleştirme düğmesi çalışmamıştı, yeniden dene. Açılınca `8f69bcb` ile kaldırılan bağlantıyı `wrangler.jsonc`'ye geri koy.
 2. Cloudflare Web Analytics: kurulmadı (token yok). Gizlilik sayfası kullanıldığını söylüyor; ya kur ya da o cümleyi çıkar.
-3. Yayınla (kullanıcı onayıyla), `?ref=test` ile girip `bash scripts/stats.sh` ile sayıldığını doğrula.
 
 ### Diğer
 - Lansmandan önce kullanıcı telefonda dener: iki ayrı internetten tam tur, paylaşım kartında doğru adres, davet linki ve DM önizlemesi.
@@ -27,7 +31,7 @@ Kullanıcı tek bir "yönetim sohbeti" ile konuşur; o, işi şu alanlara dağı
 
 | Rol | Alan |
 |---|---|
-| Geliştirme | `src/`, `client/`, `test/`, `scripts/export-chats.mjs`, `PLAN.md` |
+| Geliştirme | `src/`, `client/`, `test/`, `migrations/`, `scripts/export-chats.mjs`, `scripts/stats.*`, `PLAN.md` |
 | Cloudflare / yayın | `scripts/deploy-prod.sh`, `wrangler.jsonc`, `CLOUDFLARE` işleri, canlı kontrol |
 | Pazarlama | `marketing/` |
 
@@ -37,4 +41,4 @@ Kullanıcı tek bir "yönetim sohbeti" ile konuşur; o, işi şu alanlara dağı
 `.env`, `.dev.vars` (`.dev.vars.example` kopyası; `DEV_MODE=1` yalnız yerelde) ve `npx wrangler login`. Başka bilgisayarda `npm install` sonrası bunlar gerekir. `HASH_SECRET` Cloudflare'de yüklü, değiştirme.
 
 ## Komutlar
-`npm test` · `npm run build` · `npx wrangler dev` · `bash scripts/deploy-prod.sh` (onayla) · `npm run chats`
+`npm test` · `npm run build` · `npx wrangler dev` · `bash scripts/deploy-prod.sh` (onayla) · `npm run chats` · `npm run stats` (`-- --days 7`, `-- --local`)

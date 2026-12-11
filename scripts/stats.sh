@@ -1,15 +1,26 @@
 #!/usr/bin/env bash
-# Kanal (?ref=) bazında günlük sayılar (Workers Analytics Engine, Türkiye saati).
+# Kanal (?ref=) bazında günlük sayılar (Türkiye saati).
 # Git Bash'te: bash scripts/stats.sh [gün sayısı, varsayılan 3]
 #
+# Varsayılan kaynak D1 (debate-chatlog, events_daily tablosu): npm run stats ile aynı (scripts/stats.mjs),
+# yalnız `npx wrangler login` gerekir.
+#
+# İsteğe bağlı: bash scripts/stats.sh --ae [gün]  Workers Analytics Engine'den okur (hesapta açılırsa).
 # Gerekenler (ortam değişkeni ya da repo kökünde git dışındaki .env.cloudflare dosyası):
 #   CLOUDFLARE_ACCOUNT_ID=...   dashboard → Workers & Pages → Account ID
 #   CLOUDFLARE_API_TOKEN=...    My Profile → API Tokens → Custom token: Account / Account Analytics / Read
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [ "${1:-}" != "--ae" ]; then
+  days="${1:-3}"
+  [[ "$days" =~ ^[0-9]{1,2}$ ]] || { echo "Kullanım: bash scripts/stats.sh [--ae] [gün]" >&2; exit 1; }
+  exec node scripts/stats.mjs --days "$days"
+fi
+shift
+
 days="${1:-3}"
-[[ "$days" =~ ^[0-9]{1,2}$ ]] || { echo "Kullanım: bash scripts/stats.sh [gün]" >&2; exit 1; }
+[[ "$days" =~ ^[0-9]{1,2}$ ]] || { echo "Kullanım: bash scripts/stats.sh --ae [gün]" >&2; exit 1; }
 
 if [ -f .env.cloudflare ]; then
   set -a

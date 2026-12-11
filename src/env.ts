@@ -48,11 +48,44 @@ export function num(v: string | undefined, d: number): number {
 
 export type EventName = 'page_view' | 'queue_join' | 'match' | 'debate_finish' | 'card_share' | 'invite_create' | 'invite_join' | 'report' | 'ban';
 
-export function track(env: Env, event: EventName, ref: string, country: string): void {
+/** Anything that can keep a background promise alive: a DO's ctx or a Worker's ExecutionContext. */
+export type Bg = { waitUntil(p: Promise<unknown>): void };
+
+const TR_OFFSET_MS = 3 * 3_600_000; // Turkey is UTC+3 all year (no DST since 2016)
+
+/** Day key for the counters, in Turkey time: YYYY-MM-DD. */
+export function trDay(now: number): string {
+  return new Date(now + TR_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+export const EVENT_UPSERT =
+  'INSERT INTO events_daily (day, event, ref, country, n) VALUES (?1, ?2, ?3, ?4, 1) ' +
+  'ON CONFLICT (day, event, ref, country) DO UPDATE SET n = n + 1';
+
+/**
+ * Count one event. Goes to Analytics Engine (EVENTS) when bound, and to the D1 daily totals (CHATLOG,
+ * table events_daily, migration 0002) when bound. Counting must never break the app: errors are swallowed.
+ */
+export function track(env: Env, bg: Bg, event: EventName, ref: string, country: string, now = Date.now()): void {
+  const r = ref || 'direct';
+  const c = country || 'XX';
   try {
-    env.EVENTS?.writeDataPoint({ blobs: [event, ref || 'direct', country || 'XX'], doubles: [1], indexes: [event] });
+    env.EVENTS?.writeDataPoint({ blobs: [event, r, c], doubles: [1], indexes: [event] });
   } catch {
     /* analytics must never break the app */
+  }
+  const db = env.CHATLOG;
+  if (!db) return;
+  try {
+    bg.waitUntil(
+      db
+        .prepare(EVENT_UPSERT)
+        .bind(trDay(now), event, r, c)
+        .run()
+        .catch((e) => console.error('event count failed', e)),
+    );
+  } catch (e) {
+    console.error('event count failed', e);
   }
 }
 

@@ -85,8 +85,9 @@ export function exportSql(sinceMs, offset = 0, limit = PAGE) {
 /**
  * Rows from `wrangler d1 execute --json` output. wrangler may print other lines before the JSON; a reply without
  * a results array (as `--remote --file` gives: only a summary) is an error, not an empty export.
+ * `check(row)` throws on a row of the wrong shape (default: a chat log row).
  */
-export function parseWranglerJson(stdout) {
+export function parseWranglerJson(stdout, check = checkDebateRow) {
   const at = stdout.search(/^\s*\[/m);
   let parsed;
   try {
@@ -103,12 +104,14 @@ export function parseWranglerJson(stdout) {
     }
     rows.push(...part.results);
   }
-  for (const r of rows) {
-    if (typeof r.id !== 'string' || !Number.isFinite(r.started_at)) {
-      throw new Error(`unexpected row from D1 (missing id/started_at): ${JSON.stringify(r).slice(0, 300)}`);
-    }
-  }
+  for (const r of rows) check(r);
   return rows;
+}
+
+function checkDebateRow(r) {
+  if (typeof r.id !== 'string' || !Number.isFinite(r.started_at)) {
+    throw new Error(`unexpected row from D1 (missing id/started_at): ${JSON.stringify(r).slice(0, 300)}`);
+  }
 }
 
 /**

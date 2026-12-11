@@ -5,7 +5,7 @@
 //
 // Logging must never break a debate: every call swallows its own errors, and with no CHATLOG binding
 // (local runs without D1, or a deploy that has not set it up yet) the functions do nothing.
-import { num, type Env } from './env';
+import { num, type Bg, type Env } from './env';
 import type { EndReason, Outcome, Role } from './protocol';
 
 export const DEFAULT_RETENTION_DAYS = 30;
@@ -25,8 +25,6 @@ export function retentionDays(env: Env): number {
 export function retentionCutoff(now: number, days: number): number {
   return now - days * DAY_MS;
 }
-
-type Bg = { waitUntil(p: Promise<unknown>): void };
 
 function run(env: Env, bg: Bg, what: string, stmts: (db: D1Database) => D1PreparedStatement[]): void {
   const db = env.CHATLOG;

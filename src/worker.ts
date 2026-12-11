@@ -46,7 +46,7 @@ function busy(): Response {
 }
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
     const path = url.pathname;
     const ref = cleanRef(url.searchParams.get('ref'));
@@ -89,7 +89,7 @@ export default {
       if (path === '/api/e' && req.method === 'POST') {
         const body = (await req.json().catch(() => ({}))) as { e?: string; ref?: string };
         const cf = (req as Request & { cf?: { country?: string } }).cf;
-        if (CLIENT_EVENTS.has(body.e as EventName)) track(env, body.e as EventName, cleanRef(body.ref), sanitizeCountry(cf?.country));
+        if (CLIENT_EVENTS.has(body.e as EventName)) track(env, ctx, body.e as EventName, cleanRef(body.ref), sanitizeCountry(cf?.country));
         return new Response(null, { status: 204 });
       }
 

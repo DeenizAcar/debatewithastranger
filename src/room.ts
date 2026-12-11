@@ -106,7 +106,7 @@ export class Room extends DurableObject<Env> {
       country: sanitizeCountry(req.headers.get(H.country)),
       ref: req.headers.get(H.ref) || '',
     };
-    if (st.mode === 'invite' && slot === 1) track(this.env, 'invite_join', st.players[1]!.ref, st.players[1]!.country);
+    if (st.mode === 'invite' && slot === 1) track(this.env, this.ctx, 'invite_join', st.players[1]!.ref, st.players[1]!.country);
 
     if (st.used[0] && st.used[1]) {
       await this.startReveal(st);
@@ -177,7 +177,7 @@ export class Room extends DurableObject<Env> {
         for (const s of [0, 1] as const) {
           this.send(s, { t: 'end', reason: 'time', voteEndsAt: st.phaseEndsAt });
           const p = st.players[s];
-          if (p) track(this.env, 'debate_finish', p.ref, p.country);
+          if (p) track(this.env, this.ctx, 'debate_finish', p.ref, p.country);
         }
         return;
       case 'vote':
@@ -280,7 +280,7 @@ export class Room extends DurableObject<Env> {
         const target = st.players[other(slot)]?.ipHash;
         const reporter = st.players[slot]?.ipHash;
         this.send(slot, { t: 'reported' });
-        track(this.env, 'report', st.players[slot]?.ref ?? '', st.players[slot]?.country ?? '');
+        track(this.env, this.ctx, 'report', st.players[slot]?.ref ?? '', st.players[slot]?.country ?? '');
         if (target && reporter) {
           const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby'));
           this.ctx.waitUntil(
