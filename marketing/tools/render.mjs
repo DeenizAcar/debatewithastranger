@@ -51,13 +51,13 @@ h1{font-size:104px}
 <div class="title"><div class="badge serif">vs</div><h1 class="serif">Debate a<br>Stranger</h1></div>
 <div class="sub"><i class="diamond"></i><span>You don't pick the side. <b class="mark">Defend it anyway.</b></span></div>
 <div class="row">
-<div class="pill serif" style="background:${CRIMSON}">You: For</div>
-<div class="pill serif" style="background:${NAVY}">Them: Against</div>
+<div class="pill serif" style="background:${CRIMSON}">You: Agree</div>
+<div class="pill serif" style="background:${NAVY}">Them: Disagree</div>
 ${site ? `<div class="url">${site}</div>` : ''}
 </div></div>`);
 
 const card = ({ topic, role, result }) => {
-  const color = role === 'FOR' ? CRIMSON : NAVY;
+  const color = role === 'AGREE' ? CRIMSON : NAVY;
   return page(1080, 1350, `
 .wrap{width:1080px;height:1350px;padding:72px 80px;display:flex;flex-direction:column}
 .head{font-size:28px}
@@ -71,17 +71,17 @@ const card = ({ topic, role, result }) => {
 <div class="head"><span>Debate a Stranger</span><span>1 vs 1</span></div>
 <div class="label"><i class="diamond"></i><span>I had to defend this:</span></div>
 <div class="topic serif">${topic}</div>
-<div class="role serif">I was ${role}</div>
+<div class="role serif">My side: ${role}</div>
 <div class="result serif"><span class="mark">${result}</span></div>
 <div class="foot"><span>Your turn. You don't pick the side.</span><b>${cardSite}</b></div>
 </div>`);
 };
 
 const cards = {
-  'cats-won': { topic: 'Cats are better than dogs.', role: 'FOR', result: 'I won' },
-  'pineapple-lost': { topic: 'Pineapple belongs on pizza.', role: 'AGAINST', result: 'I lost' },
-  'gollum-draw': { topic: 'Gollum would make a good roommate.', role: 'FOR', result: 'Draw' },
-  'sleep-disagree': { topic: 'Sleep is a waste of time.', role: 'AGAINST', result: 'We both won?' },
+  'cats-won': { topic: 'Cats are better than dogs.', role: 'AGREE', result: 'I won' },
+  'pineapple-lost': { topic: 'Pineapple belongs on pizza.', role: 'DISAGREE', result: 'I lost' },
+  'gollum-draw': { topic: 'Gollum would make a good roommate.', role: 'AGREE', result: 'Draw' },
+  'sleep-disagree': { topic: 'Sleep is a waste of time.', role: 'DISAGREE', result: 'We both won?' },
 };
 
 function shot(html, w, h, file) {

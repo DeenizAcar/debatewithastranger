@@ -15,7 +15,7 @@ Hepsi kendi hesaplarından, elle paylaşılır.
 Köşeli parantezi ekran kaydında gerçekten çıkan konuyla doldur. "made a site where..." ile başlama; bu kalıp kopya ve bot tweet'leriyle doldu (bkz. `research.md`).
 
 ```
-i just spent 3 minutes defending [topic] against a total stranger.
+i just spent 2 minutes defending [topic] against a total stranger.
 
 i didn't pick the side. no camera, no signup.
 
@@ -41,7 +41,7 @@ took this idea and added the one thing the internet was missing: being forced to
 ```
 
 ```
-hours of chatting is impressive. now try 3 minutes of defending that cats are better than dogs when you're a dog person. SITE_URL/?ref=x
+hours of chatting is impressive. now try 2 minutes of defending that cats are better than dogs when you're a dog person. SITE_URL/?ref=x
 ```
 
 ### Kendi tweet'inin altına ilk yanıt
@@ -97,7 +97,7 @@ I made a site where you debate a random stranger and you don't get to pick your 
 Metin:
 
 ```
-You hit one button, get matched with a stranger, and both of you see a random topic ("Pineapple belongs on pizza", that kind of thing). One of you is FOR, one is AGAINST. You have 3 minutes of text chat, then you both vote on who won.
+You hit one button, get matched with a stranger, and both of you see a random topic ("Pineapple belongs on pizza", that kind of thing). One of you has to AGREE with it, the other has to DISAGREE. You have 2 minutes of text chat, then you both vote on who won.
 
 No signup, no profiles, messages aren't stored. No politics or religion in the topic list.
 
@@ -131,7 +131,7 @@ Başlık:
 Metin:
 
 ```
-Debate a Stranger: you're matched with a random person, given a random topic and a random side, and you argue for 3 minutes.
+Debate a Stranger: you're matched with a random person, given a random topic and a random side, and you argue for 2 minutes.
 
 Stack:
 - Vite + vanilla TypeScript on the client
@@ -162,7 +162,7 @@ Adres: `SITE_URL/?ref=hn`
 
 İlk yorumda değinilecekler (her birinin kodda gerçekten böyle olduğunu kontrol et):
 
-- Ne yapıyor: rastgele eşleşme, konu, taraf, 3 dakika, oylama
+- Ne yapıyor: rastgele eşleşme, konu, taraf, 2 dakika, oylama
 - Neden: yabancıyla sohbette konuşacak şey bulmak zor, burada konu ve taraf hazır geliyor
 - Tek lobby Durable Object eşleştiriyor, her oda ayrı bir Durable Object
 - WebSocket Hibernation ve alarm'lar; ücretsiz planda çalışıyor
@@ -176,7 +176,7 @@ Adres: `SITE_URL/?ref=hn`
 `#self-promo` / `#showcase` kanalına; böyle bir kanal yoksa atma.
 
 ```
-Made a small game-ish site: you get matched with a stranger, get a random topic and a random side, and have 3 minutes to defend it. No signup.
+Made a small game-ish site: you get matched with a stranger, get a random topic and a random side, and have 2 minutes to defend it. No signup.
 
 SITE_URL/?ref=discord
 
@@ -186,7 +186,7 @@ If nobody's in the queue, hit "Challenge a friend" and drag someone in here into
 Dil pratiği sunucuları için:
 
 ```
-If you want English practice that isn't "where are you from": this matches you with a stranger and gives you a topic and a side to argue for 3 minutes. Text only, no signup.
+If you want English practice that isn't "where are you from": this matches you with a stranger and gives you a topic and a side to argue for 2 minutes. Text only, no signup.
 
 SITE_URL/?ref=discord
 ```

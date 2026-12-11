@@ -13,7 +13,7 @@ A TwoStranger-style site where the strangers have to argue
 ```
 Hi [name],
 
-I saw your piece on TwoStranger ([link]). I made something in the same spirit with a twist: instead of just chatting, two strangers get a random topic and a random side, and have 3 minutes to argue it. You don't get to pick which side you defend. At the end both vote on who won.
+I saw your piece on TwoStranger ([link]). I made something in the same spirit with a twist: instead of just chatting, two strangers get a random topic and a random side, and have 2 minutes to argue it. You don't get to pick which side you defend. At the end both vote on who won.
 
 It's free, needs no signup, works on a phone, and doesn't store messages. Topics avoid politics and religion on purpose.
 

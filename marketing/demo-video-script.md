@@ -21,8 +21,8 @@ Telefonun kendi ekran kaydı. Kurgu, müzik, yazı efekti yok. Sadece baştan ve
 ## İpuçları
 
 - Konu komik olana kadar birkaç kez dene.
-- Mesajlar kısa olsun, sessiz izlenirken okunabilsin. Örnek (konu: pineapple belongs on pizza, sen AGAINST):
+- Mesajlar kısa olsun, sessiz izlenirken okunabilsin. Örnek (konu: pineapple belongs on pizza, sen DISAGREE):
   - "fruit has no business on a pizza"
   - karşı taraf: "tomato is a fruit. sit down"
   - "...i need a lawyer"
-- Tur 3 dakika sürer. Sonuç ekranını ayrı kaydedip uç uca eklemek izin verilen tek "kurgu".
+- Tur 2 dakika sürer. Sonuç ekranını ayrı kaydedip uç uca eklemek izin verilen tek "kurgu".
