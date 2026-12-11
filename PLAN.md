@@ -218,7 +218,8 @@ Her mesaj `{ t: string, ...veri }` biçimindedir.
 
 **Cloudflare sohbetinden istekler (11 Aralık 2026):**
 - [x] `src/env.ts` içindeki `secret()`, `HASH_SECRET` yoksa herkese açık `dev-only-value` değerine düşüyor; secret'sız bir canlı yayında oda token'ları sahte üretilebilir. Varsayılan yalnız `DEV_MODE === '1'` iken kullanılsın, aksi halde hata verilsin. (`scripts/deploy-prod.sh` secret'ı ilk yayınla yüklüyor; bu ikinci güvence.) _Yapıldı: `DEV_MODE` dışında secret yoksa, `dev-only-value` ise ya da 16 karakterden kısaysa hata atılır, istemci 503/busy görür, logda sebep yazar. Aynı ilkeyle `cf-connecting-ip` başlığı yoksa ortak `0.0.0.0` kimliğine düşmek de yalnız `DEV_MODE`'da serbest._
-- [ ] İlk deploy'dan sonra gerçek adres `astranger` tahmininden farklıysa `vite.config.ts` ve `.env.example` içindeki varsayılan `VITE_SITE_URL` güncellensin.
+- [ ] Canlı adres `https://debate.debateastranger.workers.dev` oldu (`astranger` alınmıştı): `vite.config.ts` ve `.env.example` içindeki varsayılan `VITE_SITE_URL` bununla güncellensin.
+- Not: Analytics Engine hesapta açılamadığı için `EVENTS` bağlantısı `wrangler.jsonc` içinde geçici olarak kapalı; olaylar şimdilik toplanmıyor (kodda değişiklik gerekmiyor).
 - Web Analytics için kod değişikliği gerekmiyor: token `.env` → `VITE_CF_BEACON_TOKEN` yeterli.
 
 #### Faz 1 notları (site sohbeti)

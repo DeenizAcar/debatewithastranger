@@ -18,9 +18,11 @@
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Lobby", "Room"] }
   ],
-  "analytics_engine_datasets": [
-    { "binding": "EVENTS", "dataset": "debate_events" }
-  ],
+  // Analytics Engine hesapta henüz açılamadı (panelde "Create Dataset" çalışmıyor, API 10089).
+  // Açılınca aşağıdaki üç satırı geri aç; kod EVENTS yoksa olayları sessizce atlıyor.
+  // "analytics_engine_datasets": [
+  //   { "binding": "EVENTS", "dataset": "debate_events" }
+  // ],
   "observability": { "enabled": true },
   "vars": {
     "DEBATE_SECONDS": "180",
