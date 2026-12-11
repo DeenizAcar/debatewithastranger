@@ -19,6 +19,7 @@ Saatler Türkiye saati. Site 11 Aralık itibarıyla henüz yazılmadı; Gün 1, 
 - [ ] Paylaşım kartında doğru site adresi yazıyor
 - [ ] "Challenge a friend" linki açan kişi doğru odaya düşüyor
 - [ ] Linki bir DM'e yapıştırınca önizleme görseli çıkıyor
+- [ ] Gizlilik sayfası yazışmaların 30 gün saklandığını söylüyor
 - [ ] Rapor butonu ve link/küfür filtresi çalışıyor
 - [ ] `?ref=x` ile girince olayda kanal kaydediliyor
 - [ ] `posts.md`'de `SITE_URL` değiştirildi, olmayan özellikler metinden silindi

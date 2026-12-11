@@ -54,7 +54,7 @@ Hesabındaki görülen eski postlar Türkçe ve oyun üzerine; "hikayeli oyun oy
 
 Hiçbirinin sayfasında kullanıcı sayısı yok, yani büyüklükleri bilinmiyor. Güvenilir bir pazar büyüklüğü rakamı da bulmadım.
 
-**Bizim farkımız:** yazılı (kamera yok), kayıtsız, 2 dakika, komik ve siyasetsiz konular, tarafı seçemiyorsun. Mesajda bunu öne çıkar: "no camera, no signup". "İlk" ya da "tek" deme.
+**Bizim farkımız:** yazılı (kamera yok), üyeliksiz, 2 dakika, komik ve siyasetsiz konular, tarafı seçemiyorsun. Mesajda bunu öne çıkar: "no camera, no signup". "İlk" ya da "tek" deme.
 
 ## Alan adı
 

@@ -47,7 +47,7 @@ hours of chatting is impressive. now try 2 minutes of defending that cats are be
 ### Kendi tweet'inin altına ilk yanıt
 
 ```
-no signup, no profile, messages aren't saved. if the queue is empty, hit "Challenge a friend" and send them the link.
+no signup, no profile. if the queue is empty, hit "Challenge a friend" and send them the link.
 ```
 
 ### 2. gün
@@ -99,7 +99,7 @@ Metin:
 ```
 You hit one button, get matched with a stranger, and both of you see a random topic ("Pineapple belongs on pizza", that kind of thing). One of you has to AGREE with it, the other has to DISAGREE. You have 2 minutes of text chat, then you both vote on who won.
 
-No signup, no profiles, messages aren't stored. No politics or religion in the topic list.
+No signup, no profiles. No politics or religion in the topic list.
 
 It runs on Cloudflare's free tier (Workers + Durable Objects, plain WebSockets).
 
@@ -139,7 +139,7 @@ Stack:
 - A single lobby Durable Object for matchmaking, one Durable Object per debate room
 - WebSocket Hibernation, so idle connections don't burn duration
 - Durable Object alarms for the round timers
-- No chat storage; messages only pass through memory
+- Chats are stored for 30 days; no accounts or profiles
 
 SITE_URL/?ref=reddit
 
@@ -166,7 +166,7 @@ Adres: `SITE_URL/?ref=hn`
 - Neden: yabancıyla sohbette konuşacak şey bulmak zor, burada konu ve taraf hazır geliyor
 - Tek lobby Durable Object eşleştiriyor, her oda ayrı bir Durable Object
 - WebSocket Hibernation ve alarm'lar; ücretsiz planda çalışıyor
-- Hesap yok, mesaj saklanmıyor, ham IP tutulmuyor (günlük salt'lı hash)
+- Hesap yok; yazışmalar 30 gün saklanıyor (bunu açıkça yaz); ham IP tutulmuyor (günlük salt'lı hash)
 - Zayıf yanı: moderasyon basit (rapor, otomatik ban, link ve küfür filtresi)
 
 ---
