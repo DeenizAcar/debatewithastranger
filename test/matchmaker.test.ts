@@ -13,6 +13,7 @@ import {
 } from '../src/matchmaker';
 import { filterMessage, hashIp, signRoomToken, verifyRoomToken } from '../src/moderation';
 import topics from '../data/topics.json';
+import { secret, type Env } from '../src/env';
 
 const s = (o: Partial<SeekerInfo> & { ipHash: string }): SeekerInfo => ({ gender: 'x', pref: 'any', blocked: [], joinedAt: 0, ...o });
 
@@ -138,5 +139,23 @@ describe('identity & tokens', () => {
     expect(await verifyRoomToken('other', 'room1', t, 1000)).toBeNull();
     expect(await verifyRoomToken('k', 'room1', t, 6000)).toBeNull();
     expect(await verifyRoomToken('k', 'room1', t.replace(/^1/, '0'), 1000)).toBeNull();
+  });
+});
+
+describe('secret', () => {
+  const env = (o: Partial<Env>) => o as Env;
+  it('falls back to the dev value only in DEV_MODE', () => {
+    expect(secret(env({ DEV_MODE: '1' }))).toBe('dev-only-value');
+    expect(secret(env({ DEV_MODE: '1', HASH_SECRET: 'x' }))).toBe('x');
+  });
+  it('throws in production when missing, public or weak', () => {
+    expect(() => secret(env({}))).toThrow(/HASH_SECRET/);
+    expect(() => secret(env({ DEV_MODE: '0' }))).toThrow(/HASH_SECRET/);
+    expect(() => secret(env({ HASH_SECRET: 'dev-only-value' }))).toThrow(/HASH_SECRET/);
+    expect(() => secret(env({ HASH_SECRET: 'short' }))).toThrow(/HASH_SECRET/);
+  });
+  it('returns a strong secret in production', () => {
+    const s = 'a'.repeat(64);
+    expect(secret(env({ HASH_SECRET: s }))).toBe(s);
   });
 });

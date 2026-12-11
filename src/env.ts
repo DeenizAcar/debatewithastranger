@@ -18,8 +18,24 @@ export const H = {
   ref: 'x-ref',
 } as const;
 
+export function isDev(env: Env): boolean {
+  return env.DEV_MODE === '1';
+}
+
+export const DEV_SECRET = 'dev-only-value';
+const MIN_SECRET_LENGTH = 16;
+
+/**
+ * HASH_SECRET signs room tokens and salts IP hashes. Outside DEV_MODE a missing or weak secret is a hard error:
+ * a public fallback would let anyone forge room tokens. The Worker turns the error into a 503 ("busy").
+ */
 export function secret(env: Env): string {
-  return env.HASH_SECRET || 'dev-only-value';
+  const s = env.HASH_SECRET;
+  if (isDev(env)) return s || DEV_SECRET;
+  if (!s || s === DEV_SECRET || s.length < MIN_SECRET_LENGTH) {
+    throw new Error(`HASH_SECRET is missing or weak (need ${MIN_SECRET_LENGTH}+ chars): run "npx wrangler secret put HASH_SECRET"`);
+  }
+  return s;
 }
 
 export function num(v: string | undefined, d: number): number {

@@ -46,4 +46,4 @@ client/            Vite app: screens, share card (canvas 1080x1350), rules & pri
 - `client/public/og.png` is a copy of `marketing/og-image.png` (marketing owns the design).
 - `.env` (build time, not committed; copy `.env.example`): `VITE_SITE_URL` (absolute URL used in OG/Twitter tags; update after the first deploy)
   and `VITE_CF_BEACON_TOKEN` (Cloudflare Web Analytics token; empty = off).
-- Never set `DEV_MODE` in production.
+- Never set `DEV_MODE` in production. Without it the Worker refuses to run on a missing/weak `HASH_SECRET` (16+ chars) or a missing `cf-connecting-ip` header and answers 503.

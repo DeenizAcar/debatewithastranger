@@ -1,5 +1,5 @@
 // Fetch router: /ws/lobby, /ws/room/:id, /api/*, /r/:id, static assets.
-import { cleanRef, H, secret, track, type Env, type EventName } from './env';
+import { cleanRef, H, isDev, secret, track, type Env, type EventName } from './env';
 import { dayKey, hashIp, sanitizeCountry } from './moderation';
 
 export { Lobby } from './lobby';
@@ -11,9 +11,14 @@ const CLIENT_EVENTS: ReadonlySet<EventName> = new Set(['page_view', 'card_share'
 type Identity = { ipHash: string; ipHashPrev: string; country: string };
 
 async function identify(req: Request, env: Env, url: URL): Promise<Identity> {
-  let ip = req.headers.get('cf-connecting-ip') || '0.0.0.0';
+  let ip = req.headers.get('cf-connecting-ip');
   // Local testing only: lets several tabs / bots on one machine look like different people.
-  if (env.DEV_MODE === '1' && url.searchParams.get('devip')) ip = `dev:${url.searchParams.get('devip')}`;
+  if (isDev(env) && url.searchParams.get('devip')) ip = `dev:${url.searchParams.get('devip')}`;
+  // No shared fallback identity in production: everyone would look like one person (never matched, banned together).
+  if (!ip) {
+    if (!isDev(env)) throw new Error('cf-connecting-ip header missing');
+    ip = '127.0.0.1';
+  }
   const now = Date.now();
   const s = secret(env);
   const [ipHash, ipHashPrev] = await Promise.all([hashIp(ip, s, dayKey(now)), hashIp(ip, s, dayKey(now - 86_400_000))]);
