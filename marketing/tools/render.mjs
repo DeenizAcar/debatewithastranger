@@ -13,53 +13,66 @@ const cardSite = site ?? 'your-address.workers.dev';
 const browser = process.env.BROWSER ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const work = mkdtempSync(join(tmpdir(), 'das-render-'));
 
-const FOR = '#c8f135';
-const AGAINST = '#ff5d8f';
+// Paper-and-ink theme. Gold is reserved for the single most important accent.
+const PAPER = '#f1e8d3';
+const INK = '#16151a';
+const CRIMSON = '#c4392c';
+const NAVY = '#2b3454';
+const IVORY = '#e8dcc0';
+const GOLD = '#d9a520';
+const RULE = '#cbbd9c';
+const MUTED = '#6f6757';
 
 const page = (w, h, css, body) => `<!doctype html><meta charset="utf-8"><style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:${w}px;height:${h}px;overflow:hidden;background:#121016;color:#f5f2ea;
+html,body{width:${w}px;height:${h}px;overflow:hidden;background:${PAPER};color:${INK};
 font-family:'Segoe UI',system-ui,sans-serif}
-.display{font-family:Bahnschrift,'Segoe UI',sans-serif;font-weight:700;font-stretch:condensed;
-text-transform:uppercase;line-height:1}
+.serif{font-family:Georgia,'Times New Roman',serif;font-weight:700;line-height:1.08}
+.head{display:flex;justify-content:space-between;border-bottom:3px solid ${RULE};padding-bottom:18px;
+letter-spacing:5px;text-transform:uppercase;color:${MUTED}}
+.badge{display:flex;align-items:center;justify-content:center;flex:none;background:${CRIMSON};color:${PAPER};
+transform:rotate(-4deg);box-shadow:10px 10px 0 ${INK}}
+.diamond{display:inline-block;flex:none;width:18px;height:18px;background:${CRIMSON};transform:rotate(45deg)}
+.mark{background:${GOLD};padding:0 14px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 ${css}</style><body>${body}</body>`;
 
 const og = page(1200, 630, `
-.wrap{width:1200px;height:630px;padding:64px 72px;display:flex;flex-direction:column;justify-content:space-between}
-h1{font-size:150px}
-h1 span{color:${FOR}}
-.sub{font-size:38px;color:#bdb7c9}
-.row{display:flex;gap:20px;align-items:center}
-.pill{font-size:44px;padding:14px 30px;border-radius:14px;color:#121016}
-.vs{font-size:34px;color:#8d869c}
-.url{margin-left:auto;font-size:30px;color:#bdb7c9}`,
+.wrap{width:1200px;height:630px;padding:48px 72px;display:flex;flex-direction:column}
+.head{font-size:20px}
+.title{display:flex;align-items:center;gap:48px;margin-top:62px}
+.badge{width:170px;height:170px;font-size:76px}
+h1{font-size:104px}
+.sub{display:flex;align-items:center;gap:22px;margin-top:56px;font-size:34px}
+.row{display:flex;gap:22px;margin-top:auto;align-items:center}
+.pill{font-size:34px;padding:14px 30px;color:${PAPER}}
+.url{margin-left:auto;font-size:28px;color:${MUTED}}`,
 `<div class="wrap">
-<h1 class="display">Debate a<br><span>Stranger</span></h1>
-<p class="sub">Random stranger. Random topic. Random side. Now defend it.</p>
+<div class="head"><span>Random topic. Random side.</span><span>1 vs 1</span></div>
+<div class="title"><div class="badge serif">vs</div><h1 class="serif">Debate a<br>Stranger</h1></div>
+<div class="sub"><i class="diamond"></i><span>You don't pick the side. <b class="mark">Defend it anyway.</b></span></div>
 <div class="row">
-<div class="pill display" style="background:${FOR}">You: For</div>
-<div class="vs display">vs</div>
-<div class="pill display" style="background:${AGAINST}">Them: Against</div>
+<div class="pill serif" style="background:${CRIMSON}">You: For</div>
+<div class="pill serif" style="background:${NAVY}">Them: Against</div>
 ${site ? `<div class="url">${site}</div>` : ''}
 </div></div>`);
 
 const card = ({ topic, role, result }) => {
-  const color = role === 'FOR' ? FOR : AGAINST;
+  const color = role === 'FOR' ? CRIMSON : NAVY;
   return page(1080, 1350, `
-.wrap{width:1080px;height:1350px;padding:80px;display:flex;flex-direction:column}
-.brand{font-size:44px;color:#8d869c;letter-spacing:2px}
-.label{margin-top:110px;font-size:42px;color:#bdb7c9}
-.topic{margin-top:24px;font-size:112px;line-height:1.05}
-.role{margin-top:56px;align-self:flex-start;font-size:56px;padding:18px 36px;border-radius:16px;color:#121016;background:${color}}
-.result{margin-top:auto;padding-top:40px;font-size:${result.length > 8 ? 140 : 190}px;color:${color}}
-.foot{margin-top:56px;border-top:3px solid #34303f;padding-top:40px;font-size:42px;display:flex;flex-direction:column;gap:8px}
-.foot b{font-size:50px}`,
+.wrap{width:1080px;height:1350px;padding:72px 80px;display:flex;flex-direction:column}
+.head{font-size:28px}
+.label{display:flex;align-items:center;gap:22px;margin-top:84px;font-size:42px}
+.topic{margin-top:36px;font-size:96px}
+.role{margin-top:56px;align-self:flex-start;font-size:50px;padding:16px 34px;color:${PAPER};background:${color};box-shadow:10px 10px 0 ${INK}}
+.result{margin-top:auto;align-self:flex-start;font-size:${result.length > 8 ? 96 : 150}px}
+.foot{margin-top:64px;background:${IVORY};border-top:4px solid ${INK};padding:34px 36px;font-size:36px;display:flex;flex-direction:column;gap:8px}
+.foot b{font-size:46px}`,
   `<div class="wrap">
-<div class="brand display">Debate a Stranger</div>
-<div class="label">I had to defend this:</div>
-<div class="topic display">${topic}</div>
-<div class="role display">I was ${role}</div>
-<div class="result display">${result}</div>
+<div class="head"><span>Debate a Stranger</span><span>1 vs 1</span></div>
+<div class="label"><i class="diamond"></i><span>I had to defend this:</span></div>
+<div class="topic serif">${topic}</div>
+<div class="role serif">I was ${role}</div>
+<div class="result serif"><span class="mark">${result}</span></div>
 <div class="foot"><span>Your turn. You don't pick the side.</span><b>${cardSite}</b></div>
 </div>`);
 };
