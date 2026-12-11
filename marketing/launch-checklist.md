@@ -4,7 +4,7 @@ Saatler Türkiye saati. Site 11 Aralık itibarıyla henüz yazılmadı; Gün 1, 
 
 ## Gün 0 (site hazırlanırken)
 
-- [ ] X profili: profil fotoğrafı, kapak, tek satır bio (ör. `i make strangers argue`), website alanına site linki, doğum tarihini gizle. Eski postları silme.
+- [ ] X profili: profil fotoğrafı, kapak, tek satır bio (ör. `i make strangers argue`), website alanına site linki. Eski postları silme.
 - [ ] 2-3 arkadaşa lansman tweet'ini alıntılamalarını önceden sor (takipçi az olduğu için ilk itme bu).
 - [ ] Reddit: hesabın yaşı ve karması yeterli mi bak; normal yorumlarla karma topla.
 - [ ] Hacker News hesabı var mı bak.

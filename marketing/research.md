@@ -9,7 +9,6 @@
 - [ ] Profil fotoğrafı ve kapak (şu an ikisi de boş)
 - [ ] Tek satır İngilizce bio, "website" alanında site linki (`?ref=xbio`)
 - [ ] Lansman tweet'i sabitlenmiş
-- [ ] **Doğum tarihi gizlenmiş** (profilde görünüyor; yabancılarla sohbet sitesi yaptığın anda profiline yabancılar bakacak)
 
 ## Link tıklamasını artırmak
 
