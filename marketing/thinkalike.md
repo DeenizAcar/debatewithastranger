@@ -4,9 +4,10 @@ Canlı: https://thinkalike.debateastranger.workers.dev (site İngilizce; kod ayr
 
 ## Paylaşmadan önce
 
+- [ ] Oyun sonu sohbeti canlıda olmalı (metinler ondan söz ediyor) ve sitedeki "No chat" ifadeleri ile gizlilik sayfası güncellenmiş olmalı (sohbet 30 gün saklanır).
 - [ ] Telefonla iki ayrı internetten bir tam oyun oyna. Canlıda iki ayrı cihazla eşleşme henüz denenmedi.
 - [ ] Siteyi bir kez `?ref=test` ile aç, sonra `thinkalike` klasöründe `npm run stats` ile `test` satırını gör.
-- [ ] Ekran kaydı al (10-15 sn): soru, iki cevabın açılması, "Same!", sonuç. Linkin görsel önizlemesi yok, tweet'e mutlaka video ya da sonuç kartı ekle.
+- [ ] Ekran kaydı al (10-15 sn): soru, iki cevabın açılması, "Same!", sonuç. Link önizleme görseli var, ama tweet'e video ya da sonuç kartı eklemek daha iyi.
 - [ ] Debate tweet'iyle aynı anda atma; ayrı bir günde, kendi tweet'i olsun.
 
 ## Kanal etiketleri
@@ -51,7 +52,7 @@ https://thinkalike.debateastranger.workers.dev/?ref=x
 ### İlk yanıt
 
 ```
-no chat, no sign-up, nothing to type. if nobody else is online after 12 seconds you play against the crowd, and it says so.
+no sign-up. if you both want to, a chat opens at the end. if nobody else is online after 12 seconds you play against the crowd, and it says so.
 ```
 
 ### Türkçe (ayrı günde)
@@ -117,7 +118,7 @@ Metin:
 ```
 You press one button and get matched with a random person. You both get the same 10 questions with two answers each (cats or dogs, window or aisle, toilet paper over or under), 8 seconds per question. After each one you see both answers and what everyone else picked, and at the end you get a score out of 10.
 
-There is no chat and nothing to type, on purpose: nothing from strangers to moderate. No sign-up. If nobody else is online you play against the most common answers, and it is clearly labeled.
+The game itself is taps only. At the end, if you both want to, a chat opens; chats are stored for 30 days. No sign-up. If nobody else is online you play against the most common answers, and it is clearly labeled.
 
 https://thinkalike.debateastranger.workers.dev/?ref=reddit-sp
 
