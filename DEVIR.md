@@ -21,7 +21,7 @@ Same Second beklemede.
 **Gelişmeler**
 - Think Alike YAYINDA: https://thinkalike.debateastranger.workers.dev (gizli depo `DeenizAcar/thinkalike`, sürüm `c4e9d366`). Canlıda gerçek iki kişi eşleşmesi denenmedi (iki ayrı ağ gerekir). Eksik: og:image, iletişim adresi/geri bildirim kutusu.
 - Think Alike og:image + iletişim adresi yayında (`8961fcd6`); paylaşım metinleri hazır: `marketing/thinkalike.md` (`1438f39`), paylaşılmadı. Paylaşmadan önce: iki ayrı ağdan canlı tur ve `?ref=test` sayaç kontrolü.
-- Past debates BİTTİ, yayın bekliyor (`1d28409`, aşağıda "Açık işler", yayın adımları orada).
+- Past debates YAYINDA (`ea99a6dd`). Sıradaki: 2. iş (konular + ilk ekran).
 - 2. iş BİTTİ, yayın bekliyor: konular yenilendi + ilk ekranda "How it works" (aşağıda).
 
 ## Durum
@@ -47,7 +47,8 @@ Same Second beklemede.
 - Ana sayfada başlığın altında "How it works": 3 adım (rastgele ifade ve taraf, gerçek görüşün olmak zorunda değil; 2 dk yazışma; ikiniz de oy verirsiniz) ve bir örnek.
 - Denendi: 80 test, tip kontrolü, build; yerelde mobil görünüm ve iki sekme eşleşmesinde yeni konu geldi. Yayın: D1 göçü yok, normal yayın.
 
-### YAYIN BEKLİYOR (2026-12-12): Past debates (geçmiş tartışmalar, sohbet, rövanş)
+### YAYINDA (2026-12-12, `ea99a6dd`, commit `1d28409`): Past debates (geçmiş tartışmalar, sohbet, rövanş)
+- Canlıda denendi: sayfalar 200, davetle tartışma, anahtar, "Online now", sohbet isteği, kabul, sohbet mesajı (hepsi `?ref=test`, "Deploy check" mesajlı). Tarayıcıda "Past debates (1)" kaydı aynı commit ile yerelde doğrulandı. İki ayrı cihazla arayüzden deneme yapılmadı.
 - Ana sayfada "Past debates (N)" düğmesi. Liste yalnız tarayıcıda (`das.history`, 30 gün, en çok 30 tartışma, tartışma başına 120 mesaj): konu, taraf, sonuç, ülke, saat, mesajlar. Tek silme ve hepsini silme onaylı.
 - Her insan-insan tartışmasında oda yeni `Contacts` Durable Object'inden (tek örnek, `src/contacts.ts`) iki rastgele anahtar alır, her oyuncuya kendi anahtarı (`contact` mesajı). Sunucuda yalnız iki anahtar + konu tutulur (IP/hash yok), 30 gün sonra silinir.
 - Geçmişi olan tarayıcı sayfa açıkken tek WebSocket açar (`/ws/contacts`) ve anahtarlarını bildirir; "Online now" = karşı tarafın sayfası şu an açık. Liste açıkken 30 sn'de bir durum sorusu aynı soket üzerinden (HTTP isteği değil).
