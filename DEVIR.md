@@ -19,7 +19,7 @@ Yönetim sohbeti saatte bir kendini uyandırır: canlı site, `npm run stats`, `
 Same Second beklemede.
 
 **Gelişmeler**
-- 2026-12-12 18:15: kullanıcı Same Second yayınını istedi; yayın ve paylaşım metni görevleri verildi. Room for Four zaten yayında.
+- 2026-12-12 18:15: kullanıcı Same Second yayınını istedi; yayın ve paylaşım metni görevleri verildi. Room for Four zaten yayında. Same Second YAYINDA (18:18): https://samesecond.debateastranger.workers.dev (depo DeenizAcar/samesecond).
 - Room for Four (kullanıcı istedi): `C:\GitHub\roomforfour`, 4 kişilik yalnız sohbet; kadın/erkek/karışık oda, 1 kişiyle açılır, cinsiyet seçilir, ülke+cinsiyet görünür. Geliştirme sohbeti yapıyor; kullanıcı "yayınla" dedi, yayın sohbetine verildi. YAYINDA (2026-12-12): https://roomforfour.debateastranger.workers.dev (`b70b22d`, sürüm f500af00); ayrıntı o deponun DEVIR.md dosyasında.
 - 2026-12-12 öğleden sonra: TwoStrangers klon akımı araştırıldı. Öneri kullanıcıya sunuldu, cevap bekliyor: ayrı, yalnız sohbet sitesi; oda 2 kişiyle açılıp 4e dolar; cinsiyet ve ülke katı değil tercih. Onaysız yapılmaz.
 - Think Alike aşama 1 (otomatik sohbet + skor bandı, `b4c8f48`) ve aşama 2 (Past matches, `1d59b8c`) yayında. Sorular sırasında kopma hâlâ oyunu bitiriyor. Kullanıcı adı paylaşımı kararı kullanıcıda.
