@@ -2,6 +2,22 @@
 
 Son güncelleme: 2026-12-12 sabah. Güncel kod: `main`.
 
+## OTONOM ÇALIŞMA (2026-12-12, kullanıcı evde değil, girdi gerektirmeden sürsün)
+Yönetim sohbeti saatte bir kendini uyandırır: canlı site, `npm run stats`, `npm run feedback`, alt sohbetler; sonra sıradaki işi verir ve bu dosyayı günceller.
+
+**Kullanıcının onayları**
+- Debate: hata düzeltme, konular, açıklamalar ve aşağıdaki yeni özellik testler geçince sormadan yayınlanır. Canlı bozulursa önceki sürüme dönülür (`npx wrangler rollback`).
+- Think Alike (`C:\GitHub\thinkalike`): yayınlanır, aynı Cloudflare hesabı, `workers.dev`, GitHub'da GİZLİ depo.
+- YOK: para/ücretli plan/alan adı, tweet ya da başka paylaşım (yalnız metin hazırlanır), AI modeli değişikliği, veri silme. Gizlilik metni yalnız yeni özelliği dürüstçe anlatmak için güncellenir.
+- İki site aynı ücretsiz limiti paylaşır (günde 100k istek): tüketimi izle, yaklaşırsa kullanıcıya yaz.
+
+**Sıra**
+1. Debate "Past debates" (kullanıcı isteği): geçmiş tartışmalar listesi, karşıdakinin çevrimiçi olup olmadığı, "Chat" ve "Rematch" düğmeleri. Yönetim kararları: geçmiş yalnız tarayıcıda (30 gün, silme onaylı); sohbet/rövanş ancak karşı taraf kabul ederse; engelle/kaldır; aynı filtre ve rapor; AI rakipte düğme yok; kimlik bilgisi gösterilmez.
+2. Geri bildirim: daha eğlenceli/tartışmalı konular, ilk ekranda daha açık anlatım.
+3. Think Alike yayını.
+4. Think Alike paylaşım metinleri (`marketing/`, paylaşılmaz).
+Same Second beklemede.
+
 ## Durum
 - Canlı: https://debate.debateastranger.workers.dev (Cloudflare Workers + Durable Objects + D1).
 - Yayında: kağıt teması, AGREE/DISAGREE, 2 dk tartışma, tam ekran yerleşim, ülke bayrakları, tüm tartışmaların 30 gün kaydı (D1 `debate-chatlog`).
