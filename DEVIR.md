@@ -20,6 +20,7 @@ Same Second beklemede.
 
 **Gelişmeler**
 - Think Alike YAYINDA: https://thinkalike.debateastranger.workers.dev (gizli depo `DeenizAcar/thinkalike`, sürüm `c4e9d366`). Canlıda gerçek iki kişi eşleşmesi denenmedi (iki ayrı ağ gerekir). Eksik: og:image, iletişim adresi/geri bildirim kutusu.
+- Think Alike og:image + iletişim adresi yayında (`8961fcd6`); paylaşım metinleri hazır: `marketing/thinkalike.md` (`1438f39`), paylaşılmadı. Paylaşmadan önce: iki ayrı ağdan canlı tur ve `?ref=test` sayaç kontrolü.
 - Past debates: Geliştirme üzerinde çalışıyor.
 
 ## Durum
