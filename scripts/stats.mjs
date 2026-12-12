@@ -16,7 +16,7 @@ const DAY_MS = 86_400_000;
 const TR_OFFSET_MS = 3 * 3_600_000; // Turkey: UTC+3 all year, same as trDay() in src/env.ts
 
 export const FUNNEL = ['page_view', 'queue_join', 'match', 'ai_match', 'debate_finish', 'card_share'];
-const OTHER = ['invite_create', 'invite_join', 'report', 'ban', 'feedback'];
+const OTHER = ['invite_create', 'invite_join', 'report', 'ban', 'feedback', 'ai_call'];
 
 /** First day (YYYY-MM-DD, Turkey time) of a `days`-long window ending today. */
 export function sinceDay(now, days) {
@@ -65,7 +65,7 @@ export function formatStats(rows) {
     out.push(`| ${day} | ${ref} | ${FUNNEL.map((e) => m.get(e) ?? 0).join(' | ')} |`);
   }
   const days = [...new Set(rows.map((r) => r.day))];
-  out.push('', '| Tarih | Davet oluşturma | Davetten katılan | Rapor | Ban | Geri bildirim |', '|---|---|---|---|---|---|');
+  out.push('', '| Tarih | Davet oluşturma | Davetten katılan | Rapor | Ban | Geri bildirim | AI çağrısı (~2,5 nöron) |', '|---|---|---|---|---|---|---|');
   for (const d of days) out.push(`| ${d} | ${OTHER.map((e) => other.get(d)?.get(e) ?? 0).join(' | ')} |`);
   if (countries.size) {
     out.push('', '| Ülke | Ziyaret |', '|---|---|');

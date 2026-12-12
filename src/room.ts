@@ -8,6 +8,7 @@ import { logEnd, logMessage, logResult, logStart } from './chatlog';
 import { H, num, secret, track, type Env } from './env';
 import { assignRoles, RateWindow, resolveVotes, toAbsVote, type AbsVote } from './matchmaker';
 import { filterMessage, LIMITS, sanitizeCountry, verifyRoomToken } from './moderation';
+import { dueAway, GRACE_MS, HOST_RETURN_MS, missed, newKey, noAway, remember, wakeAt, type Away, type LoggedMsg } from './presence';
 import { TYPING_INTERVAL_MS, VOTE_SECONDS, type ClientRoomMsg, type EndReason, type Role, type ServerMsg } from './protocol';
 
 type Slot = 0 | 1;
@@ -28,11 +29,18 @@ type RoomState = {
   reported: [boolean, boolean];
   /** The debate phase started and its row is in the chat log (see chatlog.ts). */
   logged?: boolean;
+  /** Reported to the Lobby as an open debate (for the online count). */
+  live?: boolean;
   /** AI debates only: the conversation so far, bot messages sent, and the opening made at init. */
   ai?: { history: Turn[]; replies: number; opening: string };
+  /** Resume keys per slot (sent to each player as 'seat'), away deadlines, recent messages for the replay. */
+  keys?: [string | null, string | null];
+  away?: Away;
+  log?: LoggedMsg[];
 };
 
-type Attachment = { slot: Slot };
+/** replaced: a newer socket took this slot over (reconnect); its close is not a walk-out. */
+type Attachment = { slot: Slot; replaced?: boolean };
 
 const other = (s: Slot): Slot => (s === 0 ? 1 : 0);
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -58,6 +66,11 @@ export class Room extends DurableObject<Env> {
 
   private async save(): Promise<void> {
     if (this.state) await this.ctx.storage.put('s', this.state);
+  }
+
+  /** One alarm covers both the phase end and any away deadline. */
+  private async schedule(st: RoomState): Promise<void> {
+    await this.ctx.storage.setAlarm(wakeAt(st.phaseEndsAt, st.away));
   }
 
   private socket(slot: Slot): WebSocket | undefined {
@@ -94,6 +107,7 @@ export class Room extends DurableObject<Env> {
       };
       if (st.mode === 'ai') {
         // The bot's opening doubles as a check that the AI works: if it doesn't, the person stays in the queue.
+        track(this.env, this.ctx, 'ai_call', '', '');
         const opening = await botReply(this.env, st.topic, st.roles[1], []);
         if (!opening) return new Response('ai unavailable', { status: 503 });
         st.players[1] = { ipHash: '', country: AI_COUNTRY, ref: '' };
@@ -107,6 +121,8 @@ export class Room extends DurableObject<Env> {
     }
 
     if (url.pathname !== '/ws') return new Response('not found', { status: 404 });
+    const resume = url.searchParams.get('resume');
+    if (resume) return this.resume(resume, Number(url.searchParams.get('since')) || 0);
     const st = await this.load();
     if (!st || st.phase !== 'waiting') return new Response('expired', { status: 410 });
 
@@ -129,8 +145,19 @@ export class Room extends DurableObject<Env> {
       ref: req.headers.get(H.ref) || '',
     };
     if (st.mode === 'invite' && slot === 1) track(this.env, this.ctx, 'invite_join', st.players[1]!.ref, st.players[1]!.country);
+    const key = newKey();
+    st.keys = st.keys ?? [null, null];
+    st.keys[slot] = key;
+    queueMicrotask(() => this.send(slot, { t: 'seat', key }));
 
-    if (st.used[0] && st.used[1]) {
+    const hostAway = st.mode === 'invite' && slot === 1 && (st.away?.[0] ?? null) !== null;
+    if (hostAway) {
+      // The host left the page to send the link and isn't back yet: give them a minute; reveal starts when they return.
+      st.away![0] = Date.now() + HOST_RETURN_MS;
+      await this.save();
+      await this.schedule(st);
+      queueMicrotask(() => this.send(1, { t: 'peer', away: true, graceMs: HOST_RETURN_MS }));
+    } else if (st.used[0] && st.used[1]) {
       await this.startReveal(st);
     } else {
       await this.save();
@@ -141,12 +168,24 @@ export class Room extends DurableObject<Env> {
 
   // ---------- phases ----------
 
+  /** Tell the Lobby a debate opened or closed (online count). Never breaks the room. */
+  private tellLobby(path: '/room-live' | '/room-done', body: object): void {
+    try {
+      const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby'));
+      this.ctx.waitUntil(lobby.fetch(`https://lobby${path}`, { method: 'POST', body: JSON.stringify(body) }).catch((e) => console.error('lobby notify failed', e)));
+    } catch (e) {
+      console.error('lobby notify failed', e);
+    }
+  }
+
   private async startReveal(st: RoomState): Promise<void> {
     const revealMs = num(this.env.REVEAL_SECONDS, 5) * 1000;
+    st.live = true;
+    this.tellLobby('/room-live', { id: this.ctx.id.toString(), people: st.mode === 'ai' ? 1 : 2 });
     st.phase = 'reveal';
     st.phaseEndsAt = Date.now() + revealMs;
     await this.save();
-    await this.ctx.storage.setAlarm(st.phaseEndsAt);
+    await this.schedule(st);
     // Send after the 101 response so the client socket is open.
     queueMicrotask(() => {
       for (const s of [0, 1] as const) {
@@ -169,6 +208,19 @@ export class Room extends DurableObject<Env> {
     const st = await this.load();
     if (!st) return;
     const now = Date.now();
+    const gone = st.phase === 'waiting' || st.phase === 'reveal' || st.phase === 'debate' ? dueAway(st.away, now) : null;
+    if (gone !== null) {
+      if (st.phase !== 'waiting') return this.earlyEnd(st, gone, 'drop');
+      if (st.used[other(gone)] && st.mode === 'invite') {
+        // The friend is in, the host never came back.
+        this.send(other(gone), { t: 'cancelled' });
+        return this.finish();
+      }
+      // Host away with no friend (any more): the invite simply expires at the phase end.
+      st.away![gone] = st.phaseEndsAt;
+      await this.save();
+    }
+    if (now < st.phaseEndsAt - 50) return this.schedule(st);
     switch (st.phase) {
       case 'waiting':
         // Someone never showed up: cancel; the connected player goes back to the queue.
@@ -188,15 +240,16 @@ export class Room extends DurableObject<Env> {
           countries: [st.players[0]?.country ?? 'XX', st.players[1]?.country ?? 'XX'],
         });
         await this.save();
-        await this.ctx.storage.setAlarm(st.phaseEndsAt);
+        await this.schedule(st);
         for (const s of [0, 1] as const) this.send(s, { t: 'start', endsAt: st.phaseEndsAt });
         if (st.ai) void this.botTurn(st.ai.opening);
         return;
       case 'debate':
         st.phase = 'vote';
         st.phaseEndsAt = now + VOTE_SECONDS * 1000;
+        st.away = noAway(); // a dropped player can still come back and vote, but nobody waits for them
         await this.save();
-        await this.ctx.storage.setAlarm(st.phaseEndsAt);
+        await this.schedule(st);
         if (st.logged) logEnd(this.env, this.ctx, { id: this.ctx.id.toString(), endedAt: now, reason: 'time' });
         for (const s of [0, 1] as const) {
           this.send(s, { t: 'end', reason: 'time', voteEndsAt: st.phaseEndsAt });
@@ -228,7 +281,7 @@ export class Room extends DurableObject<Env> {
     } else {
       this.send(opp, { t: 'end', reason });
       // Walking out mid-debate forfeits: the one who stayed wins (and gets a share card).
-      if (st.phase === 'debate') this.send(opp, { t: 'result', outcome: 'win', topic: st.topic, role: st.roles[opp], forfeit: true });
+      if (st.phase === 'debate') this.send(opp, { t: 'result', outcome: 'win', topic: st.topic, role: st.roles[opp], forfeit: true, dropped: reason === 'drop' });
       if (st.phase === 'debate' && st.logged) {
         const id = this.ctx.id.toString();
         logEnd(this.env, this.ctx, { id, endedAt: Date.now(), reason, by: slot });
@@ -242,6 +295,7 @@ export class Room extends DurableObject<Env> {
 
   private async finish(): Promise<void> {
     if (this.nudge !== undefined) clearTimeout(this.nudge);
+    if (this.state?.live) this.tellLobby('/room-done', { id: this.ctx.id.toString() });
     if (this.state) this.state.phase = 'done';
     for (const ws of this.ctx.getWebSockets()) {
       try {
@@ -276,6 +330,7 @@ export class Room extends DurableObject<Env> {
         this.botAgain = false;
         const started = Date.now();
         this.send(0, { t: 'typing' });
+        if (text === null) track(this.env, this.ctx, 'ai_call', '', '');
         const reply = text ?? (await botReply(this.env, st.topic, st.roles[1], st.ai.history));
         text = null;
         if (reply) {
@@ -291,6 +346,7 @@ export class Room extends DurableObject<Env> {
           this.send(0, { t: 'msg', from: 'them', text: reply, ts: now });
           st.ai.history = [...st.ai.history, { bot: true, text: reply }].slice(-HISTORY_KEEP);
           st.ai.replies++;
+          st.log = remember(st.log, { slot: 1, text: reply, ts: now });
           await this.save();
           if (st.logged) logMessage(this.env, this.ctx, { id: this.ctx.id.toString(), ts: now, slot: 1, text: reply });
         }
@@ -309,6 +365,52 @@ export class Room extends DurableObject<Env> {
       const h = this.state?.ai?.history ?? [];
       if (this.state?.phase === 'debate' && !(h.length >= 2 && h[h.length - 1]!.bot && h[h.length - 2]!.bot)) void this.botTurn();
     }, NUDGE_MS);
+  }
+
+  // ---------- reconnect ----------
+
+  private async resume(key: string, since: number): Promise<Response> {
+    const st = await this.load();
+    if (!st || st.phase === 'done') return new Response('expired', { status: 410 });
+    const slot = st.keys?.[0] === key ? 0 : st.keys?.[1] === key ? 1 : null;
+    if (slot === null) return new Response('forbidden', { status: 403 });
+    for (const old of this.ctx.getWebSockets(`s${slot}`)) {
+      old.serializeAttachment({ slot, replaced: true } satisfies Attachment);
+      try {
+        old.close(4000, 'replaced');
+      } catch {
+        /* already closed */
+      }
+    }
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    this.ctx.acceptWebSocket(server, [`s${slot}`]);
+    server.serializeAttachment({ slot } satisfies Attachment);
+    const wasAway = (st.away?.[slot] ?? null) !== null;
+    if (st.away) st.away[slot] = null;
+    const startNow = st.phase === 'waiting' && st.used[0] && st.used[1];
+    if (startNow) {
+      await this.startReveal(st); // the invite host is back and the friend is waiting
+    } else {
+      await this.save();
+      await this.schedule(st);
+    }
+    queueMicrotask(() => {
+      if (startNow) return; // the reveal message is on its way
+      const opp = st.players[other(slot)];
+      const phase = st.phase === 'done' ? 'vote' : st.phase;
+      this.send(slot, {
+        t: 'resumed',
+        phase,
+        endsAt: st.phaseEndsAt,
+        now: Date.now(),
+        info: opp && st.phase !== 'waiting' ? { topic: st.topic, role: st.roles[slot], opponentCountry: opp.country, opponentId: opp.ipHash, ai: st.mode === 'ai' } : undefined,
+      });
+      for (const m of missed(st.log, since, slot)) this.send(slot, { t: 'msg', ...m });
+      if (st.phase === 'waiting' && st.mode === 'invite' && slot === 0) this.send(0, { t: 'waiting_friend', expiresAt: st.phaseEndsAt });
+      if (wasAway && st.phase !== 'waiting') this.send(other(slot), { t: 'peer', away: false });
+    });
+    return new Response(null, { status: 101, webSocket: client });
   }
 
   // ---------- WebSocket (hibernation API) ----------
@@ -342,6 +444,8 @@ export class Room extends DurableObject<Env> {
         if (!lim.sec.hit(now) || !lim.min.hit(now)) return this.send(slot, { t: 'err', code: 'rate' });
         this.send(slot, { t: 'msg', from: 'me', text: f.text, ts: now });
         this.send(other(slot), { t: 'msg', from: 'them', text: f.text, ts: now });
+        st.log = remember(st.log, { slot, text: f.text, ts: now });
+        if (!st.ai) await this.save();
         if (st.logged) logMessage(this.env, this.ctx, { id: this.ctx.id.toString(), ts: now, slot, text: f.text });
         if (st.ai) {
           st.ai.history = [...st.ai.history, { bot: false, text: f.text }].slice(-HISTORY_KEEP);
@@ -390,10 +494,28 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  async webSocketClose(ws: WebSocket): Promise<void> {
+  async webSocketClose(ws: WebSocket, code?: number): Promise<void> {
+    try {
+      ws.close(code === undefined || code === 1005 || code === 1006 ? 1000 : code, 'bye'); // finish the close handshake now
+    } catch {
+      /* already closed */
+    }
+    const att = ws.deserializeAttachment() as Attachment | null;
+    if (!att || att.replaced) return; // a reconnect replaced this socket
     const st = await this.load();
     if (!st || st.phase === 'done' || st.phase === 'vote') return;
-    const { slot } = ws.deserializeAttachment() as Attachment;
+    const { slot } = att;
+    if (this.socket(slot)) return; // still connected through another socket
+    if (st.keys?.[slot] && (st.phase !== 'waiting' || (st.mode === 'invite' && slot === 0))) {
+      // Not a walk-out yet: hold the seat. A real Leave/Skip arrives as a message, not as a close.
+      // An invite host waiting for their friend keeps the room until the link expires (they're off sending it).
+      st.away = st.away ?? noAway();
+      st.away[slot] = st.phase === 'waiting' ? st.phaseEndsAt : Date.now() + GRACE_MS;
+      await this.save();
+      await this.schedule(st);
+      if (st.phase !== 'waiting') this.send(other(slot), { t: 'peer', away: true, graceMs: GRACE_MS });
+      return;
+    }
     if (st.phase === 'waiting' && st.mode === 'invite' && slot === 1) {
       // The friend bailed before the debate: let someone else use the link.
       st.used[1] = false;
@@ -405,6 +527,6 @@ export class Room extends DurableObject<Env> {
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
-    await this.webSocketClose(ws);
+    await this.webSocketClose(ws, 1011);
   }
 }

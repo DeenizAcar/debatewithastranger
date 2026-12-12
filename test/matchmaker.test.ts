@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   assignRoles,
   compatible,
-  estimateOnline,
+  onlineNow,
   findMatch,
   pickTopic,
   pushRecent,
@@ -95,8 +95,9 @@ describe('rate limits & online', () => {
     expect(w.hit(20)).toBe(false);
     expect(w.hit(1001)).toBe(true);
   });
-  it('online estimate counts recent matches twice', () => {
-    expect(estimateOnline(3, [0, 1000, -999_999], 2000, 120_000)).toBe(7);
+  it('online count: queue plus people in open debates, stale rooms dropped', () => {
+    expect(onlineNow(3, [{ people: 2, at: 0 }, { people: 1, at: 1000 }, { people: 2, at: -999_999 }], 2000, 300_000)).toBe(6);
+    expect(onlineNow(0, [], 0, 300_000)).toBe(0);
   });
 });
 

@@ -48,7 +48,7 @@ export function num(v: string | undefined, d: number): number {
   return Number.isFinite(n) && n > 0 ? n : d;
 }
 
-export type EventName = 'page_view' | 'queue_join' | 'match' | 'debate_finish' | 'card_share' | 'invite_create' | 'invite_join' | 'report' | 'ban' | 'ai_match' | 'feedback';
+export type EventName = 'page_view' | 'queue_join' | 'match' | 'debate_finish' | 'card_share' | 'invite_create' | 'invite_join' | 'report' | 'ban' | 'ai_match' | 'feedback' | 'ai_call';
 
 /** Anything that can keep a background promise alive: a DO's ctx or a Worker's ExecutionContext. */
 export type Bg = { waitUntil(p: Promise<unknown>): void };

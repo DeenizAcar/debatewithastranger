@@ -35,8 +35,11 @@ export function renderQueue(o: Opts) {
     setStatus(text: string) {
       status.textContent = text;
     },
-    setAi(on: boolean) {
-      aiNote.hidden = !on;
+    setAi(on: boolean, resting = false) {
+      aiNote.textContent = resting
+        ? 'AI opponents are resting for today. Waiting for a real person…'
+        : 'No one around after 20 seconds? You’ll debate an AI while you wait, clearly labeled. A real person always comes first.';
+      aiNote.hidden = !on && !resting;
     },
     showRelax() {
       relax.hidden = false;

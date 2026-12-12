@@ -3,11 +3,13 @@ import type { Prefs } from '../store';
 import { footer } from '../feedback';
 import { h, masthead, sec, titleRow } from '../ui';
 
+/** Filled in and refreshed by main.ts (goHome) with the live online count. */
+export const LIVE_COUNT_CLASS = 'live-count';
+
 type Opts = {
   prefs: Prefs;
   /** Current win streak (only shown from 2). */
   streak: number;
-  online: number | null;
   invited: boolean;
   onStart: (p: { gender: Gender; pref: Pref }) => void;
   onChallenge: (p: { gender: Gender; pref: Pref }) => void;
@@ -64,7 +66,7 @@ export function renderHome(o: Opts): HTMLElement {
   return h(
     'main',
     { class: 'screen home' },
-    masthead(o.invited ? 'A challenge' : 'Text debates'),
+    masthead(h('span', { class: LIVE_COUNT_CLASS }, o.invited ? 'A challenge' : 'Text debates')),
     titleRow('VS', 'Debate a Stranger', 'One topic. Opposite sides. Two minutes.'),
     o.invited
       ? h('p', { class: 'tagline' }, h('strong', {}, 'A friend challenged you to a debate. '), 'Random topic, random side. Defend it.')
@@ -91,7 +93,6 @@ export function renderHome(o: Opts): HTMLElement {
     ),
     o.invited ? null : h('button', { class: 'btn', onclick: go(o.onChallenge) }, 'Challenge a friend'),
     o.streak >= 2 ? h('p', { class: 'streak' }, `You’re on ${o.streak} wins in a row.`) : null,
-    o.online !== null && o.online >= 10 ? h('p', { class: 'online' }, h('span', { class: 'dot' }), `${o.online.toLocaleString('en')} people debating now`) : null,
     footer(),
   );
 }

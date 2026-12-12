@@ -14,7 +14,7 @@ const DAY_MS = 86_400_000;
 export type Side = 'agree' | 'disagree';
 export const sideOf = (r: Role): Side => (r === 'pro' ? 'agree' : 'disagree');
 
-/** How a logged debate ended: 'time' = the clock ran out, 'skip' / 'left' = someone walked out. */
+/** How a logged debate ended: 'time' = the clock ran out, 'skip' / 'left' = someone walked out, 'drop' = a connection dropped and didn't come back. */
 export type LogEnd = EndReason;
 
 export function retentionDays(env: Env): number {

@@ -6,7 +6,8 @@ export type Pref = 'any' | 'same'; // 'same' only valid when gender !== 'x'
 export type Role = 'pro' | 'con';
 export type VoteChoice = 'me' | 'them' | 'draw';
 export type Outcome = 'win' | 'lose' | 'draw' | 'disagree';
-export type EndReason = 'time' | 'left' | 'skip';
+/** 'drop' = the connection dropped and didn't come back within the grace period. */
+export type EndReason = 'time' | 'left' | 'skip' | 'drop';
 
 export const MAX_MSG_LEN = 500;
 export const FEEDBACK_MAX_LEN = 500;
@@ -33,7 +34,8 @@ export type ErrCode = 'rate' | 'filtered' | 'invalid' | 'full' | 'expired';
 
 export type ServerMsg =
   /** ai: if nobody turns up within AI_WAIT_MS, this person will debate the (labeled) AI. */
-  | { t: 'queue'; online: number; ai?: boolean }
+  /** aiResting: there is an AI, but today's AI debates are used up (only people now). */
+  | { t: 'queue'; online: number; ai?: boolean; aiResting?: boolean }
   | { t: 'matched'; roomId: string; token: string; ai?: boolean }
   | { t: 'waiting_friend'; expiresAt: number }
   | {
@@ -49,10 +51,23 @@ export type ServerMsg =
       now: number;
     }
   | { t: 'start'; endsAt: number }
+  /** Sent right after joining: reconnect to this room with ?resume=<key> if the socket drops. */
+  | { t: 'seat'; key: string }
+  /** After a reconnect: where the room is now (missed messages follow as normal 'msg'). */
+  | {
+      t: 'resumed';
+      phase: 'waiting' | 'reveal' | 'debate' | 'vote';
+      endsAt: number;
+      now: number;
+      info?: { topic: string; role: Role; opponentCountry: string; opponentId: string; ai: boolean };
+    }
+  /** The other player's connection dropped (away) or came back. graceMs: how long the room waits for them. */
+  | { t: 'peer'; away: boolean; graceMs?: number }
   | { t: 'msg'; from: 'me' | 'them'; text: string; ts: number }
   | { t: 'typing' }
   | { t: 'end'; reason: EndReason; voteEndsAt?: number }
-  | { t: 'result'; outcome: Outcome; topic: string; role: Role; forfeit?: boolean }
+  /** forfeit: the opponent walked out; dropped: ...because their connection dropped and didn't come back. */
+  | { t: 'result'; outcome: Outcome; topic: string; role: Role; forfeit?: boolean; dropped?: boolean }
   | { t: 'cancelled' } // opponent never showed up: go back to the queue
   | { t: 'reported' }
   | { t: 'err'; code: ErrCode }

@@ -97,7 +97,7 @@ function badge(ctx: CanvasRenderingContext2D, x: number, y: number, size: number
   ctx.restore();
 }
 
-export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; site: string; country?: string; ai?: boolean; streak?: number; flag?: CanvasImageSource | null }): HTMLCanvasElement {
+export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; dropped?: boolean; site: string; country?: string; ai?: boolean; streak?: number; flag?: CanvasImageSource | null }): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -170,7 +170,7 @@ export function drawCard(o: { topic: string; role: Role; outcome: Outcome; forfe
   if (o.forfeit) {
     ctx.fillStyle = C.soft;
     ctx.font = `400 36px ${SANS}`;
-    ctx.fillText('My opponent walked out.', PAD, y + verdict.size * 1.2);
+    ctx.fillText(o.dropped ? 'My opponent’s connection dropped.' : 'My opponent walked out.', PAD, y + verdict.size * 1.2);
   }
   if (showStreak) {
     // "3 WINS IN A ROW" in caps under the verdict, same muted ink as the section labels, gold rule before it
@@ -204,7 +204,7 @@ async function loadFlag(cc: string): Promise<HTMLImageElement | null> {
   }
 }
 
-export async function shareCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; country: string; ai?: boolean; streak?: number }): Promise<'shared' | 'downloaded' | 'cancelled'> {
+export async function shareCard(o: { topic: string; role: Role; outcome: Outcome; forfeit: boolean; dropped?: boolean; country: string; ai?: boolean; streak?: number }): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const canvas = drawCard({ ...o, site: location.host, flag: o.ai ? null : await loadFlag(o.country) });
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
   if (!blob) throw new Error('canvas export failed');

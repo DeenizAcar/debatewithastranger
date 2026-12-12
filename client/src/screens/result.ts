@@ -44,6 +44,7 @@ export function renderResult(o: {
   topic: string;
   role: Role;
   forfeit: boolean;
+  dropped?: boolean;
   country: string;
   ai: boolean;
   /** Optional one-line site feedback (feedback.ts). */
@@ -60,7 +61,7 @@ export function renderResult(o: {
     'main',
     { class: `screen result out-${o.outcome}` },
     masthead('Result'),
-    titleRow(info.badge, o.forfeit ? 'You won by forfeit' : info.title, o.forfeit ? 'Your opponent walked out' : info.line, o.role),
+    titleRow(info.badge, o.forfeit ? 'You won by forfeit' : info.title, o.forfeit ? (o.dropped ? 'Your opponent’s connection dropped' : 'Your opponent walked out') : info.line, o.role),
     h('div', { class: 'card' }, sec('Your debate'), h('p', { class: 'topic' }, o.topic), roleLine(o.role), h('p', { class: 'sub' }, 'vs ', opponent(o.country, o.ai))),
     streakLine(o.streak, o.streakBefore),
     h('button', { class: 'btn primary big', onclick: o.onShare }, 'Share your card'),

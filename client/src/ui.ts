@@ -48,7 +48,13 @@ export function opponent(cc: string, ai = false): HTMLElement {
 }
 
 /** Running header like a document page: brand on the left, context on the right. */
-export function masthead(right: string): HTMLElement {
+/** Live count for the masthead: real numbers only (src/matchmaker.ts onlineNow); 0 gets an honest invitation. */
+export function onlineText(n: number): string {
+  if (n <= 0) return 'Be the first one here';
+  return n === 1 ? '1 person online now' : `${n.toLocaleString('en')} people online now`;
+}
+
+export function masthead(right: string | Node): HTMLElement {
   return h('header', { class: 'masthead' }, h('span', {}, 'Debate a Stranger'), h('span', {}, right));
 }
 

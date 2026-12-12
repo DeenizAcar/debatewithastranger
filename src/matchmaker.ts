@@ -102,7 +102,13 @@ export class RateWindow {
 }
 
 /** Approximate online count: people in the queue + 2 per match still likely in a debate. */
-export function estimateOnline(queueSize: number, matchTimes: readonly number[], now: number, debateMs: number): number {
-  const active = matchTimes.filter((t) => now - t < debateMs + 30_000).length;
-  return queueSize + active * 2;
+/**
+ * People online right now: waiting in the queue plus people in open debates (rooms report when they start and end;
+ * 2 per debate between people, 1 per AI debate: the AI is not a person). A room that never reported its end is
+ * dropped after maxAgeMs, so a lost message can't inflate the number.
+ */
+export function onlineNow(queueSize: number, live: Iterable<{ people: number; at: number }>, now: number, maxAgeMs: number): number {
+  let n = queueSize;
+  for (const r of live) if (now - r.at < maxAgeMs) n += r.people;
+  return n;
 }

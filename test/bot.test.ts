@@ -43,11 +43,11 @@ describe('AI opponent: who gets it', () => {
     expect(nextAiCheck([seeker('a', now - 90_000)], now)).toBe(now + 1000);
   });
 
-  it('daily cap: 300 a day (Turkey time), new day starts over', () => {
-    expect(AI_DAILY_CAP).toBe(300);
+  it('daily cap: 1,000 a day (Turkey time), new day starts over', () => {
+    expect(AI_DAILY_CAP).toBe(1000);
     expect(aiAllowed(null, '2026-12-11')).toBe(true);
-    expect(aiAllowed({ day: '2026-12-11', n: 299 }, '2026-12-11')).toBe(true);
-    expect(aiAllowed({ day: '2026-12-11', n: 300 }, '2026-12-11')).toBe(false);
+    expect(aiAllowed({ day: '2026-12-11', n: 999 }, '2026-12-11')).toBe(true);
+    expect(aiAllowed({ day: '2026-12-11', n: 1000 }, '2026-12-11')).toBe(false);
     expect(aiAllowed({ day: '2026-12-10', n: 300 }, '2026-12-11')).toBe(true);
   });
 });

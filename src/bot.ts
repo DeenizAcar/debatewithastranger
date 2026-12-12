@@ -13,8 +13,14 @@ import { compatible, type SeekerInfo } from './matchmaker';
 export const AI_MODEL = '@cf/meta/llama-3.2-3b-instruct';
 /** Waiting this long with no human match → debate the AI. */
 export const AI_WAIT_MS = 20_000;
-/** At most this many AI debates a day (Turkey time); then everyone just waits for humans. */
-export const AI_DAILY_CAP = 300;
+/**
+ * At most this many AI debates a day (Turkey time); then the queue says so and everyone waits for humans.
+ * Budget (2026-12-12): one call is ~330-360 input + ~15-50 output tokens = ~2.5 neurons (llama-3.2-3b: 4,625 /
+ * 30,475 neurons per M input / output tokens). Live data: 1.65 bot messages per AI debate (797 in 483), so with the
+ * opening call ~1.7 calls = ~4.3 neurons a debate. 1,000 debates = ~4,300 of the free 10,000 neurons a day; even a
+ * doubled average stays inside. Check with the ai_call counter (npm run stats) before raising it further.
+ */
+export const AI_DAILY_CAP = 1000;
 /** Bot messages per debate, opening included. Keeps a debate's AI cost bounded. */
 export const AI_MAX_REPLIES = 8;
 /** After a failed AI call at match time, don't try again for this long. */

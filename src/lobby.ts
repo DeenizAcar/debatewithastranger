@@ -4,7 +4,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { AI_DAILY_CAP, AI_RETRY_AFTER_MS, aiAllowed, dueForAi, nextAiCheck } from './bot';
 import { H, num, secret, track, trDay, type Env } from './env';
 import { FEEDBACK_PER_HOUR, logFeedback, parseFeedback } from './feedback';
-import { estimateOnline, findMatch, normalizePref, pickTopic, pushRecent, RateWindow, type SeekerInfo } from './matchmaker';
+import { findMatch, onlineNow, normalizePref, pickTopic, pushRecent, RateWindow, type SeekerInfo } from './matchmaker';
 import { LIMITS, sanitizeCountry, signRoomToken } from './moderation';
 import type { ClientLobbyMsg, Gender, Pref, ServerMsg } from './protocol';
 import { TOPICS } from './topics';
@@ -37,7 +37,8 @@ function send(ws: WebSocket, m: ServerMsg): void {
 
 export class Lobby extends DurableObject<Env> {
   private sql: SqlStorage;
-  private matchTimes: number[] = [];
+  /** Open debates (room id → people in it, start time), reported by the rooms; mirrored in storage under live:<id>. */
+  private live: Map<string, { people: number; at: number }> | undefined;
   private recent: number[] | null = null;
   private joinLimits = new Map<string, RateWindow>();
   private feedbackLimits = new Map<string, RateWindow>();
@@ -82,7 +83,22 @@ export class Lobby extends DurableObject<Env> {
         return new Response(null, { status: 101, webSocket: client });
       }
       case '/online':
-        return Response.json({ online: this.online() });
+        return Response.json({ online: await this.online() });
+      case '/room-live': {
+        // From a Room when its debate starts / ends (src/room.ts). Not reachable from outside: the Worker never forwards it.
+        const b = (await req.json()) as { id: string; people: number };
+        const live = await this.loadLive();
+        const v = { people: b.people === 1 ? 1 : 2, at: Date.now() };
+        live.set(b.id, v);
+        await this.ctx.storage.put(`live:${b.id}`, v);
+        return new Response('ok');
+      }
+      case '/room-done': {
+        const b = (await req.json()) as { id: string };
+        (await this.loadLive()).delete(b.id);
+        await this.ctx.storage.delete(`live:${b.id}`);
+        return new Response('ok');
+      }
       case '/banned':
         return Response.json({ until: this.bannedUntil(ipHash, ipHashPrev) });
       case '/invite': {
@@ -151,7 +167,8 @@ export class Lobby extends DurableObject<Env> {
     const next: Attachment = { ...att, joined: true, gender, pref, blocked, joinedAt };
     ws.serializeAttachment(next);
     if (!att.joined) track(this.env, this.ctx, 'queue_join', att.ref, att.country);
-    send(ws, { t: 'queue', online: this.online(), ai: await this.aiAvailable() });
+    const ai = await this.aiAvailable();
+    send(ws, { t: 'queue', online: await this.online(), ai, aiResting: !ai && !!this.env.AI && !(await this.aiUnderCap()) });
     await this.tryMatch(ws, next);
     await this.scheduleAi();
   }
@@ -199,8 +216,6 @@ export class Lobby extends DurableObject<Env> {
       // The older seeker gets slot 0; it doesn't matter for roles (random in the room).
       send(other.ws, { t: 'matched', roomId, token: await signRoomToken(s, roomId, 0, exp) });
       send(ws, { t: 'matched', roomId, token: await signRoomToken(s, roomId, 1, exp) });
-      this.matchTimes.push(Date.now());
-      if (this.matchTimes.length > 5000) this.matchTimes.splice(0, this.matchTimes.length - 5000);
       track(this.env, this.ctx, 'match', att.ref, att.country);
       track(this.env, this.ctx, 'match', other.att.ref, other.att.country);
     } catch (e) {
@@ -230,6 +245,10 @@ export class Lobby extends DurableObject<Env> {
 
   private async aiAvailable(): Promise<boolean> {
     if (!this.env.AI || Date.now() < this.aiDownUntil) return false;
+    return this.aiUnderCap();
+  }
+
+  private async aiUnderCap(): Promise<boolean> {
     return aiAllowed(await this.loadAiCount(), trDay(Date.now()), AI_DAILY_CAP);
   }
 
@@ -284,10 +303,26 @@ export class Lobby extends DurableObject<Env> {
     if (!res.ok) throw new Error(`room init ${res.status}`);
   }
 
-  private online(): number {
+  private async loadLive(): Promise<Map<string, { people: number; at: number }>> {
+    if (!this.live) {
+      this.live = new Map();
+      for (const [k, v] of await this.ctx.storage.list<{ people: number; at: number }>({ prefix: 'live:' })) this.live.set(k.slice(5), v);
+    }
+    return this.live;
+  }
+
+  /** Real count, no padding: queue + people in open debates. */
+  private async online(): Promise<number> {
     const now = Date.now();
-    this.matchTimes = this.matchTimes.filter((t) => now - t < 10 * 60_000);
-    return estimateOnline(this.queue().length, this.matchTimes, now, num(this.env.DEBATE_SECONDS, 120) * 1000);
+    const maxAge = num(this.env.DEBATE_SECONDS, 120) * 1000 + 3 * 60_000; // reveal, vote, reconnect grace, margin
+    const live = await this.loadLive();
+    for (const [id, r] of live) {
+      if (now - r.at >= maxAge) {
+        live.delete(id);
+        await this.ctx.storage.delete(`live:${id}`);
+      }
+    }
+    return onlineNow(this.queue().length, live.values(), now, maxAge);
   }
 
   private allowJoin(ipHash: string): boolean {

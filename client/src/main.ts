@@ -11,7 +11,7 @@ import {
   type ServerMsg,
 } from '../../src/protocol';
 import { renderDebate } from './screens/debate';
-import { renderHome } from './screens/home';
+import { LIVE_COUNT_CLASS, renderHome } from './screens/home';
 import { renderInvite, renderQueue } from './screens/queue';
 import { renderReveal } from './screens/reveal';
 import { renderInfo, renderResult, renderVote } from './screens/result';
@@ -19,7 +19,7 @@ import { confirmDiscard, feedbackLine, hasUnsentFeedback } from './feedback';
 import { shareCard } from './share-card';
 import { block, blockedIds, captureRef, loadPrefs, loadStreak, recordStreak, savePrefs } from './store';
 import { streakEvent } from './streak';
-import { confirmDialog, h, loader, mount, toast } from './ui';
+import { confirmDialog, h, loader, mount, onlineText, toast } from './ui';
 
 type Phase = 'home' | 'queue' | 'invite' | 'joining' | 'reveal' | 'debate' | 'vote' | 'result' | 'info';
 
@@ -33,6 +33,15 @@ let choice: { gender: Gender; pref: Pref } | null = null;
 let lobbyWs: WebSocket | null = null;
 let roomWs: WebSocket | null = null;
 let isInviteHost = false;
+let isInvitee = false; // joined through a friend's /r/ link
+/** Reconnect state: the room's resume key, the newest message seen, and the retry window while reconnecting. */
+let seat: { roomId: string; key: string } | null = null;
+let lastMsgTs = 0;
+let resumeUntil: number | null = null;
+let resumeTries = 0;
+let resumeTimer = 0;
+const RESUME_WINDOW_MS = 25_000; // a little over the server's grace (presence.ts GRACE_MS)
+const INVITE_RESUME_WINDOW_MS = 10 * 60_000; // the invite link's lifetime
 let lobbyRetries = 0;
 let stopScreen: (() => void) | null = null;
 let skew = 0; // serverClock - localClock
@@ -82,10 +91,34 @@ function sendRoom(m: ClientRoomMsg): void {
   if (roomWs?.readyState === WebSocket.OPEN) roomWs.send(JSON.stringify(m));
 }
 
-function keepAlive(ws: WebSocket): () => void {
-  // Answered by the Durable Object's auto-response without waking it up.
-  const t = window.setInterval(() => ws.readyState === WebSocket.OPEN && ws.send('ping'), 25_000);
-  return () => clearInterval(t);
+/**
+ * Ping every 25 s (answered by the Durable Object's auto-response without waking it up). With onDead: a ping that
+ * gets no pong within 10 s means the connection died silently (common on phones), and so does one right after the
+ * tab comes back to the front.
+ */
+function keepAlive(ws: WebSocket, onDead?: () => void): () => void {
+  let wait = 0;
+  const ping = () => {
+    if (ws.readyState !== WebSocket.OPEN) return;
+    ws.send('ping');
+    if (onDead && !wait) wait = window.setTimeout(() => ((wait = 0), onDead()), 10_000);
+  };
+  const onMsg = (e: MessageEvent) => {
+    if (e.data === 'pong') {
+      clearTimeout(wait);
+      wait = 0;
+    }
+  };
+  const onVisible = () => document.visibilityState === 'visible' && ping();
+  const t = window.setInterval(ping, 25_000);
+  ws.addEventListener('message', onMsg);
+  if (onDead) document.addEventListener('visibilitychange', onVisible);
+  return () => {
+    clearInterval(t);
+    clearTimeout(wait);
+    ws.removeEventListener('message', onMsg);
+    document.removeEventListener('visibilitychange', onVisible);
+  };
 }
 
 function closeLobby(): void {
@@ -120,11 +153,9 @@ async function goHome(): Promise<void> {
   closeLobby();
   closeRoom();
   const invited = inviteRoomFromPath();
-  const draw = (online: number | null) =>
-    renderHome({
+  const el = renderHome({
       prefs: loadPrefs(),
       streak: loadStreak().cur,
-      online,
       invited: !!invited,
       onStart: (c) => {
         choice = c;
@@ -138,10 +169,22 @@ async function goHome(): Promise<void> {
         void createInvite();
       },
     });
-  show(draw(null), 'home');
-  if (invited) return;
-  const online = await fetchOnline();
-  if (phase === 'home' && online !== null && online >= 10) show(draw(online), 'home');
+  // Live count at the top, refreshed in place (re-rendering would reset a half-made choice).
+  const label = el.querySelector<HTMLElement>(`.${LIVE_COUNT_CLASS}`);
+  const refresh = async () => {
+    if (document.visibilityState !== 'visible') return;
+    const n = await fetchOnline();
+    if (n === null || !label?.isConnected) return;
+    label.replaceChildren(h('span', { class: 'dot' }), onlineText(n));
+  };
+  const timer = window.setInterval(() => void refresh(), 20_000);
+  const onVisible = () => void refresh(); // a tab opened in the background updates as soon as it's in front
+  document.addEventListener('visibilitychange', onVisible);
+  show(el, 'home', () => {
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange', onVisible);
+  });
+  await refresh();
 }
 
 function showInfo(badge: string, title: string, body: string, actions: { label: string; primary?: boolean; onClick: () => void }[]): void {
@@ -250,11 +293,12 @@ function handleLobby(m: ServerMsg): void {
   switch (m.t) {
     case 'queue':
       queueView?.setOnline(m.online);
-      queueView?.setAi(!!m.ai);
+      queueView?.setAi(!!m.ai, !!m.aiResting);
       return;
     case 'matched':
       closeLobby();
       isInviteHost = false;
+      isInvitee = false;
       joinRoom(m.roomId, m.token);
       return;
     case 'banned':
@@ -283,6 +327,7 @@ async function createInvite(): Promise<void> {
     if (data.t === 'banned') return showBanned(data.until ?? 0);
     const link = `${location.origin}/r/${data.roomId}?ref=invite`;
     isInviteHost = true;
+    isInvitee = false;
     show(
       renderInvite({
         link,
@@ -301,6 +346,7 @@ async function createInvite(): Promise<void> {
 
 function joinInvite(roomId: string): void {
   isInviteHost = false;
+  isInvitee = true;
   show(h('main', { class: 'screen info' }, loader(), h('p', { class: 'sub' }, 'Joining your friend…')), 'joining');
   joinRoom(roomId);
 }
@@ -309,35 +355,127 @@ function joinInvite(roomId: string): void {
 
 function joinRoom(roomId: string, token?: string): void {
   lastRoomId = roomId;
-  const ws = new WebSocket(wsUrl(`/ws/room/${roomId}`, token ? { token } : {}));
+  seat = null;
+  lastMsgTs = 0;
+  stopResume();
+  connectRoom(roomId, token ? { token } : {}, false);
+}
+
+/** Can this screen survive a dropped connection? (The server holds the seat; see src/presence.ts.) */
+function resumable(): boolean {
+  return phase === 'reveal' || phase === 'debate' || phase === 'vote' || (phase === 'invite' && isInviteHost) || (phase === 'joining' && isInvitee);
+}
+
+function connectRoom(roomId: string, q: Record<string, string>, resuming: boolean): void {
+  const ws = new WebSocket(wsUrl(`/ws/room/${roomId}`, q));
   roomWs = ws;
   let got = false;
-  const stopPing = keepAlive(ws);
+  const stopPing = keepAlive(ws, () => {
+    // Silent death: stop waiting for the browser to notice and handle it as a drop.
+    try {
+      ws.close(4002);
+    } catch {
+      /* ignore */
+    }
+    gone();
+  });
   ws.onmessage = (e) => {
     if (typeof e.data !== 'string' || e.data === 'pong') return;
     got = true;
     handleRoom(JSON.parse(e.data) as ServerMsg);
   };
-  ws.onclose = () => {
+  ws.onclose = (ev) => gone(ev);
+  function gone(ev?: CloseEvent): void {
     stopPing();
     if (roomWs !== ws) return;
     roomWs = null;
-    if (!got && !token) {
+    const closedByRoom = ev?.code === 1000 && ev.reason === 'room closed';
+    if (seat?.roomId === roomId && !closedByRoom && resumable()) return scheduleResume(roomId);
+    if (resuming) return connectionLost();
+    if (!got && !q.token) {
       history.replaceState(null, '', '/');
       return showInfo('–', 'This challenge has expired', 'The link is too old or the debate already started. Start a new one!', [newDebate, home]);
     }
     if (!got && !isInviteHost) return startQueue(); // room vanished before we got in: back to the queue
     if (phase === 'invite') return showInfo('–', 'Your challenge expired', 'Your friend didn’t show up in time.', [newDebate, home]);
-    if (phase === 'reveal' || phase === 'debate' || phase === 'vote' || phase === 'joining') {
-      showInfo('!', 'Connection lost', 'The debate ended because the connection dropped.', [newDebate, home]);
-    }
-  };
+    if (phase === 'reveal' || phase === 'debate' || phase === 'vote' || phase === 'joining') connectionLost();
+  }
 }
+
+function scheduleResume(roomId: string): void {
+  const now = Date.now();
+  if (resumeUntil === null) {
+    resumeUntil = now + (phase === 'invite' ? INVITE_RESUME_WINDOW_MS : RESUME_WINDOW_MS);
+    resumeTries = 0;
+    if (phase !== 'invite') toast('Connection lost. Reconnecting…', RESUME_WINDOW_MS);
+  }
+  if (now > resumeUntil) return connectionLost();
+  const delay = Math.min(500 * 2 ** resumeTries, 4000);
+  resumeTries++;
+  clearTimeout(resumeTimer);
+  resumeTimer = window.setTimeout(() => tryResume(roomId), delay);
+}
+
+function tryResume(roomId: string): void {
+  clearTimeout(resumeTimer);
+  if (!seat || seat.roomId !== roomId || roomWs || !resumable()) return;
+  connectRoom(roomId, { resume: seat.key, since: String(lastMsgTs) }, true);
+}
+
+function stopResume(): void {
+  clearTimeout(resumeTimer);
+  resumeUntil = null;
+  resumeTries = 0;
+}
+
+function connectionLost(): void {
+  stopResume();
+  if (phase === 'invite') return showInfo('–', 'Your challenge expired', 'Your friend didn’t show up in time.', [newDebate, home]);
+  showInfo('!', 'Connection lost', 'The debate ended because the connection dropped.', [newDebate, home]);
+}
+
+// A phone tab in the background loses its socket and pauses timers: reconnect as soon as it's back in front.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && seat && !roomWs && resumeUntil !== null) tryResume(seat.roomId);
+});
 
 function handleRoom(m: ServerMsg): void {
   switch (m.t) {
     case 'waiting_friend':
       return;
+    case 'seat':
+      if (lastRoomId) seat = { roomId: lastRoomId, key: m.key };
+      return;
+    case 'resumed': {
+      const wasDown = resumeUntil !== null && phase !== 'invite';
+      stopResume();
+      if (wasDown) toast('Reconnected', 1500);
+      skew = m.now - Date.now();
+      if (m.info) {
+        opponentId = m.info.opponentId;
+        current = { topic: m.info.topic, role: m.info.role, country: m.info.opponentCountry, ai: m.info.ai };
+      }
+      // Catch up if the room moved on while we were away.
+      if (m.phase === 'reveal' && phase !== 'reveal' && m.info) {
+        handleRoom({ t: 'reveal', topic: m.info.topic, role: m.info.role, endsAt: m.endsAt, opponentCountry: m.info.opponentCountry, opponentId: m.info.opponentId, ai: m.info.ai, now: m.now });
+      } else if (m.phase === 'debate' && phase !== 'debate' && current) {
+        handleRoom({ t: 'start', endsAt: m.endsAt });
+      } else if (m.phase === 'vote' && phase !== 'vote' && current) {
+        handleRoom({ t: 'end', reason: 'time', voteEndsAt: m.endsAt });
+      }
+      return;
+    }
+    case 'peer': {
+      const secs = Math.round((m.graceMs ?? 20_000) / 1000);
+      if (phase === 'debate') {
+        debateView?.notice(m.away ? `Your opponent’s connection dropped. Waiting up to ${secs} seconds for them…` : 'They’re back.');
+      } else if (m.away) {
+        toast(isInvitee && phase === 'joining' ? 'Your friend stepped away. Waiting for them to come back…' : 'Your opponent’s connection dropped. Waiting for them…', 4000);
+      } else {
+        toast('They’re back.', 2000);
+      }
+      return;
+    }
     case 'reveal': {
       history.replaceState(null, '', '/');
       skew = m.now - Date.now();
@@ -394,6 +532,7 @@ function handleRoom(m: ServerMsg): void {
       return;
     }
     case 'msg':
+      lastMsgTs = Math.max(lastMsgTs, m.ts);
       debateView?.addMsg(m.from, m.text);
       return;
     case 'typing':
@@ -408,16 +547,17 @@ function handleRoom(m: ServerMsg): void {
       }
       if (phase === 'debate') {
         // A forfeit result follows right away.
-        debateView?.notice('Your opponent left.');
+        debateView?.notice(m.reason === 'drop' ? 'Your opponent’s connection dropped.' : 'Your opponent left.');
         debateView?.lock();
         return;
       }
+      if (m.reason === 'drop') return showInfo('–', 'Your opponent dropped', 'Their connection dropped before the debate started.', [newDebate, home]);
       showInfo('–', 'Your opponent left', 'They bailed before the debate started.', [newDebate, home]);
       return;
     }
     case 'result': {
       block(opponentId, LAST_OPPONENT_BLOCK_MS);
-      const r = { outcome: m.outcome, topic: m.topic, role: m.role, forfeit: !!m.forfeit, country: current?.country ?? 'XX', ai: !!current?.ai };
+      const r = { outcome: m.outcome, topic: m.topic, role: m.role, forfeit: !!m.forfeit, dropped: !!m.dropped, country: current?.country ?? 'XX', ai: !!current?.ai };
       roomWs = null; // the room closes now; that's expected
       const before = loadStreak().cur;
       const streak = recordStreak(streakEvent(r));
@@ -452,6 +592,7 @@ function handleRoom(m: ServerMsg): void {
       return;
     }
     case 'cancelled':
+      if (isInvitee) return showInfo('–', 'Your friend didn’t come back', 'They stepped away before the debate started. Start one of your own?', [newDebate, home]);
       if (isInviteHost) return showInfo('–', 'Your challenge expired', 'Your friend didn’t show up in time.', [newDebate, home]);
       toast('Your opponent didn’t connect. Back in the queue.');
       return startQueue();

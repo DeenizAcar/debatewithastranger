@@ -64,7 +64,8 @@ export default {
         if (!ROOM_ID_RE.test(roomId)) return new Response('bad room', { status: 400 });
         const id = await identify(req, env, url);
         const token = url.searchParams.get('token') || '';
-        if (!token) {
+        const resume = url.searchParams.get('resume') || '';
+        if (!token && !resume) {
           // Invite join (no token): banned users can't sneak in through friend links.
           const r = await lobby(env).fetch('https://lobby/banned', { headers: forwardHeaders(id, ref) });
           const { until } = (await r.json()) as { until: number };
@@ -73,6 +74,11 @@ export default {
         const stub = env.ROOM.get(env.ROOM.idFromString(roomId));
         const target = new URL('https://room/ws');
         if (token) target.searchParams.set('token', token);
+        if (/^[0-9a-f]{32}$/.test(resume)) {
+          // Reconnect with the key the room gave this player (src/presence.ts).
+          target.searchParams.set('resume', resume);
+          target.searchParams.set('since', String(Number(url.searchParams.get('since')) || 0));
+        }
         return await stub.fetch(target.toString(), { headers: forwardHeaders(id, ref, req.headers) });
       }
 
