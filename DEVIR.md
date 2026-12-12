@@ -18,6 +18,10 @@ Yönetim sohbeti saatte bir kendini uyandırır: canlı site, `npm run stats`, `
 4. Think Alike paylaşım metinleri (`marketing/`, paylaşılmaz).
 Same Second beklemede.
 
+**Gelişmeler**
+- Think Alike YAYINDA: https://thinkalike.debateastranger.workers.dev (gizli depo `DeenizAcar/thinkalike`, sürüm `c4e9d366`). Canlıda gerçek iki kişi eşleşmesi denenmedi (iki ayrı ağ gerekir). Eksik: og:image, iletişim adresi/geri bildirim kutusu.
+- Past debates: Geliştirme üzerinde çalışıyor.
+
 ## Durum
 - Canlı: https://debate.debateastranger.workers.dev (Cloudflare Workers + Durable Objects + D1).
 - Yayında: kağıt teması, AGREE/DISAGREE, 2 dk tartışma, tam ekran yerleşim, ülke bayrakları, tüm tartışmaların 30 gün kaydı (D1 `debate-chatlog`).
