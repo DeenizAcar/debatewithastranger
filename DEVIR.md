@@ -22,7 +22,7 @@ Same Second beklemede.
 - Think Alike YAYINDA: https://thinkalike.debateastranger.workers.dev (gizli depo `DeenizAcar/thinkalike`, sürüm `c4e9d366`). Canlıda gerçek iki kişi eşleşmesi denenmedi (iki ayrı ağ gerekir). Eksik: og:image, iletişim adresi/geri bildirim kutusu.
 - Think Alike og:image + iletişim adresi yayında (`8961fcd6`); paylaşım metinleri hazır: `marketing/thinkalike.md` (`1438f39`), paylaşılmadı. Paylaşmadan önce: iki ayrı ağdan canlı tur ve `?ref=test` sayaç kontrolü.
 - Past debates YAYINDA (`ea99a6dd`). Sıradaki: 2. iş (konular + ilk ekran).
-- 2. iş BİTTİ, yayın bekliyor: konular yenilendi + ilk ekranda "How it works" (aşağıda).
+- 2. iş YAYINDA (`121c0ab8`): konular yenilendi + ilk ekranda "How it works" (aşağıda).
 
 ## Durum
 - Canlı: https://debate.debateastranger.workers.dev (Cloudflare Workers + Durable Objects + D1).
@@ -41,14 +41,12 @@ Same Second beklemede.
 - Bu hesaptaki alt sohbetler (diğer hesapta görünmez): Geliştirme `local_6f4e5e04…`, Cloudflare `local_ed964e11…`, Pazarlama `local_b67d12e1…`, Same Second `local_987cfa8c…`.
 
 ## Açık işler
-### YAYIN BEKLİYOR (2026-12-12): yeni konular + ilk ekranda "How it works"
+### YAYINDA (2026-12-12, `121c0ab8`, commit `8866b8b`): yeni konular + "How it works"
+- Canlıda ana sayfada "How it works" görünüyor; davet tartışması ve Past debates sohbet turu yeniden geçti. Geri alma: `npx wrangler rollback ea99a6dd-af4d-4639-8a42-fe96e4587233`.
 - Geri bildirim: "Questions are bad", "sarmadı", "Anlamadım ki". Konular `scripts/topics-src.txt` içinde yeniden yazıldı (`npm run topics` → `data/topics.json`, 285 → 267). Sıkıcı ve cevabı belli olanlar çıktı (ör. "Walking is the best exercise", "Cheese makes everything better"). Siyasete yaklaşanlar çıktı (hayvanat bahçesi, bedava toplu taşıma, bahşiş, okul üniforması, veri ücreti, hayvan hakları). Yerine gündelik ve kışkırtıcı olanlar geldi ("Replying "k" is the rudest text possible.", "One horse-sized duck…", "Reclining your seat on a plane is fine.", "Couples should share their phone passwords.").
 - Yeni test: konu metinlerinde siyaset/din/kimlik kelimesi yok (`test/matchmaker.test.ts`). En az konu sayısı 250'den 150'ye indi (son 50 konu tekrar edilmiyor).
 - Ana sayfada başlığın altında "How it works": 3 adım (rastgele ifade ve taraf, gerçek görüşün olmak zorunda değil; 2 dk yazışma; ikiniz de oy verirsiniz) ve bir örnek.
-- Denendi: 80 test, tip kontrolü, build; yerelde mobil görünüm ve iki sekme eşleşmesinde yeni konu geldi. Yayın: D1 göçü yok, normal yayın.
-
-### YAYINDA (2026-12-12, `121c0ab8`, commit `8866b8b`): yeni konular + "How it works"
-- Canlıda ana sayfada "How it works" görünüyor; davet tartışması ve Past debates sohbet turu yeniden geçti. Geri alma: `npx wrangler rollback ea99a6dd-af4d-4639-8a42-fe96e4587233`.
+- Denendi: 80 test, tip kontrolü, build; yerelde mobil görünüm ve iki sekme eşleşmesinde yeni konu geldi.
 
 ### YAYINDA (2026-12-12, `ea99a6dd`, commit `1d28409`): Past debates (geçmiş tartışmalar, sohbet, rövanş)
 - Canlıda denendi: sayfalar 200, davetle tartışma, anahtar, "Online now", sohbet isteği, kabul, sohbet mesajı (hepsi `?ref=test`, "Deploy check" mesajlı). Tarayıcıda "Past debates (1)" kaydı aynı commit ile yerelde doğrulandı. İki ayrı cihazla arayüzden deneme yapılmadı.
