@@ -5,6 +5,7 @@ import { dayKey, hashIp, sanitizeCountry } from './moderation';
 
 export { Lobby } from './lobby';
 export { Room } from './room';
+export { Contacts } from './contacts';
 
 const ROOM_ID_RE = /^[0-9a-f]{64}$/;
 const CLIENT_EVENTS: ReadonlySet<EventName> = new Set(['page_view', 'card_share']);
@@ -80,6 +81,17 @@ export default {
           target.searchParams.set('since', String(Number(url.searchParams.get('since')) || 0));
         }
         return await stub.fetch(target.toString(), { headers: forwardHeaders(id, ref, req.headers) });
+      }
+
+      if (path === '/ws/contacts') {
+        // Past debates: one socket per open page that has past debates (src/contacts.ts).
+        if (req.headers.get('upgrade') !== 'websocket') return new Response('expected websocket', { status: 426 });
+        const id = await identify(req, env, url);
+        const r = await lobby(env).fetch('https://lobby/banned', { headers: forwardHeaders(id, ref) });
+        const { until } = (await r.json()) as { until: number };
+        const h = forwardHeaders(id, ref, req.headers);
+        h.set('x-banned', until ? '1' : '0');
+        return await env.CONTACTS.get(env.CONTACTS.idFromName('contacts')).fetch('https://contacts/ws', { headers: h });
       }
 
       if (path === '/api/online' && req.method === 'GET') {

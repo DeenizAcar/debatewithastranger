@@ -11,6 +11,9 @@ type Opts = {
   /** Current win streak (only shown from 2). */
   streak: number;
   invited: boolean;
+  /** Past debates kept in this browser (button shown from 1). */
+  pastCount: number;
+  onPast: () => void;
   onStart: (p: { gender: Gender; pref: Pref }) => void;
   onChallenge: (p: { gender: Gender; pref: Pref }) => void;
 };
@@ -92,6 +95,7 @@ export function renderHome(o: Opts): HTMLElement {
       '. Chats are saved for 30 days.',
     ),
     o.invited ? null : h('button', { class: 'btn', onclick: go(o.onChallenge) }, 'Challenge a friend'),
+    !o.invited && o.pastCount ? h('button', { class: 'btn', onclick: o.onPast }, `Past debates (${o.pastCount})`) : null,
     o.streak >= 2 ? h('p', { class: 'streak' }, `You’re on ${o.streak} wins in a row.`) : null,
     footer(),
   );

@@ -10,18 +10,23 @@ import {
   type Role,
   type ServerMsg,
 } from '../../src/protocol';
+import { startContacts, type ContactsLink } from './contacts';
+import { addDebate, addMsg, contactKeys, setEnd, updateDebate, type PastDebate, type PastEnd } from './history';
 import { renderDebate } from './screens/debate';
+import { renderPast } from './screens/past';
 import { LIVE_COUNT_CLASS, renderHome } from './screens/home';
 import { renderInvite, renderQueue } from './screens/queue';
 import { renderReveal } from './screens/reveal';
 import { renderInfo, renderResult, renderVote } from './screens/result';
 import { confirmDiscard, feedbackLine, hasUnsentFeedback } from './feedback';
 import { shareCard } from './share-card';
-import { block, blockedIds, captureRef, loadPrefs, loadStreak, recordStreak, savePrefs } from './store';
+import { block, blockedIds, captureRef, editHistory, loadHistory, loadPrefs, loadStreak, recordStreak, savePrefs } from './store';
 import { streakEvent } from './streak';
-import { confirmDialog, h, loader, mount, onlineText, toast } from './ui';
+import { confirmDialog, h, loader, mount, onlineText, openDialog, toast } from './ui';
 
-type Phase = 'home' | 'queue' | 'invite' | 'joining' | 'reveal' | 'debate' | 'vote' | 'result' | 'info';
+type Phase = 'home' | 'queue' | 'invite' | 'joining' | 'reveal' | 'debate' | 'vote' | 'result' | 'info' | 'past';
+/** Screens where an incoming chat / rematch request may pop up (not in the middle of something). */
+const IDLE: ReadonlySet<Phase> = new Set(['home', 'result', 'info', 'past']);
 
 const ref = captureRef();
 const devip = new URLSearchParams(location.search).get('devip') || '';
@@ -49,9 +54,12 @@ let stopScreen: (() => void) | null = null;
 let skew = 0; // serverClock - localClock
 let opponentId = '';
 let lastRoomId: string | null = null;
-let current: { topic: string; role: Role; country: string; ai: boolean } | null = null;
+let current: { topic: string; role: Role; country: string; ai: boolean; chat?: boolean } | null = null;
 let debateView: ReturnType<typeof renderDebate> | null = null;
 let queueView: ReturnType<typeof renderQueue> | null = null;
+/** Past debates: the history entry receiving this room's messages, and where a request-started room came from. */
+let entryId: string | null = null;
+let fromPast: { kind: 'chat' | 'rematch'; key: string } | null = null;
 
 // ---------- helpers ----------
 
@@ -76,6 +84,7 @@ function show(el: HTMLElement, next: Phase, stop?: () => void): void {
   stopScreen = stop ?? null;
   phase = next;
   mount(el);
+  if (IDLE.has(next)) queueMicrotask(showIncoming);
 }
 
 function event(e: 'page_view' | 'card_share'): void {
@@ -159,6 +168,8 @@ async function goHome(): Promise<void> {
       prefs: loadPrefs(),
       streak: loadStreak().cur,
       invited: !!invited,
+      pastCount: loadHistory().length,
+      onPast: () => goPast(),
       onStart: (c) => {
         choice = c;
         savePrefs({ gender: c.gender, pref: c.pref });
@@ -223,6 +234,243 @@ function showBanned(until: number): void {
   showInfo('X', 'You’re temporarily banned', `Several people reported you. You can debate again in about ${hours} hour${hours === 1 ? '' : 's'}.`, [
     { label: 'Read the rules', primary: true, onClick: () => (location.href = '/rules') },
   ]);
+}
+
+// ---------- past debates: history, presence, chat / rematch requests ----------
+
+/** Update the history entry of the room in progress (history.ts, this browser only). */
+function record(f: (e: PastDebate) => PastDebate): void {
+  const id = entryId;
+  if (id) editHistory((l) => updateDebate(l, id, f));
+}
+const endEntry = (end: PastEnd) => record((e) => setEnd(e, end));
+
+let onlineKeys = new Set<string>();
+let pastView: ReturnType<typeof renderPast> | null = null;
+let outgoing: { key: string; id?: string; timer: number; close: () => void } | null = null;
+type Incoming = { id: string; key: string; kind: 'chat' | 'rematch'; until: number };
+let incoming: Incoming[] = [];
+let incomingOpen: { id: string; close: () => void } | null = null;
+
+const REFUSED: Record<string, string> = {
+  offline: 'They’re not online right now.',
+  pending: 'You already asked. Wait for their answer.',
+  cooldown: 'They said no a moment ago. Try again later.',
+  limit: 'That’s a lot of requests. Try again later.',
+  banned: 'You can’t send requests right now.',
+  unknown: 'This debate is too old to contact them.',
+};
+
+const contacts: ContactsLink = startContacts(() => wsUrl('/ws/contacts'), contactKeys(loadHistory()), {
+  onStatus: (online, gone) => {
+    onlineKeys = online;
+    if (gone.length) {
+      const g = new Set(gone);
+      editHistory((l) => l.map((e) => (e.key && g.has(e.key) ? { ...e, closed: true } : e)));
+    }
+    pastView?.setOnline(onlineKeys, contacts.connected());
+  },
+  onIncoming: (m) => {
+    incoming = [...incoming.filter((i) => i.id !== m.id), { id: m.id, key: m.key, kind: m.kind, until: Date.now() + m.expiresIn }];
+    showIncoming();
+  },
+  onReq: (m) => {
+    if (outgoing && m.key === outgoing.key) {
+      if (m.state === 'pending') {
+        outgoing.id = m.id;
+        return;
+      }
+      endOutgoing();
+      if (m.why === 'unknown') editHistory((l) => l.map((e) => (e.key === m.key ? { ...e, closed: true } : e)));
+      toast(m.state === 'declined' ? 'They said no this time.' : m.state === 'gone' ? 'They’re not available right now.' : REFUSED[m.why ?? 'offline'] ?? REFUSED.offline!, 3500);
+      return;
+    }
+    if (m.state === 'gone') {
+      toast('They’re not available any more.', 3000);
+      if (phase === 'joining' && fromPast) void goPast();
+    }
+  },
+  onClosed: (id) => {
+    incoming = incoming.filter((i) => i.id !== id);
+    if (incomingOpen?.id === id) {
+      incomingOpen.close();
+      incomingOpen = null;
+      toast('The request was withdrawn.');
+      showIncoming();
+    }
+  },
+  onGo: (m) => {
+    endOutgoing();
+    incomingOpen?.close();
+    incomingOpen = null;
+    incoming = [];
+    closeLobby();
+    closeRoom();
+    isInviteHost = false;
+    isInvitee = false;
+    fromPast = { kind: m.kind, key: m.key };
+    show(h('main', { class: 'screen info' }, loader(), h('p', { class: 'sub' }, m.kind === 'chat' ? 'Opening the chat…' : 'Starting your rematch…')), 'joining');
+    joinRoom(m.roomId, m.token);
+  },
+});
+
+/** Register the keys of the past debates that can still be contacted. */
+function syncKeys(): void {
+  contacts.setKeys(contactKeys(loadHistory()));
+}
+
+function endOutgoing(): void {
+  if (!outgoing) return;
+  clearTimeout(outgoing.timer);
+  outgoing.close();
+  outgoing = null;
+  queueMicrotask(showIncoming);
+}
+
+function askContact(e: PastDebate, kind: 'chat' | 'rematch'): void {
+  if (outgoing || !e.key) return;
+  if (!contacts.request(e.key, kind)) return toast('Not connected yet. Try again in a moment.');
+  const close = openDialog({
+    title: kind === 'rematch' ? 'Asking for a rematch…' : 'Asking to chat…',
+    body: 'Waiting for them to say yes. They have a minute to answer.',
+    buttons: [
+      {
+        label: 'Cancel',
+        kind: 'ghost',
+        onClick: () => {
+          if (outgoing?.id) contacts.cancel(outgoing.id);
+          endOutgoing();
+        },
+      },
+    ],
+  });
+  const timer = window.setTimeout(() => {
+    if (outgoing?.id) contacts.cancel(outgoing.id);
+    endOutgoing();
+    toast('No answer. Maybe next time.', 3000);
+  }, 62_000);
+  outgoing = { key: e.key, timer, close };
+}
+
+/** Show the next incoming request, but only on a calm screen (never mid-queue or mid-debate). */
+function showIncoming(): void {
+  if (incomingOpen || outgoing || !IDLE.has(phase)) return;
+  const now = Date.now();
+  incoming = incoming.filter((i) => i.until > now + 3000);
+  const next = incoming.shift();
+  if (!next) return;
+  const entry = loadHistory().find((e) => e.key === next.key);
+  if (!entry || entry.closed) {
+    contacts.answer(next.id, false);
+    return showIncoming();
+  }
+  const answer = (accept: boolean, blockThem = false) => {
+    incomingOpen = null;
+    contacts.answer(next.id, accept, blockThem);
+    if (blockThem) {
+      editHistory((l) => l.map((e) => (e.key === next.key ? { ...e, closed: true } : e)));
+      syncKeys();
+      if (phase === 'past') void goPast();
+    }
+    if (accept) show(h('main', { class: 'screen info' }, loader(), h('p', { class: 'sub' }, 'Starting…')), 'joining');
+    else showIncoming();
+  };
+  const close = openDialog({
+    title: next.kind === 'rematch' ? 'Rematch request' : 'Chat request',
+    body:
+      next.kind === 'rematch'
+        ? `Your opponent from “${entry.topic}” wants a rematch: a new random topic and new sides, 2 minutes.`
+        : `Your opponent from “${entry.topic}” wants to chat for up to 10 minutes. Same rules as debates, and chats are saved for 30 days too.`,
+    buttons: [
+      { label: 'Not now', kind: 'ghost', onClick: () => answer(false) },
+      { label: 'Accept', kind: 'primary', onClick: () => answer(true) },
+      {
+        label: 'Don’t let them contact me',
+        kind: 'link',
+        onClick: async () => {
+          const ok = await confirmDialog({
+            title: 'Stop them contacting you?',
+            body: 'They won’t see you online for this debate or be able to ask again. They aren’t told.',
+            ok: 'Stop',
+            danger: true,
+          });
+          answer(false, ok);
+        },
+      },
+    ],
+    onDismiss: () => answer(false),
+  });
+  incomingOpen = { id: next.id, close };
+  window.setTimeout(() => {
+    if (incomingOpen?.id !== next.id) return;
+    close();
+    incomingOpen = null;
+    showIncoming();
+  }, Math.max(0, next.until - Date.now()));
+}
+
+function goPast(): void {
+  closeLobby();
+  closeRoom();
+  fromPast = null;
+  entryId = null;
+  const list = loadHistory();
+  const v = renderPast({
+    list,
+    online: onlineKeys,
+    connected: contacts.connected(),
+    onChat: (e) => askContact(e, 'chat'),
+    onRematch: (e) => askContact(e, 'rematch'),
+    onBlock: async (e) => {
+      const ok = await confirmDialog({
+        title: 'Stop them contacting you?',
+        body: 'They won’t see you online for this debate or be able to send you requests. They aren’t told. This can’t be undone.',
+        ok: 'Stop',
+        danger: true,
+      });
+      if (!ok || !e.key) return;
+      contacts.block(e.key);
+      editHistory((l) => l.map((x) => (x.id === e.id ? { ...x, closed: true } : x)));
+      syncKeys();
+      goPast();
+    },
+    onDelete: async (e) => {
+      const ok = await confirmDialog({
+        title: 'Delete this debate?',
+        body: `“${e.topic}” and its messages are removed from this browser. You won’t be able to contact this person again.`,
+        ok: 'Delete',
+        cancel: 'Keep',
+        danger: true,
+      });
+      if (!ok) return;
+      editHistory((l) => l.filter((x) => x.id !== e.id));
+      syncKeys();
+      goPast();
+    },
+    onDeleteAll: async () => {
+      const n = loadHistory().length;
+      const ok = await confirmDialog({
+        title: `Delete all ${n} past debate${n === 1 ? '' : 's'}?`,
+        body: 'Every debate and its messages are removed from this browser, and nobody from them can contact you again.',
+        ok: 'Delete all',
+        cancel: 'Keep',
+        danger: true,
+      });
+      if (!ok) return;
+      editHistory(() => []);
+      syncKeys();
+      goPast();
+    },
+    onHome: () => void goHome(),
+  });
+  pastView = v;
+  contacts.status();
+  // Fresh online status while the list is open: one tiny message over the open socket, no HTTP requests.
+  const timer = window.setInterval(() => document.visibilityState === 'visible' && contacts.status(), 30_000);
+  show(v.el, 'past', () => {
+    clearInterval(timer);
+    pastView = null;
+  });
 }
 
 // ---------- lobby / queue ----------
@@ -416,6 +664,10 @@ function connectRoom(roomId: string, q: Record<string, string>, resuming: boolea
       history.replaceState(null, '', '/');
       return showInfo('–', 'This challenge has expired', 'The link is too old or the debate already started. Start a new one!', [newDebate, home]);
     }
+    if (!got && fromPast) {
+      toast('They didn’t join.', 3000);
+      return goPast();
+    }
     if (!got && !isInviteHost) return startQueue(); // room vanished before we got in: back to the queue
     if (phase === 'invite') return showInfo('–', 'Your challenge expired', 'Your friend didn’t show up in time.', [newDebate, home]);
     if (phase === 'reveal' || phase === 'debate' || phase === 'vote' || phase === 'joining') connectionLost();
@@ -473,7 +725,7 @@ function handleRoom(m: ServerMsg): void {
       skew = m.now - Date.now();
       if (m.info) {
         opponentId = m.info.opponentId;
-        current = { topic: m.info.topic, role: m.info.role, country: m.info.opponentCountry, ai: m.info.ai };
+        current = { topic: m.info.topic, role: m.info.role, country: m.info.opponentCountry, ai: m.info.ai, chat: !!m.info.chat };
       }
       // Catch up if the room moved on while we were away.
       if (m.phase === 'reveal' && phase !== 'reveal' && m.info) {
@@ -500,19 +752,34 @@ function handleRoom(m: ServerMsg): void {
       history.replaceState(null, '', '/');
       skew = m.now - Date.now();
       opponentId = m.opponentId;
-      current = { topic: m.topic, role: m.role, country: m.opponentCountry, ai: !!m.ai };
+      current = { topic: m.topic, role: m.role, country: m.opponentCountry, ai: !!m.ai, chat: !!m.chat };
+      if (m.chat) return; // a chat has no reveal: 'start' follows right away
       const v = renderReveal({ ...current, endsAt: m.endsAt - skew });
       show(v.el, 'reveal', v.stop);
       return;
     }
     case 'start': {
       if (!current) return;
+      const cur = current;
+      if (cur.chat) {
+        // Chat messages go into the past debate it came from.
+        const key = fromPast?.key;
+        entryId = key ? (loadHistory().find((e) => e.key === key)?.id ?? null) : null;
+      } else if (lastRoomId) {
+        const id = lastRoomId;
+        entryId = id;
+        if (fromPast?.kind === 'rematch') fromPast = null; // from here on a rematch is a normal debate
+        if (!loadHistory().some((e) => e.id === id)) {
+          editHistory((l) => addDebate(l, { id, at: Date.now(), topic: cur.topic, role: cur.role, country: cur.country, ai: cur.ai }));
+        }
+      }
       const v = renderDebate({
         ...current,
         endsAt: m.endsAt - skew,
         onSend: (text) => sendRoom({ t: 'msg', text }),
         onTyping: () => sendRoom({ t: 'typing' }),
         onSkip: () => {
+          endEntry('left');
           if (!current?.ai) recordStreak('quit'); // walking out of a debate with a person ends the streak
           sendRoom({ t: 'skip' });
           block(opponentId, LAST_OPPONENT_BLOCK_MS);
@@ -529,12 +796,34 @@ function handleRoom(m: ServerMsg): void {
           sendRoom({ t: 'report', reason: 'abuse' });
           sendRoom({ t: 'skip' });
           block(opponentId, REPORT_BLOCK_MS);
+          if (cur.chat) {
+            // Reporting also stops them contacting you through this debate.
+            const key = fromPast?.key;
+            if (key) {
+              contacts.block(key);
+              editHistory((l) => l.map((e) => (e.key === key ? { ...e, closed: true } : e)));
+              syncKeys();
+            }
+            toast('Thanks, reported. They can’t contact you again.');
+            return goPast();
+          }
+          endEntry('left');
           toast('Thanks, reported. Finding you someone new.');
           startQueue();
         },
         onLeave: async () => {
+          if (cur.chat) {
+            // Only ask when something was written; an empty chat just closes.
+            if (v.count() > 0) {
+              const sure = await confirmDialog({ title: 'Leave this chat?', body: 'The chat ends for both of you.', ok: 'Leave', cancel: 'Stay', danger: true });
+              if (!sure || phase !== 'debate') return;
+            }
+            sendRoom({ t: 'leave' });
+            return goPast();
+          }
           const ok = await confirmDialog({ title: 'Leave this debate?', body: current?.ai ? 'The AI wins by forfeit.' : 'Your opponent wins by forfeit.', ok: 'Leave', cancel: 'Stay', danger: true });
           if (!ok || phase !== 'debate') return;
+          endEntry('left');
           if (!current?.ai) recordStreak('quit');
           sendRoom({ t: 'leave' });
           block(opponentId, LAST_OPPONENT_BLOCK_MS);
@@ -546,6 +835,11 @@ function handleRoom(m: ServerMsg): void {
         v.stop();
         debateView = null;
       });
+      if (cur.chat) {
+        v.notice('Chat with your opponent from before. Same rules as debates: be kind, no personal details. Chats are saved for 30 days.');
+        v.focus();
+        return;
+      }
       if (current.ai) v.notice('You’re debating an AI because no one else is online. It argues the other side.');
       v.notice(current.role === 'pro' ? 'Go! You agree with the statement. Opening argument?' : 'Go! You disagree with the statement. Hit them with your best shot.');
       v.focus();
@@ -554,11 +848,28 @@ function handleRoom(m: ServerMsg): void {
     case 'msg':
       lastMsgTs = Math.max(lastMsgTs, m.ts);
       debateView?.addMsg(m.from, m.text);
+      record((e) => addMsg(e, { from: m.from, text: m.text, ts: m.ts, chat: current?.chat || undefined }));
       return;
+    case 'contact': {
+      // This debate's key for chat / rematch requests later (Past debates).
+      const id = lastRoomId;
+      if (!id || current?.chat) return;
+      editHistory((l) => updateDebate(l, id, (e) => ({ ...e, key: m.key })));
+      syncKeys();
+      return;
+    }
     case 'typing':
       debateView?.showTyping();
       return;
     case 'end': {
+      if (current?.chat) {
+        roomWs = null;
+        const timeUp = m.reason === 'time';
+        return showInfo('–', timeUp ? 'Chat ended' : 'They left the chat', timeUp ? 'Time’s up. You can ask for another one from Past debates.' : m.reason === 'drop' ? 'Their connection dropped.' : 'The chat is over.', [
+          { label: 'Past debates', primary: true, onClick: () => goPast() },
+          home,
+        ]);
+      }
       block(opponentId, LAST_OPPONENT_BLOCK_MS);
       if (m.reason === 'time' && current) {
         const v = renderVote({ topic: current.topic, ai: current.ai, voteEndsAt: (m.voteEndsAt ?? Date.now() + 15_000) - skew, onVote: (winner) => sendRoom({ t: 'vote', winner }) });
@@ -578,6 +889,7 @@ function handleRoom(m: ServerMsg): void {
     case 'result': {
       block(opponentId, LAST_OPPONENT_BLOCK_MS);
       const r = { outcome: m.outcome, topic: m.topic, role: m.role, forfeit: !!m.forfeit, dropped: !!m.dropped, country: current?.country ?? 'XX', ai: !!current?.ai };
+      endEntry(r.forfeit ? 'opp-left' : r.outcome);
       roomWs = null; // the room closes now; that's expected
       const before = loadStreak().cur;
       const streak = recordStreak(streakEvent(r));
@@ -612,6 +924,10 @@ function handleRoom(m: ServerMsg): void {
       return;
     }
     case 'cancelled':
+      if (fromPast) {
+        toast('They didn’t join.', 3000);
+        return goPast();
+      }
       if (isInvitee) return showInfo('–', 'Your friend didn’t come back', 'They stepped away before the debate started. Start one of your own?', [newDebate, home]);
       if (isInviteHost) return showInfo('–', 'Your challenge expired', 'Your friend didn’t show up in time.', [newDebate, home]);
       toast('Your opponent didn’t connect. Back in the queue.');

@@ -22,6 +22,11 @@
 <p>Records are <strong>deleted automatically after 30 days</strong>. They are stored in a Cloudflare D1 database that is not published anywhere: there is no page or API that shows them. Only the site operator can read them, offline.</p>
 <p>When no one else is online, your opponent may be an AI (Cloudflare Workers AI, which receives your messages in that debate to write its replies); the screen always says so.</p>
 
+<h2>Past debates, chats and rematches</h2>
+<p><strong>Your past debates are kept in your own browser</strong> (localStorage) for 30 days, at most the last 30: topic, your side, the result, your opponent's country, the time and the messages. They are never sent to us from there, and you can delete one or all of them at any time on the Past debates page.</p>
+<p>So that you can ask someone you debated for a chat or a rematch, every debate between two people gets <strong>two random keys</strong>, one for each player, different for every debate. We store the two keys and the topic, nothing about who you are, and delete them after 30 days. While the site is open, your browser tells our server which keys it holds; that is how the other person can see you are <strong>online right now</strong>, and only that. Nothing is stored about when you were online.</p>
+<p>A chat or rematch only starts if the other person accepts. You can decline, or stop someone contacting you through that debate (they are not told). Chats follow the same rules as debates: the same filter and Report button, and <strong>chats are saved for 30 days</strong> like debate records. Banned users can't send requests.</p>
+
 <h2>What we don't keep</h2>
 <ul>
   <li><strong>Your IP address</strong> is never stored. We keep a one-way, salted hash of it that changes every day. It is used only to stop you from being matched with yourself, to honour blocks and reports, and to enforce bans.</li>
@@ -35,6 +40,8 @@
     <tr><td>Country</td><td>Your opponent sees your country, taken from your connection (a VPN changes it). Nothing more precise is used. It is also saved with the debate record (30 days).</td></tr>
     <tr><td>Debate records</td><td>Topic, sides, countries, messages, times and result, as described above. Deleted after 30 days.</td></tr>
     <tr><td>Gender and match preference</td><td>Used only for matchmaking and stored in your own browser (localStorage) so you don't have to pick them again.</td></tr>
+    <tr><td>Past debates</td><td>Kept only in your own browser (localStorage) for 30 days. Deleting them there removes them for good; we never had them.</td></tr>
+    <tr><td>Contact keys</td><td>Two random keys and the topic per debate between two people, for chat and rematch requests. No identifier. Deleted after 30 days.</td></tr>
     <tr><td>Win streak</td><td>Your wins in a row and your best streak are kept only in your own browser (localStorage) and are never sent to us.</td></tr>
     <tr><td>Reports and bans</td><td>Stored against the hashed identifier above and deleted automatically: reports after 1 hour, bans after 24 hours.</td></tr>
     <tr><td>Feedback</td><td>What you write in the feedback box (no name or email asked), with the time, your country, the campaign link you came from and, on the result screen, which debate it was about. Deleted after 30 days, like debate records.</td></tr>

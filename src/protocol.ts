@@ -29,6 +29,33 @@ export type ClientRoomMsg =
   | { t: 'report'; reason: string }
   | { t: 'vote'; winner: VoteChoice };
 
+// ---- Past debates: Client → Contacts (src/contacts.ts) ----
+export type ContactKind = 'chat' | 'rematch';
+export type ClientContactsMsg =
+  /** Register this page's keys (one per past debate). Replaces the previous set. */
+  | { t: 'hello'; keys: string[] }
+  | { t: 'status' }
+  | { t: 'request'; key: string; kind: ContactKind }
+  | { t: 'cancel'; id: string }
+  /** block: "don't let them contact me" (also declines). */
+  | { t: 'answer'; id: string; accept: boolean; block?: boolean }
+  | { t: 'block'; key: string };
+
+export type ContactRefusal = 'banned' | 'offline' | 'unknown' | 'pending' | 'cooldown' | 'limit';
+
+// ---- Past debates: Contacts → Client ----
+export type ContactsMsg =
+  /** online: own keys whose other person has the site open; gone: keys that expired. */
+  | { t: 'status'; online: string[]; gone: string[] }
+  /** Someone you debated asks for a chat or rematch. key: your key for that debate. */
+  | { t: 'incoming'; id: string; key: string; kind: ContactKind; expiresIn: number }
+  /** What happened to a request (yours, or one you answered). */
+  | { t: 'req'; id?: string; key: string; state: 'pending' | 'declined' | 'gone' | 'refused'; why?: ContactRefusal; expiresIn?: number }
+  /** A request you were shown was cancelled, expired or answered in another tab. */
+  | { t: 'closed'; id: string }
+  /** Accepted: both join this room. */
+  | { t: 'go'; roomId: string; token: string; kind: ContactKind; key: string };
+
 // ---- Server → Client ----
 export type ErrCode = 'rate' | 'filtered' | 'invalid' | 'full' | 'expired';
 
@@ -47,10 +74,14 @@ export type ServerMsg =
       opponentId: string;
       /** The opponent is the AI (shown as such on every screen). */
       ai?: boolean;
+      /** A chat between two people who debated before (Past debates): no sides, no vote. 'start' follows at once. */
+      chat?: boolean;
       /** Server clock, so the client can correct for clock skew. */
       now: number;
     }
   | { t: 'start'; endsAt: number }
+  /** Human debates: your key for this pairing, kept in Past debates for chat / rematch requests (src/contacts.ts). */
+  | { t: 'contact'; key: string }
   /** Sent right after joining: reconnect to this room with ?resume=<key> if the socket drops. */
   | { t: 'seat'; key: string }
   /** After a reconnect: where the room is now (missed messages follow as normal 'msg'). */
@@ -59,7 +90,7 @@ export type ServerMsg =
       phase: 'waiting' | 'reveal' | 'debate' | 'vote';
       endsAt: number;
       now: number;
-      info?: { topic: string; role: Role; opponentCountry: string; opponentId: string; ai: boolean };
+      info?: { topic: string; role: Role; opponentCountry: string; opponentId: string; ai: boolean; chat?: boolean };
     }
   /** The other player's connection dropped (away) or came back. graceMs: how long the room waits for them. */
   | { t: 'peer'; away: boolean; graceMs?: number }

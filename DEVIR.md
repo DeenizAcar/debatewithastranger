@@ -21,7 +21,7 @@ Same Second beklemede.
 **Gelişmeler**
 - Think Alike YAYINDA: https://thinkalike.debateastranger.workers.dev (gizli depo `DeenizAcar/thinkalike`, sürüm `c4e9d366`). Canlıda gerçek iki kişi eşleşmesi denenmedi (iki ayrı ağ gerekir). Eksik: og:image, iletişim adresi/geri bildirim kutusu.
 - Think Alike og:image + iletişim adresi yayında (`8961fcd6`); paylaşım metinleri hazır: `marketing/thinkalike.md` (`1438f39`), paylaşılmadı. Paylaşmadan önce: iki ayrı ağdan canlı tur ve `?ref=test` sayaç kontrolü.
-- Past debates: Geliştirme üzerinde çalışıyor.
+- Past debates BİTTİ, yayın bekliyor (aşağıda "Açık işler", yayın adımları orada). Sıradaki: 2. iş (konular + ilk ekran).
 
 ## Durum
 - Canlı: https://debate.debateastranger.workers.dev (Cloudflare Workers + Durable Objects + D1).
@@ -40,6 +40,18 @@ Same Second beklemede.
 - Bu hesaptaki alt sohbetler (diğer hesapta görünmez): Geliştirme `local_6f4e5e04…`, Cloudflare `local_ed964e11…`, Pazarlama `local_b67d12e1…`, Same Second `local_987cfa8c…`.
 
 ## Açık işler
+### YAYIN BEKLİYOR (2026-12-12): Past debates (geçmiş tartışmalar, sohbet, rövanş)
+- Ana sayfada "Past debates (N)" düğmesi. Liste yalnız tarayıcıda (`das.history`, 30 gün, en çok 30 tartışma, tartışma başına 120 mesaj): konu, taraf, sonuç, ülke, saat, mesajlar. Tek silme ve hepsini silme onaylı.
+- Her insan-insan tartışmasında oda yeni `Contacts` Durable Object'inden (tek örnek, `src/contacts.ts`) iki rastgele anahtar alır, her oyuncuya kendi anahtarı (`contact` mesajı). Sunucuda yalnız iki anahtar + konu tutulur (IP/hash yok), 30 gün sonra silinir.
+- Geçmişi olan tarayıcı sayfa açıkken tek WebSocket açar (`/ws/contacts`) ve anahtarlarını bildirir; "Online now" = karşı tarafın sayfası şu an açık. Liste açıkken 30 sn'de bir durum sorusu aynı soket üzerinden (HTTP isteği değil).
+- Chat (10 dk, taraf/oy yok, konu eski tartışmanınki) ve Rematch (yeni rastgele konu, normal 2 dk tartışma) istek gönderir; karşı taraf Accept demeden başlamaz. Not now / "Don't let them contact me" (karşıya söylenmez, ona "Offline" görünür). Sınırlar (`src/contactrules.ts`): bekleyen tek istek, istek 60 sn'de düşer, "hayır" sonrası 10 dk, bağlantı başına günde 3, kişi başına saatte 10; banlı kişi istek gönderemez. Gelen istek yalnız sakin ekranlarda (ana sayfa, sonuç, bilgi, Past debates) açılır.
+- Sohbette aynı filtre, hız sınırı, Report (rapor ayrıca o kişiyi engeller) ve 30 gün kayıt (D1 mode `chat`, rövanş `rematch`; `npm run chats` bunları etiketler). Yazışma varken çıkışta onay. Sohbet seriyi etkilemez.
+- AI tartışmaları listede "AI" etiketli, düğmesiz. Gizlilik ve kurallar sayfaları güncellendi.
+- Denendi: 79 test, tip kontrolü, build; yerelde iki ayrı köken (localhost / 127.0.0.1, 8789) ile uçtan uca: eşleşme, kayıt, çevrimiçi, istek, red, 10 dk bekleme, kabul, sohbet, filtre, çıkış onayı, rövanş, engelleme, hepsini sil onayı, mobil görünüm. Bekleme testi için süre geçici kısaltıldı, geri alındı.
+- Tahmini ek tüketim: geçmişi olan her sayfa açılışında 1 Worker isteği (WebSocket) ve her insan tartışması başında 1 DO alt isteği; durum/istek mesajları açık soket üzerinden (DO'da 20 mesaj = 1 istek). Bugünkü trafikle günde ~1.000-2.000 istek, 100k sınırın ~%2'si.
+- **Yayın adımları (Cloudflare sohbeti):** D1 göçü YOK. `wrangler.jsonc` içinde yeni DO sınıfı göçü `v2` (`Contacts`) var; normal yayın (`bash scripts/deploy-prod.sh`) bunu otomatik uygular. Geri alma: `npx wrangler rollback` (v2 göçü geri alınmaz ama zararsız; eski sürüm `Contacts`'ı kullanmaz).
+- Canlıda denenmedi: iki ayrı cihazla bir tartışma, sonra iki tarafta Past debates'te "Online now" ve bir sohbet isteği.
+
 ### YAYINDA (2026-12-12, `786fe4dd`): davet + kopma + AI sınırı + canlı sayı + uygulama içi tarayıcı
 Yönetim sohbetinin 4 maddelik acil isteği (kullanıcı onaylı). Uzak migration GEREKMİYOR (yeni değerler mevcut TEXT sütunlarına yazılıyor: end_reason `drop`, olay `ai_call`).
 1. **Arkadaş daveti (135 oluşturma, 0 katılım):** sayaç değil, gerçek hata. Canlıda 3 günde yalnız 1 davet tartışması başlamış. Kök neden: davet eden linki göndermek için sayfadan çıkınca (WhatsApp, Share) telefon WebSocket'i kapatıyor, oda bunu "çıktı" sayıp siliniyordu; arkadaş linki açınca "This challenge has expired". Düzeltme: davet eden kopunca oda link süresi (10 dk) boyunca kalır; arkadaş gelirse davet edenin dönmesi için 60 sn bekler (arkadaşa "Your friend stepped away…"), dönünce tartışma başlar.

@@ -15,7 +15,9 @@ type Slot = 0 | 1;
 type Phase = 'waiting' | 'reveal' | 'debate' | 'vote' | 'done';
 type Player = { ipHash: string; country: string; ref: string };
 
-type Mode = 'match' | 'invite' | 'ai';
+/** rematch / chat: started from Past debates after the other person accepted (contacts.ts). */
+type Mode = 'match' | 'invite' | 'ai' | 'rematch' | 'chat';
+const HUMAN_DEBATE: ReadonlySet<Mode> = new Set(['match', 'invite', 'rematch']);
 
 type RoomState = {
   mode: Mode;
@@ -37,6 +39,10 @@ type RoomState = {
   keys?: [string | null, string | null];
   away?: Away;
   log?: LoggedMsg[];
+  /** Chat rooms: how long the chat lasts. */
+  chatSeconds?: number;
+  /** Human debates: this pairing's keys for Past debates (contacts.ts), one per slot. */
+  contact?: [string, string];
 };
 
 /** replaced: a newer socket took this slot over (reconnect); its close is not a walk-out. */
@@ -93,7 +99,7 @@ export class Room extends DurableObject<Env> {
     const url = new URL(req.url);
 
     if (url.pathname === '/init' && req.method === 'POST') {
-      const body = (await req.json()) as { mode: Mode; topic: string; waitUntil: number };
+      const body = (await req.json()) as { mode: Mode; topic: string; waitUntil: number; chatSeconds?: number };
       const st: RoomState = {
         mode: body.mode,
         topic: body.topic,
@@ -105,6 +111,7 @@ export class Room extends DurableObject<Env> {
         votes: [null, null],
         reported: [false, false],
       };
+      if (st.mode === 'chat') st.chatSeconds = Math.min(Math.max(Number(body.chatSeconds) || 600, 60), 1800);
       if (st.mode === 'ai') {
         // The bot's opening doubles as a check that the AI works: if it doesn't, the person stays in the queue.
         track(this.env, this.ctx, 'ai_call', '', '');
@@ -178,7 +185,28 @@ export class Room extends DurableObject<Env> {
     }
   }
 
+  /** Human debates: ask Contacts for this pairing's keys and hand each player theirs. Never breaks the room. */
+  private makeContact(st: RoomState): void {
+    if (!HUMAN_DEBATE.has(st.mode) || st.contact) return;
+    const work = (async () => {
+      const stub = this.env.CONTACTS.get(this.env.CONTACTS.idFromName('contacts'));
+      const r = await stub.fetch('https://contacts/link', { method: 'POST', body: JSON.stringify({ topic: st.topic }) });
+      if (!r.ok) throw new Error(`link ${r.status}`);
+      const l = (await r.json()) as { k0: string; k1: string };
+      if (this.state !== st) return;
+      st.contact = [l.k0, l.k1];
+      await this.save();
+      for (const s of [0, 1] as const) this.send(s, { t: 'contact', key: st.contact[s] });
+    })().catch((e) => console.error('contact link failed', e));
+    try {
+      this.ctx.waitUntil(work);
+    } catch {
+      /* ignore */
+    }
+  }
+
   private async startReveal(st: RoomState): Promise<void> {
+    if (st.mode === 'chat') return this.startChat(st);
     const revealMs = num(this.env.REVEAL_SECONDS, 5) * 1000;
     st.live = true;
     this.tellLobby('/room-live', { id: this.ctx.id.toString(), people: st.mode === 'ai' ? 1 : 2 });
@@ -200,6 +228,33 @@ export class Room extends DurableObject<Env> {
           ai: st.mode === 'ai',
           now: Date.now(),
         });
+      }
+    });
+  }
+
+  /** Chat: no reveal, no sides, no vote. Straight into the conversation for chatSeconds. */
+  private async startChat(st: RoomState): Promise<void> {
+    const now = Date.now();
+    st.live = true;
+    this.tellLobby('/room-live', { id: this.ctx.id.toString(), people: 2 });
+    st.phase = 'debate';
+    st.phaseEndsAt = now + (st.chatSeconds ?? 600) * 1000;
+    st.logged = true;
+    logStart(this.env, this.ctx, {
+      id: this.ctx.id.toString(),
+      startedAt: now,
+      mode: 'chat',
+      topic: st.topic,
+      roles: st.roles,
+      countries: [st.players[0]?.country ?? 'XX', st.players[1]?.country ?? 'XX'],
+    });
+    await this.save();
+    await this.schedule(st);
+    queueMicrotask(() => {
+      for (const s of [0, 1] as const) {
+        const opp = st.players[other(s)]!;
+        this.send(s, { t: 'reveal', topic: st.topic, role: st.roles[s], endsAt: now, opponentCountry: opp.country, opponentId: opp.ipHash, chat: true, now: Date.now() });
+        this.send(s, { t: 'start', endsAt: st.phaseEndsAt });
       }
     });
   }
@@ -243,8 +298,15 @@ export class Room extends DurableObject<Env> {
         await this.schedule(st);
         for (const s of [0, 1] as const) this.send(s, { t: 'start', endsAt: st.phaseEndsAt });
         if (st.ai) void this.botTurn(st.ai.opening);
+        this.makeContact(st);
         return;
       case 'debate':
+        if (st.mode === 'chat') {
+          // A chat simply ends when its time is up.
+          if (st.logged) logEnd(this.env, this.ctx, { id: this.ctx.id.toString(), endedAt: now, reason: 'time' });
+          for (const s of [0, 1] as const) this.send(s, { t: 'end', reason: 'time' });
+          return this.finish();
+        }
         st.phase = 'vote';
         st.phaseEndsAt = now + VOTE_SECONDS * 1000;
         st.away = noAway(); // a dropped player can still come back and vote, but nobody waits for them
@@ -280,13 +342,13 @@ export class Room extends DurableObject<Env> {
       this.send(opp, { t: 'cancelled' });
     } else {
       this.send(opp, { t: 'end', reason });
-      // Walking out mid-debate forfeits: the one who stayed wins (and gets a share card).
-      if (st.phase === 'debate') this.send(opp, { t: 'result', outcome: 'win', topic: st.topic, role: st.roles[opp], forfeit: true, dropped: reason === 'drop' });
+      // Walking out mid-debate forfeits: the one who stayed wins (and gets a share card). Not in a chat.
+      if (st.phase === 'debate' && st.mode !== 'chat') this.send(opp, { t: 'result', outcome: 'win', topic: st.topic, role: st.roles[opp], forfeit: true, dropped: reason === 'drop' });
       if (st.phase === 'debate' && st.logged) {
         const id = this.ctx.id.toString();
         logEnd(this.env, this.ctx, { id, endedAt: Date.now(), reason, by: slot });
         const outcomes: ['win' | null, 'win' | null] = [null, null];
-        outcomes[opp] = 'win';
+        if (st.mode !== 'chat') outcomes[opp] = 'win';
         logResult(this.env, this.ctx, { id, outcomes, reported: st.reported });
       }
     }
@@ -404,8 +466,9 @@ export class Room extends DurableObject<Env> {
         phase,
         endsAt: st.phaseEndsAt,
         now: Date.now(),
-        info: opp && st.phase !== 'waiting' ? { topic: st.topic, role: st.roles[slot], opponentCountry: opp.country, opponentId: opp.ipHash, ai: st.mode === 'ai' } : undefined,
+        info: opp && st.phase !== 'waiting' ? { topic: st.topic, role: st.roles[slot], opponentCountry: opp.country, opponentId: opp.ipHash, ai: st.mode === 'ai', chat: st.mode === 'chat' } : undefined,
       });
+      if (st.contact) this.send(slot, { t: 'contact', key: st.contact[slot] });
       for (const m of missed(st.log, since, slot)) this.send(slot, { t: 'msg', ...m });
       if (st.phase === 'waiting' && st.mode === 'invite' && slot === 0) this.send(0, { t: 'waiting_friend', expiresAt: st.phaseEndsAt });
       if (wasAway && st.phase !== 'waiting') this.send(other(slot), { t: 'peer', away: false });

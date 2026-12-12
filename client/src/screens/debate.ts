@@ -9,6 +9,8 @@ type Opts = {
   country: string;
   /** The opponent is the AI: labeled in the header and the typing line; it can't be reported. */
   ai: boolean;
+  /** A chat from Past debates: no sides, no Next button. */
+  chat?: boolean;
   onSend: (text: string) => void;
   onTyping: () => void;
   onSkip: () => void;
@@ -27,7 +29,7 @@ export function renderDebate(o: Opts) {
     class: 'input',
     rows: 1,
     maxlength: MAX_MSG_LEN,
-    placeholder: o.role === 'pro' ? 'Make your case…' : 'Prove them wrong…',
+    placeholder: o.chat ? 'Say something…' : o.role === 'pro' ? 'Make your case…' : 'Prove them wrong…',
     enterkeyhint: 'send',
     'aria-label': 'Your argument',
   });
@@ -35,6 +37,7 @@ export function renderDebate(o: Opts) {
   let lastTyping = 0;
   let typingTimer = 0;
   let skipArmed = 0;
+  let count = 0;
 
   const send = () => {
     const text = input.value.trim();
@@ -81,13 +84,13 @@ export function renderDebate(o: Opts) {
 
   const el = h(
     'main',
-    { class: `screen debate role-${o.role}` },
+    { class: `screen debate role-${o.role}${o.chat ? ' chat' : ''}` },
     h(
       'header',
       { class: 'bar' },
-      h('div', { class: 'bar-top' }, h('span', { class: 'opp' }, 'vs ', opponent(o.country, o.ai)), timer),
-      h('p', { class: 'topic' }, o.topic),
-      roleLine(o.role),
+      h('div', { class: 'bar-top' }, h('span', { class: 'opp' }, o.chat ? 'Chat with ' : 'vs ', opponent(o.country, o.ai)), timer),
+      h('p', { class: 'topic' }, o.chat ? `You debated: ${o.topic}` : o.topic),
+      o.chat ? null : roleLine(o.role),
     ),
     list,
     typing,
@@ -99,7 +102,7 @@ export function renderDebate(o: Opts) {
       h(
         'div',
         { class: 'actions' },
-        skipBtn,
+        o.chat ? null : skipBtn,
         o.ai ? null : h('button', { class: 'btn sm', onclick: o.onReport }, 'Report'),
         h('button', { class: 'btn sm', onclick: o.onLeave }, 'Leave'),
       ),
@@ -117,8 +120,11 @@ export function renderDebate(o: Opts) {
   return {
     el,
     focus: () => input.focus(),
+    /** Messages shown so far (either side). */
+    count: () => count,
     addMsg(from: 'me' | 'them', text: string) {
       typing.hidden = true;
+      count++;
       list.append(h('div', { class: `msg ${from}` }, text));
       scroll();
     },

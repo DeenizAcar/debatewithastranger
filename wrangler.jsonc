@@ -12,11 +12,13 @@
   "durable_objects": {
     "bindings": [
       { "name": "LOBBY", "class_name": "Lobby" },
-      { "name": "ROOM", "class_name": "Room" }
+      { "name": "ROOM", "class_name": "Room" },
+      { "name": "CONTACTS", "class_name": "Contacts" }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["Lobby", "Room"] }
+    { "tag": "v1", "new_sqlite_classes": ["Lobby", "Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["Contacts"] }
   ],
   // Analytics Engine hesapta henüz açılamadı (panelde "Create Dataset" çalışmıyor, API 10089).
   // Açılınca aşağıdaki üç satırı geri aç; kod EVENTS yoksa olayları sessizce atlıyor.

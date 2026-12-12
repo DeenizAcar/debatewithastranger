@@ -1,5 +1,6 @@
 // localStorage-backed preferences. Every access is wrapped: storage can be blocked (private mode, iframes).
 import type { Gender, Pref } from '../../src/protocol';
+import { sanitizeHistory, type PastDebate } from './history';
 import { EMPTY_STREAK, nextStreak, sanitizeStreak, type Streak, type StreakEvent } from './streak';
 
 function get<T>(key: string, fallback: T): T {
@@ -65,5 +66,18 @@ export function loadStreak(): Streak {
 export function recordStreak(ev: StreakEvent): Streak {
   const next = nextStreak(loadStreak(), ev);
   set('das.streak', next);
+  return next;
+}
+
+/** Past debates (history.ts), only in this browser. */
+export function loadHistory(): PastDebate[] {
+  return sanitizeHistory(get<unknown>('das.history', []), Date.now());
+}
+export function saveHistory(list: PastDebate[]): void {
+  set('das.history', list);
+}
+export function editHistory(f: (list: PastDebate[]) => PastDebate[]): PastDebate[] {
+  const next = f(loadHistory());
+  saveHistory(next);
   return next;
 }

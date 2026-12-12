@@ -135,3 +135,46 @@ export function secondsLeft(endsAt: number, skew = 0): number {
 export function fmtTime(s: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+/**
+ * Dialog with any buttons (incoming chat / rematch requests, "waiting for them"). Returns a close function.
+ * onDismiss runs on Esc or a backdrop tap (and only then).
+ */
+export function openDialog(opts: {
+  title: string;
+  body?: string | Node;
+  buttons: { label: string; kind?: 'primary' | 'danger' | 'ghost' | 'link'; onClick: () => void }[];
+  onDismiss?: () => void;
+}): () => void {
+  let open = true;
+  const close = () => {
+    if (!open) return;
+    open = false;
+    document.removeEventListener('keydown', onKey);
+    wrap.remove();
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && opts.onDismiss) {
+      close();
+      opts.onDismiss();
+    }
+  };
+  const btn = (b: (typeof opts.buttons)[number]) =>
+    h('button', { class: b.kind === 'link' ? 'link-btn muted' : `btn ${b.kind ?? ''}`.trim(), onclick: () => (close(), b.onClick()) }, b.label);
+  const wrap: HTMLDivElement = h(
+    'div',
+    { class: 'modal-wrap', onclick: (e: Event) => e.target === wrap && opts.onDismiss && (close(), opts.onDismiss()) },
+    h(
+      'div',
+      { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
+      h('h2', { class: 'sec' }, opts.title),
+      opts.body ? h('p', {}, opts.body) : null,
+      h('div', { class: 'row' }, ...opts.buttons.filter((b) => b.kind !== 'link').map(btn)),
+      ...opts.buttons.filter((b) => b.kind === 'link').map(btn),
+    ),
+  );
+  document.addEventListener('keydown', onKey);
+  document.body.append(wrap);
+  wrap.querySelector<HTMLButtonElement>('.btn.primary, .btn')?.focus();
+  return close;
+}

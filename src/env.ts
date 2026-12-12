@@ -2,6 +2,8 @@ export interface Env {
   ASSETS: Fetcher;
   LOBBY: DurableObjectNamespace;
   ROOM: DurableObjectNamespace;
+  /** Past debates: presence and chat / rematch requests (contacts.ts). */
+  CONTACTS: DurableObjectNamespace;
   EVENTS?: AnalyticsEngineDataset;
   /** Workers AI: the labeled AI opponent for quiet hours (see bot.ts). Optional: without it nobody gets the AI. */
   AI?: Ai;
