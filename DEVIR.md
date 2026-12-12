@@ -47,6 +47,9 @@ Same Second beklemede.
 - Ana sayfada başlığın altında "How it works": 3 adım (rastgele ifade ve taraf, gerçek görüşün olmak zorunda değil; 2 dk yazışma; ikiniz de oy verirsiniz) ve bir örnek.
 - Denendi: 80 test, tip kontrolü, build; yerelde mobil görünüm ve iki sekme eşleşmesinde yeni konu geldi. Yayın: D1 göçü yok, normal yayın.
 
+### YAYINDA (2026-12-12, `121c0ab8`, commit `8866b8b`): yeni konular + "How it works"
+- Canlıda ana sayfada "How it works" görünüyor; davet tartışması ve Past debates sohbet turu yeniden geçti. Geri alma: `npx wrangler rollback ea99a6dd-af4d-4639-8a42-fe96e4587233`.
+
 ### YAYINDA (2026-12-12, `ea99a6dd`, commit `1d28409`): Past debates (geçmiş tartışmalar, sohbet, rövanş)
 - Canlıda denendi: sayfalar 200, davetle tartışma, anahtar, "Online now", sohbet isteği, kabul, sohbet mesajı (hepsi `?ref=test`, "Deploy check" mesajlı). Tarayıcıda "Past debates (1)" kaydı aynı commit ile yerelde doğrulandı. İki ayrı cihazla arayüzden deneme yapılmadı.
 - Ana sayfada "Past debates (N)" düğmesi. Liste yalnız tarayıcıda (`das.history`, 30 gün, en çok 30 tartışma, tartışma başına 120 mesaj): konu, taraf, sonuç, ülke, saat, mesajlar. Tek silme ve hepsini silme onaylı.
