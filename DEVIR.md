@@ -19,6 +19,7 @@ Yönetim sohbeti saatte bir kendini uyandırır: canlı site, `npm run stats`, `
 Same Second beklemede.
 
 **Gelişmeler**
+- 2026-12-12 09:31 kontrolü: iki site 200; davet düzeltmesi sayaçta doğrulandı (Davetten katılan 2); yeni geri bildirim yok.
 - Think Alike YAYINDA: https://thinkalike.debateastranger.workers.dev (gizli depo `DeenizAcar/thinkalike`, sürüm `c4e9d366`). Canlıda gerçek iki kişi eşleşmesi denenmedi (iki ayrı ağ gerekir). Eksik: og:image, iletişim adresi/geri bildirim kutusu.
 - Think Alike og:image + iletişim adresi yayında (`8961fcd6`); paylaşım metinleri hazır: `marketing/thinkalike.md` (`1438f39`), paylaşılmadı. Paylaşmadan önce: iki ayrı ağdan canlı tur ve `?ref=test` sayaç kontrolü.
 - Past debates YAYINDA (`ea99a6dd`). Sıradaki: 2. iş (konular + ilk ekran).
