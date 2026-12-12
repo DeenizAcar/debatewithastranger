@@ -19,6 +19,7 @@ Yönetim sohbeti saatte bir kendini uyandırır: canlı site, `npm run stats`, `
 Same Second beklemede.
 
 **Gelişmeler**
+- 2026-12-12: Think Alike hedefi "benzer birini bul ve tanış". Yayın sohbetinde: oyun sonunda otomatik sohbet + üstte skor bandı (aşama 1), Past matches (aşama 2). Açık soru: iki taraf onaylarsa kullanıcı adı paylaşımı.
 - 2026-12-12: kullanıcı Think Alike paylaşımlarını yaptı; canlı kişi sayısı istendi, yayın sohbetine verildi. Saatlik kontrolde Think Alike sayaçlarına da bak (`thinkalike` klasöründe `npm run stats`).
 - 2026-12-12 09:31 kontrolü: iki site 200; davet düzeltmesi sayaçta doğrulandı (Davetten katılan 2); yeni geri bildirim yok.
 - Think Alike YAYINDA: https://thinkalike.debateastranger.workers.dev (gizli depo `DeenizAcar/thinkalike`, sürüm `c4e9d366`). Canlıda gerçek iki kişi eşleşmesi denenmedi (iki ayrı ağ gerekir). Eksik: og:image, iletişim adresi/geri bildirim kutusu.
