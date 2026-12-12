@@ -24,6 +24,34 @@ const GENDERS: [Gender, string][] = [
   ['x', 'Prefer not to say'],
 ];
 
+/** Feedback said "I didn't get it": three plain steps and an example, right on the first screen. */
+function howItWorks(): HTMLElement {
+  const step = (n: string, title: string, text: string) =>
+    h('li', {}, h('span', { class: 'how-n', 'aria-hidden': 'true' }, n), h('span', {}, h('strong', {}, title), ' ', text));
+  return h(
+    'section',
+    { class: 'card how' },
+    sec('How it works'),
+    h(
+      'ol',
+      { class: 'how-steps' },
+      step('1', 'You get a statement and a side.', 'AGREE or DISAGREE, picked at random. It doesn’t have to be your real opinion: that’s the fun part.'),
+      step('2', 'Argue by text for 2 minutes.', 'Your opponent gets the other side. Make your case, poke holes in theirs.'),
+      step('3', 'Vote who won.', 'You both vote. Agree on a winner and they get the win.'),
+    ),
+    h(
+      'p',
+      { class: 'how-eg' },
+      h('span', { class: 'kicker' }, 'Example'),
+      ' “A hot dog is a sandwich.” You: ',
+      h('strong', {}, 'DISAGREE'),
+      '. Them: ',
+      h('strong', {}, 'AGREE'),
+      '. Go.',
+    ),
+  );
+}
+
 export function renderHome(o: Opts): HTMLElement {
   let gender: Gender | null = o.prefs.gender;
   let pref: Pref = o.prefs.pref;
@@ -74,6 +102,7 @@ export function renderHome(o: Opts): HTMLElement {
     o.invited
       ? h('p', { class: 'tagline' }, h('strong', {}, 'A friend challenged you to a debate. '), 'Random topic, random side. Defend it.')
       : h('p', { class: 'tagline' }, 'Get matched with a random stranger, get a random topic, get a random side. ', h('strong', {}, 'Now defend it.')),
+    howItWorks(),
     h(
       'section',
       { class: 'card' },

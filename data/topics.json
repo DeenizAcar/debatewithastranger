@@ -5,11 +5,6 @@
   "cat": "fun"
  },
  {
-  "id": "cats-are-better-pets-than-dogs",
-  "text": "Cats are better pets than dogs.",
-  "cat": "fun"
- },
- {
   "id": "a-hot-dog-is-a-sandwich",
   "text": "A hot dog is a sandwich.",
   "cat": "fun"
@@ -20,23 +15,18 @@
   "cat": "fun"
  },
  {
-  "id": "breakfast-is-the-best-meal-of",
-  "text": "Breakfast is the best meal of the day.",
+  "id": "cats-are-better-than-dogs",
+  "text": "Cats are better than dogs.",
   "cat": "fun"
  },
  {
-  "id": "socks-with-sandals-should-be-socially",
-  "text": "Socks with sandals should be socially acceptable.",
+  "id": "milk-goes-in-before-the-cereal",
+  "text": "Milk goes in before the cereal.",
   "cat": "fun"
  },
  {
-  "id": "water-is-wet",
-  "text": "Water is wet.",
-  "cat": "fun"
- },
- {
-  "id": "mornings-are-better-than-nights",
-  "text": "Mornings are better than nights.",
+  "id": "socks-with-sandals-are-actually-a",
+  "text": "Socks with sandals are actually a power move.",
   "cat": "fun"
  },
  {
@@ -45,83 +35,18 @@
   "cat": "fun"
  },
  {
-  "id": "ketchup-belongs-on-pasta",
-  "text": "Ketchup belongs on pasta.",
+  "id": "ketchup-on-pasta-is-fine",
+  "text": "Ketchup on pasta is fine.",
   "cat": "fun"
  },
  {
-  "id": "penguins-would-make-great-office-managers",
-  "text": "Penguins would make great office managers.",
+  "id": "water-is-wet",
+  "text": "Water is wet.",
   "cat": "fun"
  },
  {
-  "id": "gollum-would-make-a-good-roommate",
-  "text": "Gollum would make a good roommate.",
-  "cat": "fun"
- },
- {
-  "id": "dinosaurs-were-cooler-than-dragons",
-  "text": "Dinosaurs were cooler than dragons.",
-  "cat": "fun"
- },
- {
-  "id": "it-s-better-to-be-a",
-  "text": "It's better to be a pirate than a ninja.",
-  "cat": "fun"
- },
- {
-  "id": "ghosts-are-scarier-than-zombies",
-  "text": "Ghosts are scarier than zombies.",
-  "cat": "fun"
- },
- {
-  "id": "a-tomato-is-a-vegetable",
-  "text": "A tomato is a vegetable.",
-  "cat": "fun"
- },
- {
-  "id": "milk-should-go-in-before-the",
-  "text": "Milk should go in before the cereal.",
-  "cat": "fun"
- },
- {
-  "id": "summer-is-better-than-winter",
-  "text": "Summer is better than winter.",
-  "cat": "fun"
- },
- {
-  "id": "beaches-are-better-than-mountains-for",
-  "text": "Beaches are better than mountains for a holiday.",
-  "cat": "fun"
- },
- {
-  "id": "chocolate-is-better-than-chips",
-  "text": "Chocolate is better than chips.",
-  "cat": "fun"
- },
- {
-  "id": "tea-is-better-than-coffee",
-  "text": "Tea is better than coffee.",
-  "cat": "fun"
- },
- {
-  "id": "sushi-is-overrated",
-  "text": "Sushi is overrated.",
-  "cat": "fun"
- },
- {
-  "id": "ice-cream-is-better-in-winter",
-  "text": "Ice cream is better in winter.",
-  "cat": "fun"
- },
- {
-  "id": "spicy-food-is-a-personality-trait",
-  "text": "Spicy food is a personality trait.",
-  "cat": "fun"
- },
- {
-  "id": "brunch-is-a-pointless-meal",
-  "text": "Brunch is a pointless meal.",
+  "id": "a-tomato-is-a-vegetable-whatever",
+  "text": "A tomato is a vegetable, whatever scientists say.",
   "cat": "fun"
  },
  {
@@ -130,33 +55,153 @@
   "cat": "fun"
  },
  {
-  "id": "hot-weather-is-worse-than-cold",
-  "text": "Hot weather is worse than cold weather.",
+  "id": "cold-pizza-is-better-than-hot",
+  "text": "Cold pizza is better than hot pizza.",
   "cat": "fun"
  },
  {
-  "id": "birthdays-after-25-are-not-worth",
-  "text": "Birthdays after 25 are not worth celebrating.",
+  "id": "eating-dessert-first-is-the-correct",
+  "text": "Eating dessert first is the correct order.",
   "cat": "fun"
  },
  {
-  "id": "fruit-belongs-in-salads",
-  "text": "Fruit belongs in salads.",
+  "id": "mayonnaise-is-a-crime",
+  "text": "Mayonnaise is a crime.",
   "cat": "fun"
  },
  {
-  "id": "dogs-can-understand-everything-we-say",
-  "text": "Dogs can understand everything we say.",
+  "id": "crocs-are-stylish",
+  "text": "Crocs are stylish.",
   "cat": "fun"
  },
  {
-  "id": "owls-are-secretly-the-smartest-birds",
-  "text": "Owls are secretly the smartest birds.",
+  "id": "a-sandwich-cut-diagonally-tastes-better",
+  "text": "A sandwich cut diagonally tastes better.",
   "cat": "fun"
  },
  {
-  "id": "pigeons-deserve-more-respect",
-  "text": "Pigeons deserve more respect.",
+  "id": "pancakes-are-better-than-waffles",
+  "text": "Pancakes are better than waffles.",
+  "cat": "fun"
+ },
+ {
+  "id": "clapping-when-the-plane-lands-is",
+  "text": "Clapping when the plane lands is fine.",
+  "cat": "fun"
+ },
+ {
+  "id": "sushi-is-overrated",
+  "text": "Sushi is overrated.",
+  "cat": "fun"
+ },
+ {
+  "id": "brunch-is-just-a-late-breakfast",
+  "text": "Brunch is just a late breakfast with a markup.",
+  "cat": "fun"
+ },
+ {
+  "id": "garlic-bread-is-the-greatest-food",
+  "text": "Garlic bread is the greatest food humans ever made.",
+  "cat": "fun"
+ },
+ {
+  "id": "popcorn-counts-as-dinner",
+  "text": "Popcorn counts as dinner.",
+  "cat": "fun"
+ },
+ {
+  "id": "sand-is-the-worst-substance-on",
+  "text": "Sand is the worst substance on Earth.",
+  "cat": "fun"
+ },
+ {
+  "id": "karaoke-is-a-form-of-torture",
+  "text": "Karaoke is a form of torture.",
+  "cat": "fun"
+ },
+ {
+  "id": "board-games-ruin-friendships",
+  "text": "Board games ruin friendships.",
+  "cat": "fun"
+ },
+ {
+  "id": "ducks-are-plotting-something",
+  "text": "Ducks are plotting something.",
+  "cat": "fun"
+ },
+ {
+  "id": "pigeons-are-just-city-doves-and",
+  "text": "Pigeons are just city doves and deserve respect.",
+  "cat": "fun"
+ },
+ {
+  "id": "a-penguin-would-make-a-great",
+  "text": "A penguin would make a great office manager.",
+  "cat": "fun"
+ },
+ {
+  "id": "you-could-beat-a-goose-in",
+  "text": "You could beat a goose in a fight.",
+  "cat": "fun"
+ },
+ {
+  "id": "one-horse-sized-duck-is-easier",
+  "text": "One horse-sized duck is easier to fight than 100 duck-sized horses.",
+  "cat": "fun"
+ },
+ {
+  "id": "you-would-survive-the-first-week",
+  "text": "You would survive the first week of a zombie apocalypse.",
+  "cat": "fun"
+ },
+ {
+  "id": "being-invisible-beats-being-able-to",
+  "text": "Being invisible beats being able to fly.",
+  "cat": "fun"
+ },
+ {
+  "id": "reading-minds-would-be-a-curse",
+  "text": "Reading minds would be a curse, not a power.",
+  "cat": "fun"
+ },
+ {
+  "id": "time-travel-to-the-past-would",
+  "text": "Time travel to the past would end badly for you.",
+  "cat": "fun"
+ },
+ {
+  "id": "teleportation-would-ruin-holidays",
+  "text": "Teleportation would ruin holidays.",
+  "cat": "fun"
+ },
+ {
+  "id": "aliens-have-already-visited-earth-and",
+  "text": "Aliens have already visited Earth and left disappointed.",
+  "cat": "fun"
+ },
+ {
+  "id": "dinosaurs-were-cooler-than-dragons",
+  "text": "Dinosaurs were cooler than dragons.",
+  "cat": "fun"
+ },
+ {
+  "id": "pirates-beat-ninjas",
+  "text": "Pirates beat ninjas.",
+  "cat": "fun"
+ },
+ {
+  "id": "ghosts-are-scarier-than-zombies",
+  "text": "Ghosts are scarier than zombies.",
+  "cat": "fun"
+ },
+ {
+  "id": "unicorns-would-be-annoying-in-real",
+  "text": "Unicorns would be annoying in real life.",
+  "cat": "fun"
+ },
+ {
+  "id": "owls-are-not-actually-smart-they",
+  "text": "Owls are not actually smart, they just look it.",
   "cat": "fun"
  },
  {
@@ -175,188 +220,8 @@
   "cat": "fun"
  },
  {
-  "id": "snakes-are-misunderstood",
-  "text": "Snakes are misunderstood.",
-  "cat": "fun"
- },
- {
-  "id": "aliens-have-already-visited-earth",
-  "text": "Aliens have already visited Earth.",
-  "cat": "fun"
- },
- {
-  "id": "time-travel-to-the-past-would",
-  "text": "Time travel to the past would be a terrible idea.",
-  "cat": "fun"
- },
- {
-  "id": "being-invisible-is-better-than-being",
-  "text": "Being invisible is better than being able to fly.",
-  "cat": "fun"
- },
- {
-  "id": "teleportation-would-ruin-travel",
-  "text": "Teleportation would ruin travel.",
-  "cat": "fun"
- },
- {
-  "id": "talking-to-plants-actually-helps-them",
-  "text": "Talking to plants actually helps them grow.",
-  "cat": "fun"
- },
- {
-  "id": "garlic-bread-is-the-best-food",
-  "text": "Garlic bread is the best food ever made.",
-  "cat": "fun"
- },
- {
-  "id": "popcorn-is-the-perfect-dinner",
-  "text": "Popcorn is the perfect dinner.",
-  "cat": "fun"
- },
- {
-  "id": "bananas-are-the-most-underrated-fruit",
-  "text": "Bananas are the most underrated fruit.",
-  "cat": "fun"
- },
- {
-  "id": "cold-pizza-is-better-than-hot",
-  "text": "Cold pizza is better than hot pizza.",
-  "cat": "fun"
- },
- {
-  "id": "french-fries-are-better-than-rice",
-  "text": "French fries are better than rice.",
-  "cat": "fun"
- },
- {
-  "id": "eating-dessert-first-is-the-right",
-  "text": "Eating dessert first is the right way.",
-  "cat": "fun"
- },
- {
-  "id": "rainy-days-are-the-best-days",
-  "text": "Rainy days are the best days.",
-  "cat": "fun"
- },
- {
-  "id": "elevator-music-should-be-banned",
-  "text": "Elevator music should be banned.",
-  "cat": "fun"
- },
- {
-  "id": "a-hamster-would-be-a-better",
-  "text": "A hamster would be a better pet than a goldfish.",
-  "cat": "fun"
- },
- {
-  "id": "unicorns-would-be-annoying-in-real",
-  "text": "Unicorns would be annoying in real life.",
-  "cat": "fun"
- },
- {
-  "id": "robots-should-be-allowed-to-tell",
-  "text": "Robots should be allowed to tell jokes.",
-  "cat": "fun"
- },
- {
-  "id": "sand-is-the-worst-thing-on",
-  "text": "Sand is the worst thing on Earth.",
-  "cat": "fun"
- },
- {
-  "id": "pajamas-should-be-acceptable-outside",
-  "text": "Pajamas should be acceptable outside.",
-  "cat": "fun"
- },
- {
-  "id": "board-games-ruin-friendships",
-  "text": "Board games ruin friendships.",
-  "cat": "fun"
- },
- {
-  "id": "karaoke-is-a-form-of-torture",
-  "text": "Karaoke is a form of torture.",
-  "cat": "fun"
- },
- {
-  "id": "clapping-when-the-plane-lands-is",
-  "text": "Clapping when the plane lands is fine.",
-  "cat": "fun"
- },
- {
-  "id": "cheese-makes-everything-better",
-  "text": "Cheese makes everything better.",
-  "cat": "fun"
- },
- {
-  "id": "lemonade-is-better-than-cola",
-  "text": "Lemonade is better than cola.",
-  "cat": "fun"
- },
- {
-  "id": "every-city-needs-more-pigeons",
-  "text": "Every city needs more pigeons.",
-  "cat": "fun"
- },
- {
-  "id": "ducks-are-plotting-something",
-  "text": "Ducks are plotting something.",
-  "cat": "fun"
- },
- {
-  "id": "a-sandwich-tastes-better-when-cut",
-  "text": "A sandwich tastes better when cut diagonally.",
-  "cat": "fun"
- },
- {
-  "id": "pancakes-are-better-than-waffles",
-  "text": "Pancakes are better than waffles.",
-  "cat": "fun"
- },
- {
-  "id": "crocs-are-stylish",
-  "text": "Crocs are stylish.",
-  "cat": "fun"
- },
- {
-  "id": "mayonnaise-is-a-crime",
-  "text": "Mayonnaise is a crime.",
-  "cat": "fun"
- },
- {
-  "id": "the-moon-landing-was-the-coolest",
-  "text": "The moon landing was the coolest thing humans ever did.",
-  "cat": "fun"
- },
- {
-  "id": "snow-days-should-be-national-holidays",
-  "text": "Snow days should be national holidays.",
-  "cat": "fun"
- },
- {
-  "id": "being-a-cat-for-a-day",
-  "text": "Being a cat for a day would be boring.",
-  "cat": "fun"
- },
- {
-  "id": "octopuses-should-rule-the-ocean",
-  "text": "Octopuses should rule the ocean.",
-  "cat": "fun"
- },
- {
-  "id": "chess-is-a-sport",
-  "text": "Chess is a sport.",
-  "cat": "fun"
- },
- {
-  "id": "hide-and-seek-is-the-best",
-  "text": "Hide and seek is the best childhood game.",
-  "cat": "fun"
- },
- {
-  "id": "weekends-should-be-three-days-long",
-  "text": "Weekends should be three days long.",
+  "id": "pajamas-should-be-acceptable-in-public",
+  "text": "Pajamas should be acceptable in public.",
   "cat": "fun"
  },
  {
@@ -365,8 +230,8 @@
   "cat": "fun"
  },
  {
-  "id": "whistling-in-public-should-be-allowed",
-  "text": "Whistling in public should be allowed.",
+  "id": "whistling-in-public-is-rude",
+  "text": "Whistling in public is rude.",
   "cat": "fun"
  },
  {
@@ -375,34 +240,139 @@
   "cat": "fun"
  },
  {
-  "id": "smartphones-have-made-us-less-happy",
-  "text": "Smartphones have made us less happy.",
-  "cat": "tech"
+  "id": "chess-is-a-sport",
+  "text": "Chess is a sport.",
+  "cat": "fun"
  },
  {
-  "id": "ai-will-create-more-jobs-than",
-  "text": "AI will create more jobs than it destroys.",
-  "cat": "tech"
+  "id": "weekends-should-be-three-days-long",
+  "text": "Weekends should be three days long.",
+  "cat": "fun"
  },
  {
-  "id": "self-driving-cars-should-replace-human",
-  "text": "Self-driving cars should replace human drivers.",
-  "cat": "tech"
+  "id": "rainy-days-are-the-best-days",
+  "text": "Rainy days are the best days.",
+  "cat": "fun"
  },
  {
-  "id": "social-media-does-more-harm-than",
-  "text": "Social media does more harm than good.",
-  "cat": "tech"
+  "id": "elevator-music-should-be-illegal",
+  "text": "Elevator music should be illegal.",
+  "cat": "fun"
  },
  {
-  "id": "video-calls-are-worse-than-phone",
-  "text": "Video calls are worse than phone calls.",
-  "cat": "tech"
+  "id": "snow-days-should-be-official-days",
+  "text": "Snow days should be official days off.",
+  "cat": "fun"
  },
  {
-  "id": "dark-mode-is-better-than-light",
-  "text": "Dark mode is better than light mode.",
-  "cat": "tech"
+  "id": "ice-cream-is-better-in-winter",
+  "text": "Ice cream is better in winter.",
+  "cat": "fun"
+ },
+ {
+  "id": "cheese-on-apple-pie-is-genius",
+  "text": "Cheese on apple pie is genius.",
+  "cat": "fun"
+ },
+ {
+  "id": "putting-ice-in-wine-is-fine",
+  "text": "Putting ice in wine is fine.",
+  "cat": "fun"
+ },
+ {
+  "id": "spicy-food-is-not-a-personality",
+  "text": "Spicy food is not a personality.",
+  "cat": "fun"
+ },
+ {
+  "id": "fruit-does-not-belong-in-salads",
+  "text": "Fruit does not belong in salads.",
+  "cat": "fun"
+ },
+ {
+  "id": "chips-are-better-than-chocolate",
+  "text": "Chips are better than chocolate.",
+  "cat": "fun"
+ },
+ {
+  "id": "tea-is-better-than-coffee",
+  "text": "Tea is better than coffee.",
+  "cat": "fun"
+ },
+ {
+  "id": "lemonade-beats-cola",
+  "text": "Lemonade beats cola.",
+  "cat": "fun"
+ },
+ {
+  "id": "bananas-are-the-most-underrated-fruit",
+  "text": "Bananas are the most underrated fruit.",
+  "cat": "fun"
+ },
+ {
+  "id": "french-fries-dipped-in-milkshake-is",
+  "text": "French fries dipped in milkshake is elite.",
+  "cat": "fun"
+ },
+ {
+  "id": "raisins-in-cookies-are-a-betrayal",
+  "text": "Raisins in cookies are a betrayal.",
+  "cat": "fun"
+ },
+ {
+  "id": "the-crust-is-the-best-part",
+  "text": "The crust is the best part of the pizza.",
+  "cat": "fun"
+ },
+ {
+  "id": "chocolate-is-better-than-cake",
+  "text": "Chocolate is better than cake.",
+  "cat": "fun"
+ },
+ {
+  "id": "breakfast-for-dinner-beats-dinner-for",
+  "text": "Breakfast for dinner beats dinner for breakfast.",
+  "cat": "fun"
+ },
+ {
+  "id": "hot-weather-is-worse-than-cold",
+  "text": "Hot weather is worse than cold weather.",
+  "cat": "fun"
+ },
+ {
+  "id": "summer-is-overrated",
+  "text": "Summer is overrated.",
+  "cat": "fun"
+ },
+ {
+  "id": "mornings-are-better-than-nights",
+  "text": "Mornings are better than nights.",
+  "cat": "fun"
+ },
+ {
+  "id": "birthdays-after-25-are-not-worth",
+  "text": "Birthdays after 25 are not worth celebrating.",
+  "cat": "fun"
+ },
+ {
+  "id": "talking-to-plants-makes-them-grow",
+  "text": "Talking to plants makes them grow.",
+  "cat": "fun"
+ },
+ {
+  "id": "the-moon-landing-was-the-coolest",
+  "text": "The moon landing was the coolest thing humans ever did.",
+  "cat": "fun"
+ },
+ {
+  "id": "octopuses-would-rule-the-world-if",
+  "text": "Octopuses would rule the world if they lived longer.",
+  "cat": "fun"
+ },
+ {
+  "id": "a-hamster-is-a-better-pet",
+  "text": "A hamster is a better pet than a goldfish.",
+  "cat": "fun"
  },
  {
   "id": "voice-messages-are-rude",
@@ -410,73 +380,8 @@
   "cat": "tech"
  },
  {
-  "id": "typing-in-all-lowercase-is-acceptable",
-  "text": "Typing in all lowercase is acceptable.",
-  "cat": "tech"
- },
- {
-  "id": "emojis-are-a-real-language",
-  "text": "Emojis are a real language.",
-  "cat": "tech"
- },
- {
-  "id": "paper-books-are-better-than-e",
-  "text": "Paper books are better than e-books.",
-  "cat": "tech"
- },
- {
-  "id": "kids-under-12-shouldn-t-have",
-  "text": "Kids under 12 shouldn't have smartphones.",
-  "cat": "tech"
- },
- {
-  "id": "smartwatches-are-pointless",
-  "text": "Smartwatches are pointless.",
-  "cat": "tech"
- },
- {
-  "id": "everyone-should-learn-to-code",
-  "text": "Everyone should learn to code.",
-  "cat": "tech"
- },
- {
-  "id": "robots-should-do-all-household-chores",
-  "text": "Robots should do all household chores.",
-  "cat": "tech"
- },
- {
-  "id": "the-internet-was-better-15-years",
-  "text": "The internet was better 15 years ago.",
-  "cat": "tech"
- },
- {
-  "id": "phone-notifications-should-be-off-by",
-  "text": "Phone notifications should be off by default.",
-  "cat": "tech"
- },
- {
-  "id": "reading-the-comments-is-always-a",
-  "text": "Reading the comments is always a mistake.",
-  "cat": "tech"
- },
- {
-  "id": "passwords-should-be-replaced-by-face",
-  "text": "Passwords should be replaced by face scans.",
-  "cat": "tech"
- },
- {
-  "id": "tablets-are-better-than-laptops",
-  "text": "Tablets are better than laptops.",
-  "cat": "tech"
- },
- {
-  "id": "online-friends-are-as-real-as",
-  "text": "Online friends are as real as offline friends.",
-  "cat": "tech"
- },
- {
-  "id": "influencer-is-a-real-job",
-  "text": "Influencer is a real job.",
+  "id": "leaving-someone-on-read-is-worse",
+  "text": "Leaving someone on read is worse than not replying.",
   "cat": "tech"
  },
  {
@@ -485,13 +390,188 @@
   "cat": "tech"
  },
  {
-  "id": "group-chats-are-more-stressful-than",
-  "text": "Group chats are more stressful than useful.",
+  "id": "typing-in-all-lowercase-is-acceptable",
+  "text": "Typing in all lowercase is acceptable.",
+  "cat": "tech"
+ },
+ {
+  "id": "replying-k-is-the-rudest-text",
+  "text": "Replying \"k\" is the rudest text possible.",
+  "cat": "tech"
+ },
+ {
+  "id": "using-a-full-stop-in-a",
+  "text": "Using a full stop in a text sounds angry.",
+  "cat": "tech"
+ },
+ {
+  "id": "emojis-are-a-real-language",
+  "text": "Emojis are a real language.",
+  "cat": "tech"
+ },
+ {
+  "id": "dark-mode-is-better-than-light",
+  "text": "Dark mode is better than light mode.",
+  "cat": "tech"
+ },
+ {
+  "id": "video-calls-are-worse-than-phone",
+  "text": "Video calls are worse than phone calls.",
+  "cat": "tech"
+ },
+ {
+  "id": "calling-without-texting-first-is-rude",
+  "text": "Calling without texting first is rude.",
+  "cat": "tech"
+ },
+ {
+  "id": "group-chats-are-more-stress-than",
+  "text": "Group chats are more stress than fun.",
+  "cat": "tech"
+ },
+ {
+  "id": "the-internet-was-better-15-years",
+  "text": "The internet was better 15 years ago.",
+  "cat": "tech"
+ },
+ {
+  "id": "reading-the-comments-is-always-a",
+  "text": "Reading the comments is always a mistake.",
+  "cat": "tech"
+ },
+ {
+  "id": "short-videos-are-ruining-attention-spans",
+  "text": "Short videos are ruining attention spans.",
+  "cat": "tech"
+ },
+ {
+  "id": "algorithms-know-you-better-than-your",
+  "text": "Algorithms know you better than your friends do.",
+  "cat": "tech"
+ },
+ {
+  "id": "smartphones-made-us-less-happy",
+  "text": "Smartphones made us less happy.",
+  "cat": "tech"
+ },
+ {
+  "id": "kids-under-12-shouldn-t-have",
+  "text": "Kids under 12 shouldn't have smartphones.",
+  "cat": "tech"
+ },
+ {
+  "id": "phones-should-be-banned-at-the",
+  "text": "Phones should be banned at the dinner table.",
+  "cat": "tech"
+ },
+ {
+  "id": "smartwatches-are-pointless",
+  "text": "Smartwatches are pointless.",
+  "cat": "tech"
+ },
+ {
+  "id": "wireless-earbuds-are-a-scam",
+  "text": "Wireless earbuds are a scam.",
   "cat": "tech"
  },
  {
   "id": "mechanical-keyboards-are-worth-the-noise",
   "text": "Mechanical keyboards are worth the noise.",
+  "cat": "tech"
+ },
+ {
+  "id": "printers-are-the-worst-technology-ever",
+  "text": "Printers are the worst technology ever made.",
+  "cat": "tech"
+ },
+ {
+  "id": "auto-correct-does-more-harm-than",
+  "text": "Auto-correct does more harm than good.",
+  "cat": "tech"
+ },
+ {
+  "id": "spellcheck-made-us-worse-at-spelling",
+  "text": "Spellcheck made us worse at spelling.",
+  "cat": "tech"
+ },
+ {
+  "id": "smart-homes-are-more-annoying-than",
+  "text": "Smart homes are more annoying than helpful.",
+  "cat": "tech"
+ },
+ {
+  "id": "every-home-needs-a-robot-vacuum",
+  "text": "Every home needs a robot vacuum.",
+  "cat": "tech"
+ },
+ {
+  "id": "ai-generated-art-is-real-art",
+  "text": "AI-generated art is real art.",
+  "cat": "tech"
+ },
+ {
+  "id": "ai-will-create-more-jobs-than",
+  "text": "AI will create more jobs than it destroys.",
+  "cat": "tech"
+ },
+ {
+  "id": "you-would-let-a-self-driving",
+  "text": "You would let a self-driving car take you home.",
+  "cat": "tech"
+ },
+ {
+  "id": "influencer-is-a-real-job",
+  "text": "Influencer is a real job.",
+  "cat": "tech"
+ },
+ {
+  "id": "gaming-is-a-valid-career",
+  "text": "Gaming is a valid career.",
+  "cat": "tech"
+ },
+ {
+  "id": "selfies-are-a-form-of-art",
+  "text": "Selfies are a form of art.",
+  "cat": "tech"
+ },
+ {
+  "id": "memes-are-the-best-form-of",
+  "text": "Memes are the best form of communication.",
+  "cat": "tech"
+ },
+ {
+  "id": "online-friends-are-as-real-as",
+  "text": "Online friends are as real as offline friends.",
+  "cat": "tech"
+ },
+ {
+  "id": "it-s-okay-to-ghost-someone",
+  "text": "It's okay to ghost someone online.",
+  "cat": "tech"
+ },
+ {
+  "id": "posting-your-food-online-is-fine",
+  "text": "Posting your food online is fine.",
+  "cat": "tech"
+ },
+ {
+  "id": "liking-an-old-photo-by-accident",
+  "text": "Liking an old photo by accident is unforgivable.",
+  "cat": "tech"
+ },
+ {
+  "id": "stories-should-disappear-after-an-hour",
+  "text": "Stories should disappear after an hour, not a day.",
+  "cat": "tech"
+ },
+ {
+  "id": "unlimited-screen-time-is-fine-for",
+  "text": "Unlimited screen time is fine for adults.",
+  "cat": "tech"
+ },
+ {
+  "id": "virtual-reality-will-replace-travel",
+  "text": "Virtual reality will replace travel.",
   "cat": "tech"
  },
  {
@@ -510,43 +590,8 @@
   "cat": "tech"
  },
  {
-  "id": "wireless-earbuds-are-a-scam",
-  "text": "Wireless earbuds are a scam.",
-  "cat": "tech"
- },
- {
-  "id": "spellcheck-has-made-us-worse-at",
-  "text": "Spellcheck has made us worse at spelling.",
-  "cat": "tech"
- },
- {
-  "id": "streaming-killed-the-joy-of-music",
-  "text": "Streaming killed the joy of music.",
-  "cat": "tech"
- },
- {
-  "id": "short-videos-are-ruining-attention-spans",
-  "text": "Short videos are ruining attention spans.",
-  "cat": "tech"
- },
- {
-  "id": "algorithms-know-us-better-than-our",
-  "text": "Algorithms know us better than our friends do.",
-  "cat": "tech"
- },
- {
-  "id": "every-home-should-have-a-robot",
-  "text": "Every home should have a robot vacuum.",
-  "cat": "tech"
- },
- {
-  "id": "video-games-should-be-taught-in",
-  "text": "Video games should be taught in schools.",
-  "cat": "tech"
- },
- {
-  "id": "selfies-are-a-form-of-art",
-  "text": "Selfies are a form of art.",
+  "id": "paper-books-are-better-than-e",
+  "text": "Paper books are better than e-books.",
   "cat": "tech"
  },
  {
@@ -555,78 +600,18 @@
   "cat": "tech"
  },
  {
-  "id": "online-shopping-is-better-than-going",
-  "text": "Online shopping is better than going to the store.",
+  "id": "online-shopping-beats-going-to-the",
+  "text": "Online shopping beats going to the store.",
   "cat": "tech"
  },
  {
-  "id": "ai-generated-art-is-real-art",
-  "text": "AI-generated art is real art.",
-  "cat": "tech"
+  "id": "remote-work-beats-the-office",
+  "text": "Remote work beats the office.",
+  "cat": "life"
  },
  {
-  "id": "smart-homes-are-more-annoying-than",
-  "text": "Smart homes are more annoying than helpful.",
-  "cat": "tech"
- },
- {
-  "id": "tech-companies-should-pay-us-for",
-  "text": "Tech companies should pay us for our data.",
-  "cat": "tech"
- },
- {
-  "id": "gps-has-made-people-worse-at",
-  "text": "GPS has made people worse at navigating.",
-  "cat": "tech"
- },
- {
-  "id": "phones-should-be-banned-at-dinner",
-  "text": "Phones should be banned at dinner tables.",
-  "cat": "tech"
- },
- {
-  "id": "unlimited-screen-time-is-fine-for",
-  "text": "Unlimited screen time is fine for adults.",
-  "cat": "tech"
- },
- {
-  "id": "it-s-okay-to-ghost-someone",
-  "text": "It's okay to ghost someone online.",
-  "cat": "tech"
- },
- {
-  "id": "leaving-someone-on-read-is-worse",
-  "text": "Leaving someone on read is worse than not replying.",
-  "cat": "tech"
- },
- {
-  "id": "memes-are-the-best-form-of",
-  "text": "Memes are the best form of communication.",
-  "cat": "tech"
- },
- {
-  "id": "virtual-reality-will-replace-travel",
-  "text": "Virtual reality will replace travel.",
-  "cat": "tech"
- },
- {
-  "id": "printers-are-the-worst-technology-ever",
-  "text": "Printers are the worst technology ever made.",
-  "cat": "tech"
- },
- {
-  "id": "auto-correct-does-more-harm-than",
-  "text": "Auto-correct does more harm than good.",
-  "cat": "tech"
- },
- {
-  "id": "gaming-is-a-valid-career",
-  "text": "Gaming is a valid career.",
-  "cat": "tech"
- },
- {
-  "id": "remote-work-is-more-productive-than",
-  "text": "Remote work is more productive than the office.",
+  "id": "a-four-day-work-week-should",
+  "text": "A four-day work week should be normal.",
   "cat": "life"
  },
  {
@@ -640,13 +625,8 @@
   "cat": "life"
  },
  {
-  "id": "a-four-day-work-week-should",
-  "text": "A four-day work week should be the norm.",
-  "cat": "life"
- },
- {
-  "id": "it-s-better-to-rent-than",
-  "text": "It's better to rent than to buy a home.",
+  "id": "university-is-not-worth-it-for",
+  "text": "University is not worth it for everyone.",
   "cat": "life"
  },
  {
@@ -655,73 +635,98 @@
   "cat": "life"
  },
  {
-  "id": "being-an-early-bird-beats-being",
-  "text": "Being an early bird beats being a night owl.",
+  "id": "night-owls-are-more-creative-than",
+  "text": "Night owls are more creative than early birds.",
   "cat": "life"
  },
  {
-  "id": "tipping-should-be-included-in-the",
-  "text": "Tipping should be included in the price.",
+  "id": "splitting-the-bill-equally-is-fair",
+  "text": "Splitting the bill equally is fair, even if you only had a salad.",
   "cat": "life"
  },
  {
-  "id": "gap-years-are-a-great-idea",
-  "text": "Gap years are a great idea.",
+  "id": "being-on-time-means-being-early",
+  "text": "Being on time means being early.",
   "cat": "life"
  },
  {
-  "id": "university-is-not-worth-it-for",
-  "text": "University is not worth it for everyone.",
+  "id": "napping-at-work-should-be-allowed",
+  "text": "Napping at work should be allowed.",
   "cat": "life"
  },
  {
-  "id": "uniforms-should-be-required-in-schools",
-  "text": "Uniforms should be required in schools.",
+  "id": "surprise-parties-are-a-terrible-idea",
+  "text": "Surprise parties are a terrible idea.",
   "cat": "life"
  },
  {
-  "id": "it-s-better-to-have-a",
-  "text": "It's better to have a few close friends than many friends.",
+  "id": "gift-cards-are-a-lazy-present",
+  "text": "Gift cards are a lazy present.",
   "cat": "life"
  },
  {
-  "id": "living-alone-is-better-than-having",
-  "text": "Living alone is better than having roommates.",
+  "id": "socks-are-a-great-present",
+  "text": "Socks are a great present.",
   "cat": "life"
  },
  {
-  "id": "big-cities-are-better-than-small",
-  "text": "Big cities are better than small towns.",
+  "id": "handwritten-letters-beat-texts",
+  "text": "Handwritten letters beat texts.",
   "cat": "life"
  },
  {
-  "id": "breakfast-in-bed-is-overrated",
-  "text": "Breakfast in bed is overrated.",
+  "id": "long-distance-relationships-can-work",
+  "text": "Long-distance relationships can work.",
   "cat": "life"
  },
  {
-  "id": "cooking-at-home-is-always-better",
-  "text": "Cooking at home is always better than eating out.",
+  "id": "your-first-love-is-always-the",
+  "text": "Your first love is always the strongest.",
   "cat": "life"
  },
  {
-  "id": "fast-food-should-be-cheaper-than",
-  "text": "Fast food should be cheaper than healthy food.",
+  "id": "you-can-be-friends-with-your",
+  "text": "You can be friends with your ex.",
+  "cat": "life"
+ },
+ {
+  "id": "opposites-attract",
+  "text": "Opposites attract.",
+  "cat": "life"
+ },
+ {
+  "id": "texting-first-is-never-desperate",
+  "text": "Texting first is never desperate.",
+  "cat": "life"
+ },
+ {
+  "id": "couples-should-share-their-phone-passwords",
+  "text": "Couples should share their phone passwords.",
+  "cat": "life"
+ },
+ {
+  "id": "reading-your-partner-s-messages-is",
+  "text": "Reading your partner's messages is never okay.",
+  "cat": "life"
+ },
+ {
+  "id": "living-alone-beats-having-roommates",
+  "text": "Living alone beats having roommates.",
+  "cat": "life"
+ },
+ {
+  "id": "big-cities-beat-small-towns",
+  "text": "Big cities beat small towns.",
+  "cat": "life"
+ },
+ {
+  "id": "cooking-at-home-always-beats-eating",
+  "text": "Cooking at home always beats eating out.",
   "cat": "life"
  },
  {
   "id": "gyms-are-a-waste-of-money",
   "text": "Gyms are a waste of money.",
-  "cat": "life"
- },
- {
-  "id": "walking-is-the-best-exercise",
-  "text": "Walking is the best exercise.",
-  "cat": "life"
- },
- {
-  "id": "everyone-should-learn-a-second-language",
-  "text": "Everyone should learn a second language.",
   "cat": "life"
  },
  {
@@ -740,78 +745,28 @@
   "cat": "life"
  },
  {
-  "id": "siblings-make-you-a-better-person",
-  "text": "Siblings make you a better person.",
-  "cat": "life"
- },
- {
   "id": "being-the-youngest-child-is-the",
   "text": "Being the youngest child is the best.",
   "cat": "life"
  },
  {
-  "id": "surprise-parties-are-a-bad-idea",
-  "text": "Surprise parties are a bad idea.",
+  "id": "being-an-only-child-is-the",
+  "text": "Being an only child is the best.",
   "cat": "life"
  },
  {
-  "id": "gift-cards-are-a-lazy-present",
-  "text": "Gift cards are a lazy present.",
+  "id": "siblings-make-you-a-better-person",
+  "text": "Siblings make you a better person.",
   "cat": "life"
  },
  {
-  "id": "handwritten-letters-are-better-than-texts",
-  "text": "Handwritten letters are better than texts.",
-  "cat": "life"
- },
- {
-  "id": "long-distance-relationships-can-work",
-  "text": "Long-distance relationships can work.",
-  "cat": "life"
- },
- {
-  "id": "your-first-love-is-always-the",
-  "text": "Your first love is always the strongest.",
-  "cat": "life"
- },
- {
-  "id": "splitting-the-bill-equally-is-fair",
-  "text": "Splitting the bill equally is fair.",
-  "cat": "life"
- },
- {
-  "id": "being-on-time-means-being-early",
-  "text": "Being on time means being early.",
-  "cat": "life"
- },
- {
-  "id": "napping-at-work-should-be-allowed",
-  "text": "Napping at work should be allowed.",
-  "cat": "life"
- },
- {
-  "id": "public-transport-should-be-free",
-  "text": "Public transport should be free.",
-  "cat": "life"
- },
- {
-  "id": "cycling-is-the-best-way-to",
-  "text": "Cycling is the best way to get around a city.",
-  "cat": "life"
- },
- {
-  "id": "moving-abroad-is-worth-it",
-  "text": "Moving abroad is worth it.",
-  "cat": "life"
- },
- {
-  "id": "travelling-alone-is-better-than-with",
-  "text": "Travelling alone is better than with friends.",
+  "id": "travelling-alone-beats-travelling-with-friends",
+  "text": "Travelling alone beats travelling with friends.",
   "cat": "life"
  },
  {
   "id": "planning-a-holiday-is-more-fun",
-  "text": "Planning a holiday is more fun than the holiday itself.",
+  "text": "Planning a holiday is more fun than the holiday.",
   "cat": "life"
  },
  {
@@ -820,23 +775,28 @@
   "cat": "life"
  },
  {
-  "id": "hotels-are-better-than-holiday-rentals",
-  "text": "Hotels are better than holiday rentals.",
+  "id": "window-seats-beat-aisle-seats",
+  "text": "Window seats beat aisle seats.",
   "cat": "life"
  },
  {
-  "id": "window-seats-are-better-than-aisle",
-  "text": "Window seats are better than aisle seats.",
+  "id": "the-middle-seat-gets-both-armrests",
+  "text": "The middle seat gets both armrests.",
+  "cat": "life"
+ },
+ {
+  "id": "reclining-your-seat-on-a-plane",
+  "text": "Reclining your seat on a plane is fine.",
+  "cat": "life"
+ },
+ {
+  "id": "hotels-beat-holiday-rentals",
+  "text": "Hotels beat holiday rentals.",
   "cat": "life"
  },
  {
   "id": "pets-should-be-allowed-in-restaurants",
   "text": "Pets should be allowed in restaurants.",
-  "cat": "life"
- },
- {
-  "id": "zoos-should-be-closed",
-  "text": "Zoos should be closed.",
   "cat": "life"
  },
  {
@@ -855,48 +815,8 @@
   "cat": "life"
  },
  {
-  "id": "reality-tv-is-bad-for-society",
-  "text": "Reality TV is bad for society.",
-  "cat": "life"
- },
- {
-  "id": "fashion-trends-are-a-waste-of",
-  "text": "Fashion trends are a waste of money.",
-  "cat": "life"
- },
- {
-  "id": "tattoos-should-be-allowed-in-every",
-  "text": "Tattoos should be allowed in every job.",
-  "cat": "life"
- },
- {
-  "id": "uniforms-make-workers-more-productive",
-  "text": "Uniforms make workers more productive.",
-  "cat": "life"
- },
- {
-  "id": "the-customer-is-not-always-right",
-  "text": "The customer is not always right.",
-  "cat": "life"
- },
- {
-  "id": "fame-is-a-curse",
-  "text": "Fame is a curse.",
-  "cat": "life"
- },
- {
-  "id": "being-rich-would-make-you-less",
-  "text": "Being rich would make you less happy.",
-  "cat": "life"
- },
- {
-  "id": "competition-is-good-for-kids",
-  "text": "Competition is good for kids.",
-  "cat": "life"
- },
- {
-  "id": "participation-trophies-should-be-abolished",
-  "text": "Participation trophies should be abolished.",
+  "id": "reality-tv-is-secretly-good-for",
+  "text": "Reality TV is secretly good for you.",
   "cat": "life"
  },
  {
@@ -910,8 +830,8 @@
   "cat": "life"
  },
  {
-  "id": "white-lies-are-sometimes-necessary",
-  "text": "White lies are sometimes necessary.",
+  "id": "white-lies-keep-friendships-alive",
+  "text": "White lies keep friendships alive.",
   "cat": "life"
  },
  {
@@ -920,8 +840,8 @@
   "cat": "life"
  },
  {
-  "id": "to-do-lists-make-people-less",
-  "text": "To-do lists make people less productive.",
+  "id": "to-do-lists-make-you-less",
+  "text": "To-do lists make you less productive.",
   "cat": "life"
  },
  {
@@ -930,13 +850,8 @@
   "cat": "life"
  },
  {
-  "id": "minimalism-is-just-for-rich-people",
-  "text": "Minimalism is just for rich people.",
-  "cat": "life"
- },
- {
   "id": "second-hand-clothes-are-better-than",
-  "text": "Second-hand clothes are better than new ones.",
+  "text": "Second-hand clothes are better than new.",
   "cat": "life"
  },
  {
@@ -945,23 +860,13 @@
   "cat": "life"
  },
  {
-  "id": "everyone-should-do-a-year-of",
-  "text": "Everyone should do a year of volunteering.",
-  "cat": "life"
- },
- {
   "id": "it-s-okay-to-quit-things",
   "text": "It's okay to quit things you started.",
   "cat": "life"
  },
  {
-  "id": "lottery-tickets-are-a-tax-on",
-  "text": "Lottery tickets are a tax on hope.",
-  "cat": "life"
- },
- {
-  "id": "coffee-shops-are-the-best-places",
-  "text": "Coffee shops are the best places to work.",
+  "id": "buying-lottery-tickets-is-throwing-money",
+  "text": "Buying lottery tickets is throwing money away.",
   "cat": "life"
  },
  {
@@ -975,8 +880,63 @@
   "cat": "life"
  },
  {
-  "id": "books-are-always-better-than-their",
-  "text": "Books are always better than their movies.",
+  "id": "fame-is-a-curse",
+  "text": "Fame is a curse.",
+  "cat": "life"
+ },
+ {
+  "id": "being-rich-would-make-you-less",
+  "text": "Being rich would make you less happy.",
+  "cat": "life"
+ },
+ {
+  "id": "participation-trophies-should-be-abolished",
+  "text": "Participation trophies should be abolished.",
+  "cat": "life"
+ },
+ {
+  "id": "showering-at-night-beats-showering-in",
+  "text": "Showering at night beats showering in the morning.",
+  "cat": "life"
+ },
+ {
+  "id": "making-your-bed-every-day-is",
+  "text": "Making your bed every day is pointless.",
+  "cat": "life"
+ },
+ {
+  "id": "you-should-always-return-the-shopping",
+  "text": "You should always return the shopping cart.",
+  "cat": "life"
+ },
+ {
+  "id": "wearing-shoes-inside-the-house-is",
+  "text": "Wearing shoes inside the house is gross.",
+  "cat": "life"
+ },
+ {
+  "id": "hitting-snooze-is-a-crime-against",
+  "text": "Hitting snooze is a crime against yourself.",
+  "cat": "life"
+ },
+ {
+  "id": "knocking-on-a-friend-s-door",
+  "text": "Knocking on a friend's door without texting is fine.",
+  "cat": "life"
+ },
+ {
+  "id": "bringing-up-old-arguments-is-fair",
+  "text": "Bringing up old arguments is fair game.",
+  "cat": "life"
+ },
+ {
+  "id": "saying-i-m-fine-when-you",
+  "text": "Saying \"I'm fine\" when you're not is a lie.",
+  "cat": "life"
+ },
+ {
+  "id": "books-are-always-better-than-the",
+  "text": "Books are always better than the movie.",
   "cat": "media"
  },
  {
@@ -1010,8 +970,8 @@
   "cat": "media"
  },
  {
-  "id": "subtitles-are-better-than-dubbing",
-  "text": "Subtitles are better than dubbing.",
+  "id": "subtitles-beat-dubbing",
+  "text": "Subtitles beat dubbing.",
   "cat": "media"
  },
  {
@@ -1025,13 +985,13 @@
   "cat": "media"
  },
  {
-  "id": "video-games-are-a-form-of",
-  "text": "Video games are a form of art.",
+  "id": "video-games-are-art",
+  "text": "Video games are art.",
   "cat": "media"
  },
  {
-  "id": "single-player-games-are-better-than",
-  "text": "Single-player games are better than multiplayer.",
+  "id": "single-player-games-beat-multiplayer",
+  "text": "Single-player games beat multiplayer.",
   "cat": "media"
  },
  {
@@ -1040,28 +1000,18 @@
   "cat": "media"
  },
  {
-  "id": "nintendo-makes-the-most-fun-games",
-  "text": "Nintendo makes the most fun games.",
-  "cat": "media"
- },
- {
   "id": "open-world-games-are-too-big",
   "text": "Open-world games are too big.",
   "cat": "media"
  },
  {
-  "id": "horror-movies-are-the-best-genre",
-  "text": "Horror movies are the best genre.",
+  "id": "horror-is-the-best-movie-genre",
+  "text": "Horror is the best movie genre.",
   "cat": "media"
  },
  {
   "id": "romantic-comedies-are-underrated",
   "text": "Romantic comedies are underrated.",
-  "cat": "media"
- },
- {
-  "id": "documentaries-are-more-entertaining-than-movies",
-  "text": "Documentaries are more entertaining than movies.",
   "cat": "media"
  },
  {
@@ -1075,18 +1025,8 @@
   "cat": "media"
  },
  {
-  "id": "reboots-are-ruining-cinema",
-  "text": "Reboots are ruining cinema.",
-  "cat": "media"
- },
- {
-  "id": "movies-should-be-shorter-than-2",
-  "text": "Movies should be shorter than 2 hours.",
-  "cat": "media"
- },
- {
-  "id": "laugh-tracks-should-come-back",
-  "text": "Laugh tracks should come back.",
+  "id": "movies-should-be-shorter-than-two",
+  "text": "Movies should be shorter than two hours.",
   "cat": "media"
  },
  {
@@ -1105,8 +1045,8 @@
   "cat": "media"
  },
  {
-  "id": "harry-potter-would-not-survive-in",
-  "text": "Harry Potter would not survive in the real world.",
+  "id": "harry-potter-would-not-survive-one",
+  "text": "Harry Potter would not survive one week in the real world.",
   "cat": "media"
  },
  {
@@ -1120,8 +1060,8 @@
   "cat": "media"
  },
  {
-  "id": "retro-games-are-better-than-modern",
-  "text": "Retro games are better than modern games.",
+  "id": "retro-games-beat-modern-games",
+  "text": "Retro games beat modern games.",
   "cat": "media"
  },
  {
@@ -1135,23 +1075,18 @@
   "cat": "media"
  },
  {
-  "id": "tv-shows-should-release-one-episode",
-  "text": "TV shows should release one episode a week.",
+  "id": "shows-should-release-one-episode-a",
+  "text": "Shows should release one episode a week.",
   "cat": "media"
  },
  {
-  "id": "live-concerts-are-better-than-studio",
-  "text": "Live concerts are better than studio albums.",
+  "id": "live-concerts-beat-studio-albums",
+  "text": "Live concerts beat studio albums.",
   "cat": "media"
  },
  {
   "id": "lyrics-matter-more-than-the-beat",
   "text": "Lyrics matter more than the beat.",
-  "cat": "media"
- },
- {
-  "id": "podcasts-are-the-new-radio",
-  "text": "Podcasts are the new radio.",
   "cat": "media"
  },
  {
@@ -1165,8 +1100,8 @@
   "cat": "media"
  },
  {
-  "id": "fantasy-is-better-than-science-fiction",
-  "text": "Fantasy is better than science fiction.",
+  "id": "fantasy-beats-science-fiction",
+  "text": "Fantasy beats science fiction.",
   "cat": "media"
  },
  {
@@ -1180,18 +1115,13 @@
   "cat": "media"
  },
  {
-  "id": "silent-movies-were-better-than-people",
-  "text": "Silent movies were better than people think.",
-  "cat": "media"
- },
- {
   "id": "esports-are-real-sports",
   "text": "Esports are real sports.",
   "cat": "media"
  },
  {
-  "id": "game-difficulty-settings-ruin-the-experience",
-  "text": "Game difficulty settings ruin the experience.",
+  "id": "easy-mode-is-a-valid-way",
+  "text": "Easy mode is a valid way to play.",
   "cat": "media"
  },
  {
@@ -1215,13 +1145,23 @@
   "cat": "media"
  },
  {
-  "id": "cartoon-characters-should-never-age",
-  "text": "Cartoon characters should never age.",
+  "id": "mario-is-a-better-hero-than",
+  "text": "Mario is a better hero than Sonic.",
   "cat": "media"
  },
  {
-  "id": "mario-is-a-better-hero-than",
-  "text": "Mario is a better hero than Sonic.",
+  "id": "watching-a-movie-on-your-phone",
+  "text": "Watching a movie on your phone counts.",
+  "cat": "media"
+ },
+ {
+  "id": "rewatching-your-favourite-show-beats-starting",
+  "text": "Rewatching your favourite show beats starting a new one.",
+  "cat": "media"
+ },
+ {
+  "id": "the-main-character-is-usually-the",
+  "text": "The main character is usually the most boring one.",
   "cat": "media"
  },
  {
@@ -1255,23 +1195,18 @@
   "cat": "philo"
  },
  {
-  "id": "the-past-is-more-interesting-than",
-  "text": "The past is more interesting than the future.",
-  "cat": "philo"
- },
- {
   "id": "living-forever-would-be-a-curse",
   "text": "Living forever would be a curse.",
   "cat": "philo"
  },
  {
-  "id": "it-s-better-to-know-the",
-  "text": "It's better to know the date of your death.",
+  "id": "you-would-want-to-know-the",
+  "text": "You would want to know the date of your death.",
   "cat": "philo"
  },
  {
-  "id": "memories-are-more-valuable-than-possessions",
-  "text": "Memories are more valuable than possessions.",
+  "id": "memories-are-worth-more-than-possessions",
+  "text": "Memories are worth more than possessions.",
   "cat": "philo"
  },
  {
@@ -1285,12 +1220,7 @@
   "cat": "philo"
  },
  {
-  "id": "animals-deserve-the-same-rights-as",
-  "text": "Animals deserve the same rights as humans.",
-  "cat": "philo"
- },
- {
-  "id": "it-s-better-to-be-a-2",
+  "id": "it-s-better-to-be-a",
   "text": "It's better to be a big fish in a small pond.",
   "cat": "philo"
  },
@@ -1305,8 +1235,8 @@
   "cat": "philo"
  },
  {
-  "id": "everyone-should-be-allowed-to-be",
-  "text": "Everyone should be allowed to be lazy sometimes.",
+  "id": "laziness-is-underrated",
+  "text": "Laziness is underrated.",
   "cat": "philo"
  },
  {
@@ -1315,18 +1245,8 @@
   "cat": "philo"
  },
  {
-  "id": "kindness-is-more-important-than-intelligence",
-  "text": "Kindness is more important than intelligence.",
-  "cat": "philo"
- },
- {
-  "id": "curiosity-is-the-most-important-human",
-  "text": "Curiosity is the most important human trait.",
-  "cat": "philo"
- },
- {
-  "id": "courage-can-be-learned",
-  "text": "Courage can be learned.",
+  "id": "kindness-matters-more-than-intelligence",
+  "text": "Kindness matters more than intelligence.",
   "cat": "philo"
  },
  {
@@ -1335,18 +1255,13 @@
   "cat": "philo"
  },
  {
-  "id": "opposites-attract",
-  "text": "Opposites attract.",
-  "cat": "philo"
- },
- {
   "id": "people-never-really-change",
   "text": "People never really change.",
   "cat": "philo"
  },
  {
-  "id": "it-s-better-to-regret-something",
-  "text": "It's better to regret something you did than something you didn't do.",
+  "id": "it-s-better-to-regret-what",
+  "text": "It's better to regret what you did than what you didn't do.",
   "cat": "philo"
  },
  {
@@ -1355,43 +1270,18 @@
   "cat": "philo"
  },
  {
-  "id": "knowledge-is-more-important-than-imagination",
-  "text": "Knowledge is more important than imagination.",
-  "cat": "philo"
- },
- {
   "id": "common-sense-is-not-common",
   "text": "Common sense is not common.",
   "cat": "philo"
  },
  {
-  "id": "the-journey-is-more-important-than",
-  "text": "The journey is more important than the destination.",
+  "id": "the-journey-matters-more-than-the",
+  "text": "The journey matters more than the destination.",
   "cat": "philo"
  },
  {
-  "id": "you-can-be-friends-with-your",
-  "text": "You can be friends with your ex.",
-  "cat": "philo"
- },
- {
-  "id": "trust-has-to-be-earned",
-  "text": "Trust has to be earned.",
-  "cat": "philo"
- },
- {
-  "id": "patience-is-overrated",
-  "text": "Patience is overrated.",
-  "cat": "philo"
- },
- {
-  "id": "revenge-is-never-worth-it",
-  "text": "Revenge is never worth it.",
-  "cat": "philo"
- },
- {
-  "id": "ambition-is-more-important-than-talent",
-  "text": "Ambition is more important than talent.",
+  "id": "revenge-is-sometimes-worth-it",
+  "text": "Revenge is sometimes worth it.",
   "cat": "philo"
  },
  {
@@ -1410,11 +1300,6 @@
   "cat": "philo"
  },
  {
-  "id": "humans-will-be-replaced-by-robots",
-  "text": "Humans will be replaced by robots one day.",
-  "cat": "philo"
- },
- {
   "id": "time-is-more-valuable-than-money",
   "text": "Time is more valuable than money.",
   "cat": "philo"
@@ -1422,6 +1307,31 @@
  {
   "id": "children-are-wiser-than-adults",
   "text": "Children are wiser than adults.",
+  "cat": "philo"
+ },
+ {
+  "id": "you-are-the-main-character-of",
+  "text": "You are the main character of your own life.",
+  "cat": "philo"
+ },
+ {
+  "id": "everyone-is-a-little-bit-fake",
+  "text": "Everyone is a little bit fake.",
+  "cat": "philo"
+ },
+ {
+  "id": "most-people-secretly-like-mondays",
+  "text": "Most people secretly like Mondays.",
+  "cat": "philo"
+ },
+ {
+  "id": "going-viral-would-ruin-your-life",
+  "text": "Going viral would ruin your life.",
+  "cat": "philo"
+ },
+ {
+  "id": "you-would-swap-lives-with-your",
+  "text": "You would swap lives with your best friend for a week.",
   "cat": "philo"
  }
 ]

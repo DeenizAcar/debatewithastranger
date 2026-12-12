@@ -21,7 +21,8 @@ Same Second beklemede.
 **Gelişmeler**
 - Think Alike YAYINDA: https://thinkalike.debateastranger.workers.dev (gizli depo `DeenizAcar/thinkalike`, sürüm `c4e9d366`). Canlıda gerçek iki kişi eşleşmesi denenmedi (iki ayrı ağ gerekir). Eksik: og:image, iletişim adresi/geri bildirim kutusu.
 - Think Alike og:image + iletişim adresi yayında (`8961fcd6`); paylaşım metinleri hazır: `marketing/thinkalike.md` (`1438f39`), paylaşılmadı. Paylaşmadan önce: iki ayrı ağdan canlı tur ve `?ref=test` sayaç kontrolü.
-- Past debates BİTTİ, yayın bekliyor (aşağıda "Açık işler", yayın adımları orada). Sıradaki: 2. iş (konular + ilk ekran).
+- Past debates BİTTİ, yayın bekliyor (`1d28409`, aşağıda "Açık işler", yayın adımları orada).
+- 2. iş BİTTİ, yayın bekliyor: konular yenilendi + ilk ekranda "How it works" (aşağıda).
 
 ## Durum
 - Canlı: https://debate.debateastranger.workers.dev (Cloudflare Workers + Durable Objects + D1).
@@ -40,6 +41,12 @@ Same Second beklemede.
 - Bu hesaptaki alt sohbetler (diğer hesapta görünmez): Geliştirme `local_6f4e5e04…`, Cloudflare `local_ed964e11…`, Pazarlama `local_b67d12e1…`, Same Second `local_987cfa8c…`.
 
 ## Açık işler
+### YAYIN BEKLİYOR (2026-12-12): yeni konular + ilk ekranda "How it works"
+- Geri bildirim: "Questions are bad", "sarmadı", "Anlamadım ki". Konular `scripts/topics-src.txt` içinde yeniden yazıldı (`npm run topics` → `data/topics.json`, 285 → 267). Sıkıcı ve cevabı belli olanlar çıktı (ör. "Walking is the best exercise", "Cheese makes everything better"). Siyasete yaklaşanlar çıktı (hayvanat bahçesi, bedava toplu taşıma, bahşiş, okul üniforması, veri ücreti, hayvan hakları). Yerine gündelik ve kışkırtıcı olanlar geldi ("Replying "k" is the rudest text possible.", "One horse-sized duck…", "Reclining your seat on a plane is fine.", "Couples should share their phone passwords.").
+- Yeni test: konu metinlerinde siyaset/din/kimlik kelimesi yok (`test/matchmaker.test.ts`). En az konu sayısı 250'den 150'ye indi (son 50 konu tekrar edilmiyor).
+- Ana sayfada başlığın altında "How it works": 3 adım (rastgele ifade ve taraf, gerçek görüşün olmak zorunda değil; 2 dk yazışma; ikiniz de oy verirsiniz) ve bir örnek.
+- Denendi: 80 test, tip kontrolü, build; yerelde mobil görünüm ve iki sekme eşleşmesinde yeni konu geldi. Yayın: D1 göçü yok, normal yayın.
+
 ### YAYIN BEKLİYOR (2026-12-12): Past debates (geçmiş tartışmalar, sohbet, rövanş)
 - Ana sayfada "Past debates (N)" düğmesi. Liste yalnız tarayıcıda (`das.history`, 30 gün, en çok 30 tartışma, tartışma başına 120 mesaj): konu, taraf, sonuç, ülke, saat, mesajlar. Tek silme ve hepsini silme onaylı.
 - Her insan-insan tartışmasında oda yeni `Contacts` Durable Object'inden (tek örnek, `src/contacts.ts`) iki rastgele anahtar alır, her oyuncuya kendi anahtarı (`contact` mesajı). Sunucuda yalnız iki anahtar + konu tutulur (IP/hash yok), 30 gün sonra silinir.

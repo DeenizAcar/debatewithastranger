@@ -53,10 +53,14 @@ describe('findMatch', () => {
 });
 
 describe('topics', () => {
-  it('has at least 250 unique topics', () => {
-    expect(topics.length).toBeGreaterThanOrEqual(250);
+  it('has enough unique topics (more than the recent-topic window)', () => {
+    expect(topics.length).toBeGreaterThanOrEqual(150);
     expect(new Set(topics.map((t) => t.id)).size).toBe(topics.length);
     expect(new Set(topics.map((t) => t.text)).size).toBe(topics.length);
+  });
+  it('stays away from politics, religion and identity', () => {
+    const banned = /\b(god|religio|church|mosque|islam|christian|jew|politic|government|president|election|vote|war|abortion|gay|gender|race|racis|immigra|feminis|capitalis|communis|socialis|tax|gun|police|prison|death penalty|vegan|zoo|nation)/i;
+    expect(topics.filter((t) => banned.test(t.text)).map((t) => t.text)).toEqual([]);
   });
   it('pickTopic avoids recent topics', () => {
     const recent = Array.from({ length: 50 }, (_, i) => i);
