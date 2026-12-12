@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
   return {
     root: 'client',
     envDir: repoRoot,
-    build: { outDir: 'dist', emptyOutDir: true },
+    // In-app browsers (X, Instagram) use the phone's system engine, which can be old (iOS 14-16): keep the syntax
+    // and CSS they understand. Newer features used at runtime are guarded (navigator.share, Intl.DisplayNames).
+    build: { outDir: 'dist', emptyOutDir: true, target: ['es2019', 'safari14', 'chrome87', 'firefox78', 'edge88'], cssTarget: ['safari14', 'chrome87'] },
   };
 });

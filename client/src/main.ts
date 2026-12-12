@@ -43,6 +43,8 @@ let resumeTimer = 0;
 const RESUME_WINDOW_MS = 25_000; // a little over the server's grace (presence.ts GRACE_MS)
 const INVITE_RESUME_WINDOW_MS = 10 * 60_000; // the invite link's lifetime
 let lobbyRetries = 0;
+/** Rounds of lobby sockets that never opened while plain HTTP works: some in-app browsers block WebSockets. */
+let wsFailRounds = 0;
 let stopScreen: (() => void) | null = null;
 let skew = 0; // serverClock - localClock
 let opponentId = '';
@@ -196,6 +198,19 @@ function showInfo(badge: string, title: string, body: string, actions: { label: 
 const newDebate = { label: 'Find a new opponent', primary: true, onClick: () => startQueue() };
 const home = { label: 'Home', onClick: () => void goHome() };
 
+/** The site loads but live connections don't (typically an in-app browser): say so and how to get around it. */
+function showCantConnect(): void {
+  const inApp = /Twitter|FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(navigator.userAgent);
+  showInfo(
+    '!',
+    'Couldn’t connect',
+    inApp
+      ? 'This in-app browser is blocking the live connection. Tap the ··· or share button at the top and choose Open in browser.'
+      : 'The live connection couldn’t be opened. Try opening the site in Safari or Chrome, or on another network.',
+    [{ label: 'Try again', primary: true, onClick: () => startQueue() }, home],
+  );
+}
+
 function showBusy(): void {
   showInfo('!', 'We’re really busy right now', 'Too many debates at once. Give it a minute and try again.', [
     { label: 'Try again', primary: true, onClick: () => startQueue() },
@@ -253,6 +268,7 @@ function connectLobby(): void {
   let stopPing = () => {};
   ws.onopen = () => {
     opened = true;
+    wsFailRounds = 0;
     lobbyRetries = 0;
     stopPing = keepAlive(ws);
     queueView?.setStatus('Topics and sides are random. Be ready for anything.');
@@ -282,6 +298,10 @@ async function checkBusy(retry: () => void): Promise<void> {
   try {
     const r = await fetch('/api/online', { cache: 'no-store' });
     if (r.status >= 500 || r.status === 429) return showBusy();
+    if (++wsFailRounds >= 2) {
+      wsFailRounds = 0;
+      return showCantConnect();
+    }
     lobbyRetries = 0;
     window.setTimeout(retry, 2000);
   } catch {
@@ -631,3 +651,4 @@ if (beacon) {
 
 event('page_view');
 void goHome();
+(window as unknown as { __dasBooted?: boolean }).__dasBooted = true; // index.html boot guard: the app is up

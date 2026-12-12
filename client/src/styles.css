@@ -35,13 +35,13 @@ html, body { margin: 0; height: 100%; }
 body { overflow-x: clip; }
 body { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: var(--crimson); }
-#app { min-height: 100dvh; display: flex; }
+#app { min-height: 100vh; min-height: 100dvh; display: flex; }
 /* Every screen fills the window: the running header and (in a debate) the composer span the full width,
    content sits in a readable column in the middle. The header bleeds out of the column to the window edges
    (50% - 50vw) and pads back in by the same amount, so its text lines up with the column. */
 .screen {
   --col: 560px;
-  width: 100%; min-height: 100dvh; padding: 0 max(18px, calc((100% - var(--col)) / 2)) calc(24px + env(safe-area-inset-bottom));
+  width: 100%; min-height: 100vh; min-height: 100dvh; padding: 0 max(18px, calc((100% - var(--col)) / 2)) calc(24px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 14px; text-align: left;
 }
 /* content below the header is centred vertically in the space that is left */
@@ -149,7 +149,7 @@ p { margin: 0; }
 /* debate */
 /* debate: full-window chat. Header and composer run edge to edge, messages scroll in the middle,
    and all three keep their content in the same centred column. */
-.debate { --col: 760px; --pad: max(14px, calc((100% - var(--col)) / 2)); padding: 0; height: 100dvh; min-height: 0; gap: 0; }
+.debate { --col: 760px; --pad: max(14px, calc((100% - var(--col)) / 2)); padding: 0; height: 100vh; height: 100dvh; min-height: 0; gap: 0; }
 .debate > :last-child { margin-bottom: 0; }
 .bar { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 2px solid var(--ink); padding: 10px var(--pad); display: flex; flex-direction: column; gap: 4px; }
 .bar-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--ink-soft); }
