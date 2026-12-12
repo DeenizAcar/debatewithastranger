@@ -19,6 +19,7 @@ Yönetim sohbeti saatte bir kendini uyandırır: canlı site, `npm run stats`, `
 Same Second beklemede.
 
 **Gelişmeler**
+- 2026-12-12 öğleden sonra: TwoStrangers klon akımı araştırıldı. Öneri kullanıcıya sunuldu, cevap bekliyor: ayrı, yalnız sohbet sitesi; oda 2 kişiyle açılıp 4e dolar; cinsiyet ve ülke katı değil tercih. Onaysız yapılmaz.
 - Think Alike aşama 1 (otomatik sohbet + skor bandı, `b4c8f48`) ve aşama 2 (Past matches, `1d59b8c`) yayında. Sorular sırasında kopma hâlâ oyunu bitiriyor. Kullanıcı adı paylaşımı kararı kullanıcıda.
 - 2026-12-12: Think Alike hedefi "benzer birini bul ve tanış". Yayın sohbetinde: oyun sonunda otomatik sohbet + üstte skor bandı (aşama 1), Past matches (aşama 2). Açık soru: iki taraf onaylarsa kullanıcı adı paylaşımı.
 - 2026-12-12: kullanıcı Think Alike paylaşımlarını yaptı; canlı kişi sayısı istendi, yayın sohbetine verildi. Saatlik kontrolde Think Alike sayaçlarına da bak (`thinkalike` klasöründe `npm run stats`).
