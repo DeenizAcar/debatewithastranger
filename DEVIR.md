@@ -1,6 +1,6 @@
 # Devir notu
 
-Son güncelleme: 2026-12-12. Güncel kod: `main`.
+Son güncelleme: 2026-12-12 sabah. Güncel kod: `main`.
 
 ## Durum
 - Canlı: https://debate.debateastranger.workers.dev (Cloudflare Workers + Durable Objects + D1).
@@ -8,6 +8,15 @@ Son güncelleme: 2026-12-12. Güncel kod: `main`.
 - Raporlama: 1 saatte 3 farklı rapor = 24 saat ban; kullanıcıya bildirim gitmez (kullanıcı böyle kalsın dedi).
 - Konuşmaları okuma: `npm run chats` (`-- --days 7`), çıktı `chatlogs/`. Canlı veritabanındaki hata `a438888` ile düzeltildi.
 - Pazarlama dosyaları gözden geçirildi (`marketing/`, 2026-12-11): her link canlı adreste ve kanala özel `?ref=` etiketinde (tablo `posts.md` başında: xbio, x, xtr, xreply, xday2, reddit-sp/-iib/-webdev, hn, discord, seed, press, ph, xfriend, xfriendtr); X lansman metinleri iki hesaba göre yazıldı (`posts.md`: "X: kendi hesap", "X: arkadaş hesabı"; arkadaş 17:10-17:20 Türkçe paylaşır, `?ref=xfriendtr`; popüler tweet'lere yanıt şablonları `xreply`/`xreplytr`, saatte en fazla 3-4, çoğu linksiz); kontrol listesinin en üstünde "sayaçlar `?ref=test` ile doğrulanmadan link paylaşılmaz" ön koşulu; örnek kartlar canlı adresle yeniden çizildi. Hiçbir şey henüz paylaşılmadı.
+
+## ŞU AN (2026-12-12 sabah, hesap geçişi)
+- **Site yayıldı:** 2 günde ~1.345 ziyaret, 1.007 tartışma, 50+ ülke (TR 617, US 219, GB 78). Zirve TR saatiyle 03:00 (ABD akşamı). Ziyaretlerin çoğu kullanıcının tweet'lerinden gelmiyor (tweet'ler toplam ~1.060 görüntülenme): başkası bir yerde paylaşmış, kaynak bilinmiyor (hepsi `direct`). Kullanıcıya X'te `url:debateastranger` ile "En son" araması önerildi.
+- Zayıf noktalar: eşleşenlerin ~%20'si tartışmayı bitiriyor, 8 kart paylaşımı, geri bildirimler soğuk ("Questions are bad", "sarmadı", "anlamadım", "disconnects randomly"). Sonraki öneriler (karar kullanıcıda): konuları güçlendirmek (daha komik/tartışmalı, belki Türkçe), paylaşımı çekici yapmak, geri dönen ziyaretçiyi anonim saymak (localStorage işareti).
+- X yanıtları (alıntı tweet altında): "bu ne sitesi" ve "Bu açılmadı bende". İkincisi Geliştirme'ye iletildi: X uygulama içi tarayıcısında açılış, bağlanamayınca boş ekran yerine mesaj, Türkiye'de `workers.dev` erişim sorunu ihtimali (gerekirse özel alan adı, kullanıcı kararı).
+- **Yayın onaylı, henüz yapılmadı:** aşağıdaki "davet + kopma + AI sınırı + canlı sayı" işi (`1d20452`). Kullanıcı "bunları yap" dedi = yayın onayı. Geliştirme sohbeti "açılmadı" ekine çalışırken çalışma ağacında commit edilmemiş `client/src/styles.css` ve `vite.config.ts` vardı; o iş commit edilince `npm test` + `bash scripts/deploy-prod.sh` (uzak migration yok), sonra canlıda üstte "N people online now" ve davet linkinin çalıştığını kontrol et.
+- **Yeni siteler (Think Alike, Same Second) yayın bekliyor:** kullanıcıya iki soru soruldu, cevap yok: (1) adres `*.debateastranger.workers.dev` mi yoksa üç site için tek alan adı mı, (2) hemen mi yoksa Debate düzeltmelerinden sonra tek tek, her birine ayrı tweet ile mi (öneri: ikincisi).
+- AI modeli `llama-3.2-3b-instruct` için Cloudflare'de kullanımdan kaldırma tarihi görünüyor; değişiklik kararı kullanıcıda (aday `llama-3.1-8b-instruct-fast`).
+- Bu hesaptaki alt sohbetler (diğer hesapta görünmez): Geliştirme `local_6f4e5e04…`, Cloudflare `local_ed964e11…`, Pazarlama `local_b67d12e1…`, Same Second `local_987cfa8c…`.
 
 ## Açık işler
 ### HAZIR, YAYIN BEKLİYOR (2026-12-12): davet + kopma + AI sınırı + canlı sayı
@@ -31,7 +40,7 @@ Yönetim sohbetinin 4 maddelik acil isteği (kullanıcı onaylı). Uzak migratio
 - Cloudflare Web Analytics: kurulmayacak (kullanıcı kararı); gizlilik sayfasındaki cümle çıkarıldı (`407939e`, yayında).
 
 ### YAYINDA (2026-12-11): yapay zeka rakip (Workers AI)
-- Yayın sürümü `57f89745`, `env.AI` bağlı, canlıda şu an "after 10 seconds" (10 sn). **`main`'de 20 sn'ye geri alındı (kullanıcı isteği), yayın bekliyor.** `marketing/posts.md` içindeki "after 10 seconds" metinleri Pazarlama sohbetinde düzeltilecek. Kullanıcının telefondan tek başına girip AI ile tam tur denemesi bekleniyor; sonra `npm run stats -- --days 1` içinde `ai_match` görünmeli.
+- İlk yayın `57f89745`; 20 sn bekleme `b0c94625` ile yayında, pazarlama metinleri de 20 sn. Kullanıcının telefondan tek başına girip AI ile tam tur denemesi bekleniyor; sonra `npm run stats -- --days 1` içinde `ai_match` görünmeli.
 - Kullanıcı istedi (2026-12-11): sırada 20 sn kimse yoksa etiketli bir AI rakip (bir ara 10 sn yapıldı, sonra 20'ye geri alındı). Yerelde tek sekmeden uçtan uca denendi (eşleşme, açılış, cevaplar, oy, sonuç, kayıt, sayaç).
 - Kurallar: gerçek insan her zaman önce (uyumlu iki kişi bekliyorsa bota gidilmez); kuyrukta "20 sn sonra AI" notu, eşleşmede "No one is online right now — debate an AI while you wait.", tartışma, oy ve sonuç ekranında "vs AI opponent"; bot raporlanamaz (Report düğmesi yok, sunucu yok sayar), oy vermez (kişinin oyu sonucu belirler). Bot mesajları insanlarla aynı filtreden geçer.
 - Ayarlar tek yerde, `src/bot.ts`: model `AI_MODEL` (`@cf/meta/llama-3.2-3b-instruct`), `AI_WAIT_MS` 20 sn, `AI_DAILY_CAP` 1.000/gün (2026-12-12, yayın bekliyor), `AI_MAX_REPLIES` 8 mesaj/tartışma. Tahmin: tartışma başına ~25-35 nöron, 300 tartışma ≈ ücretsiz 10.000 nöron/gün sınırının altında (kesin değil, panelden izle).
