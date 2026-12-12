@@ -52,7 +52,7 @@ https://thinkalike.debateastranger.workers.dev/?ref=x
 ### İlk yanıt
 
 ```
-no sign-up. if you both want to, a chat opens at the end. if nobody else is online after 12 seconds you play against the crowd, and it says so.
+no sign-up. after the last question you land in a chat, leave whenever you like. if nobody else is online after 12 seconds you play against the crowd, and it says so.
 ```
 
 ### Türkçe (ayrı günde)
@@ -118,7 +118,7 @@ Metin:
 ```
 You press one button and get matched with a random person. You both get the same 10 questions with two answers each (cats or dogs, window or aisle, toilet paper over or under), 8 seconds per question. After each one you see both answers and what everyone else picked, and at the end you get a score out of 10.
 
-The game itself is taps only. At the end, if you both want to, a chat opens; chats are stored for 30 days. No sign-up. If nobody else is online you play against the most common answers, and it is clearly labeled.
+The game itself is taps only. After the last question you both land in a chat, and you can leave whenever you like; chats are stored for 30 days. No sign-up. If nobody else is online you play against the most common answers, and it is clearly labeled.
 
 https://thinkalike.debateastranger.workers.dev/?ref=reddit-sp
 
